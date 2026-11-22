@@ -1,0 +1,4790 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0F12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Трекер привычек" />
+  <meta name="description" content="Минималистичный трекер привычек в стиле Android Material 3" />
+  <title>Трекер привычек</title>
+
+  <!-- Inline SVG Favicon for Browser Tabs & Home Screen -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230D0F12'/%3E%3Crect x='4' y='4' width='56' height='56' rx='13' fill='%23161A20' stroke='%2310B981' stroke-width='2.5'/%3E%3Cpath d='M20 33.5L28.5 42L45 23' fill='none' stroke='%2310B981' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — Minimalist Matte Dark Android Material 3
+       ========================================================================= */
+    :root {
+      --bg-outer: #07080A;
+      --bg-base: #0D0F12;
+      --bg-card: #161A20;
+      --bg-elevated: #1E242D;
+      --bg-hover: #252C37;
+      --border: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.14);
+
+      --ink-primary: #F3F5F8;
+      --ink-secondary: #9CA5B4;
+      --ink-muted: #677182;
+
+      --accent-blue: #3B82F6;
+      --accent-emerald: #10B981;
+      --accent-amber: #F59E0B;
+      --accent-violet: #8B5CF6;
+      --accent-rose: #F43F5E;
+      --accent-cyan: #06B6D4;
+      --accent-orange: #F97316;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-outer);
+      color: var(--ink-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Roboto', 'Inter', 'Segoe UI', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* =========================================================================
+       MOBILE-FIRST ANDROID SHELL (Centered sleek frame on desktop > 520px)
+       ========================================================================= */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-base);
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 521px) {
+      body {
+        padding: 18px 12px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        background: radial-gradient(circle at top, #141820 0%, #07080A 65%);
+      }
+      .app-shell {
+        max-width: 440px;
+        min-height: calc(100dvh - 36px);
+        max-height: 920px;
+        border-radius: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 0 6px #0C0E12;
+        overflow: hidden;
+      }
+    }
+
+    .main-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: calc(92px + var(--safe-bottom));
+    }
+
+    /* =========================================================================
+       HEADER & CONTROLS
+       ========================================================================= */
+    .page-header {
+      padding: calc(14px + var(--safe-top)) 16px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .page-subtitle {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+    .pill-btn.active {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.45);
+      color: #60A5FA;
+    }
+    .pill-btn.primary {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .segmented-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: background 0.15s, color 0.15s;
+    }
+    .segmented-btn.active {
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    /* =========================================================================
+       BACKUP REMINDER BANNER
+       ========================================================================= */
+    .backup-banner {
+      margin: 4px 16px 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .backup-banner-text {
+      font-size: 12px;
+      color: #FCD34D;
+      line-height: 1.35;
+    }
+    .backup-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       30-DAY CALENDAR RIBBON
+       ========================================================================= */
+    .cal-ribbon {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 16px 6px;
+    }
+    .cal-day {
+      flex: 0 0 calc((100% - 36px) / 7);
+      min-width: 46px;
+      padding: 7px 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+    .cal-day:active {
+      transform: scale(0.94);
+    }
+    .cal-day.today-ring {
+      border-color: rgba(59, 130, 246, 0.5);
+    }
+    .cal-day.selected {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+    .cal-wd {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+    .cal-day.selected .cal-wd {
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .cal-num {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .cal-day.selected .cal-num {
+      color: #fff;
+    }
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      margin-top: 2px;
+    }
+
+    /* =========================================================================
+       SUMMARY CARD & SECTIONS
+       ========================================================================= */
+    .section-pad {
+      padding: 0 16px;
+    }
+
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 15px;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================================================
+       TIME-OF-DAY GROUPS
+       ========================================================================= */
+    .tod-group {
+      margin-top: 14px;
+    }
+    .tod-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px 8px;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .tod-header-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tod-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .tod-chevron {
+      transition: transform 0.2s ease;
+    }
+    .tod-chevron.collapsed {
+      transform: rotate(-90deg);
+    }
+
+    .habit-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* =========================================================================
+       HABIT CARD + SWIPE LAYER
+       ========================================================================= */
+    .swipe-wrapper {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .swipe-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+    .swipe-bg.right-active {
+      background: rgba(16, 185, 129, 0.22);
+      color: #34D399;
+      opacity: 1;
+    }
+    .swipe-bg.left-active {
+      background: rgba(6, 182, 212, 0.22);
+      color: #67E8F9;
+      opacity: 1;
+    }
+
+    .habit-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 13px 12px 17px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s, background 0.15s;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .habit-card.swiping {
+      transition: none;
+    }
+    .habit-card.state-done {
+      background: #171D23;
+      border-color: rgba(255, 255, 255, 0.11);
+    }
+    .habit-card.state-skipped {
+      background: #141920;
+      border-color: rgba(6, 182, 212, 0.24);
+      opacity: 0.85;
+    }
+    .habit-card.state-failed {
+      background: #1E1619;
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+
+    .habit-accent-bar {
+      position: absolute;
+      left: 0;
+      top: 12px;
+      bottom: 12px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+    .card-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .habit-card.state-done .card-title.strike-done {
+      color: var(--ink-secondary);
+      text-decoration: line-through;
+      text-decoration-color: var(--ink-muted);
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: var(--bg-elevated);
+      color: var(--ink-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .badge.good {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34D399;
+    }
+    .badge.skip {
+      background: rgba(6, 182, 212, 0.16);
+      color: #67E8F9;
+    }
+    .badge.warn {
+      background: rgba(244, 63, 94, 0.16);
+      color: #FB7185;
+    }
+    .badge.outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .card-tools {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      transition: background 0.14s, color 0.14s, transform 0.1s;
+    }
+    .icon-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--ink-primary);
+    }
+    .icon-btn:active {
+      transform: scale(0.9);
+    }
+    .icon-btn.active-skip {
+      background: rgba(6, 182, 212, 0.16);
+      color: #67E8F9;
+    }
+    .icon-btn.active-note {
+      color: #FBBF24;
+    }
+    .note-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #F59E0B;
+    }
+
+    /* Card Controls by Habit Type */
+    .card-control-area {
+      margin-top: 11px;
+    }
+
+    /* Boolean Check Row */
+    .bool-layout {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .check-box-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .check-box-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* Counter Controls */
+    .counter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+    }
+    .value-pill {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      padding: 7px 11px;
+      border-radius: 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      transition: background 0.14s, transform 0.1s;
+    }
+    .value-pill:active {
+      transform: scale(0.96);
+    }
+    .step-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .step-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 11px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .step-btn:active {
+      transform: scale(0.92);
+    }
+    .step-btn.minus {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--ink-primary);
+    }
+    .step-btn.plus {
+      color: #fff;
+      min-width: 60px;
+    }
+
+    /* Timer Controls */
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+    }
+    .timer-display-btn {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+    .timer-display-btn.running {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .timer-clock {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .timer-target {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .timer-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: transform 0.1s;
+    }
+    .timer-btn:active {
+      transform: scale(0.93);
+    }
+    .timer-btn.reset {
+      width: 38px;
+      padding: 0;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    /* Limit (Anti-habit) Controls */
+    .limit-zero-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .limit-choice-btn {
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+    }
+    .limit-choice-btn:active {
+      transform: scale(0.96);
+    }
+    .limit-choice-btn.clean-active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #34D399;
+    }
+    .limit-choice-btn.slip-active {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.55);
+      color: #FB7185;
+    }
+
+    /* Checklist Controls */
+    .checklist-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .subtask-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      text-align: left;
+      font-size: 13px;
+      color: var(--ink-primary);
+      transition: background 0.14s, transform 0.1s;
+    }
+    .subtask-btn:active {
+      transform: scale(0.985);
+    }
+    .subtask-btn.checked {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink-secondary);
+      text-decoration: line-through;
+      text-decoration-color: var(--ink-muted);
+    }
+    .subtask-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      border: 1.8px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    /* Mini 14-day Heatmap inside Card */
+    .mini-heat {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 4px;
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+    }
+    .mini-tile {
+      height: 7px;
+      border-radius: 3px;
+      background: var(--bg-elevated);
+    }
+    .mini-tile.is-today {
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
+    }
+
+    /* Mini progress bar inside card */
+    .card-mini-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      overflow: hidden;
+      margin-top: 9px;
+    }
+    .card-mini-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.22s ease;
+    }
+
+    /* Daily note preview line on card */
+    .card-note-preview {
+      margin-top: 8px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      font-size: 11.5px;
+      color: #FDE68A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       COMPACT 7-DAY GRID VIEW ("СЕТКА")
+       ========================================================================= */
+    .grid-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 6px 16px 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .matrix-card {
+      margin: 0 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .matrix-row {
+      display: grid;
+      grid-template-columns: minmax(112px, 1fr) repeat(7, 34px);
+      align-items: center;
+      gap: 3px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .matrix-row:last-child {
+      border-bottom: none;
+    }
+    .matrix-head {
+      background: var(--bg-elevated);
+      padding: 9px 10px;
+    }
+    .matrix-col-hdr {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 10px;
+      line-height: 1.25;
+      color: var(--ink-muted);
+    }
+    .matrix-col-hdr strong {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+    .matrix-col-hdr.today strong {
+      color: #60A5FA;
+    }
+
+    .matrix-name-cell {
+      min-width: 0;
+      padding-right: 4px;
+    }
+    .matrix-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .matrix-sub {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+    .matrix-cell-btn {
+      width: 30px;
+      height: 30px;
+      margin: 0 auto;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      position: relative;
+      transition: transform 0.1s;
+    }
+    .matrix-cell-btn:active {
+      transform: scale(0.88);
+    }
+    .matrix-cell-note-dot {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #F59E0B;
+    }
+
+    /* =========================================================================
+       ANALYTICS VIEW ("СТАТИСТИКА")
+       ========================================================================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 0 16px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+    .kpi-val {
+      margin-top: 5px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    .kpi-unit {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .heatmap-wrap {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .heatmap-labels {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--ink-muted);
+      padding: 2px 2px 2px 0;
+    }
+    .heatmap-cols {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 3px;
+      flex: 1;
+    }
+    .heatmap-col {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .heat-cell {
+      aspect-ratio: 1;
+      width: 100%;
+      border-radius: 3.5px;
+      transition: transform 0.1s;
+    }
+    .heat-cell.selected {
+      box-shadow: 0 0 0 1.5px #fff;
+      transform: scale(1.1);
+    }
+
+    .weekday-chart {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      align-items: end;
+    }
+    .wd-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .wd-bar-track {
+      width: 100%;
+      max-width: 28px;
+      height: 98px;
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      padding: 3px;
+      display: flex;
+      align-items: flex-end;
+    }
+    .wd-bar-fill {
+      width: 100%;
+      border-radius: 6px;
+      transition: height 0.3s ease;
+    }
+
+    .mini-28-grid {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 4px;
+      margin-top: 10px;
+    }
+    .mini-28-cell {
+      aspect-ratio: 1;
+      border-radius: 4px;
+      background: var(--bg-base);
+    }
+
+    /* =========================================================================
+       SETTINGS VIEW ("НАСТРОЙКИ")
+       ========================================================================= */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+    .setting-row:first-child {
+      padding-top: 2px;
+    }
+
+    /* Material 3 Toggle Switch */
+    .m3-switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+      transition: background 0.18s, border-color 0.18s;
+    }
+    .m3-switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--ink-secondary);
+      transition: transform 0.18s, background 0.18s;
+    }
+    .m3-switch.on {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+    .m3-switch.on::after {
+      transform: translateX(20px);
+      background: #fff;
+    }
+
+    .manage-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 13px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .action-list-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      transition: background 0.14s, transform 0.1s;
+    }
+    .action-list-btn:active {
+      transform: scale(0.99);
+    }
+    .action-list-btn.danger {
+      background: rgba(244, 63, 94, 0.1);
+      border-color: rgba(244, 63, 94, 0.28);
+      color: #FB7185;
+    }
+
+    /* =========================================================================
+       FAB & BOTTOM NAVIGATION BAR
+       ========================================================================= */
+    .fab-btn {
+      position: fixed;
+      bottom: calc(80px + var(--safe-bottom));
+      right: 16px;
+      z-index: 30;
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: var(--accent-blue);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12) inset;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .fab-btn:active {
+      transform: scale(0.93);
+    }
+
+    @media (min-width: 521px) {
+      .fab-btn {
+        position: absolute;
+        bottom: 82px;
+        right: 16px;
+      }
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: rgba(13, 15, 18, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 7px 8px calc(8px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    @media (min-width: 521px) {
+      .bottom-nav {
+        position: absolute;
+      }
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+    .nav-pill {
+      width: 56px;
+      height: 30px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.18s, color 0.18s;
+    }
+    .nav-item.active {
+      color: var(--ink-primary);
+    }
+    .nav-item.active .nav-pill {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60A5FA;
+    }
+
+    /* =========================================================================
+       BOTTOM SHEETS / MODALS & TOASTS
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: fadeIn 0.16s ease;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 91dvh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 26px 26px 0 0;
+      padding: 10px 18px calc(22px + var(--safe-bottom));
+      box-shadow: 0 -12px 44px rgba(0, 0, 0, 0.6);
+      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: 0 auto 14px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(44px); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-base);
+      color: var(--ink-primary);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--accent-blue);
+    }
+    .form-textarea {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .choice-chip {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-base);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+    .choice-chip.active {
+      background: rgba(59, 130, 246, 0.18);
+      border-color: rgba(59, 130, 246, 0.6);
+      color: #60A5FA;
+    }
+
+    .wd-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .wd-pill {
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-base);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .wd-pill.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #fff;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .color-dot-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      transition: transform 0.12s;
+    }
+    .color-dot-btn.active {
+      box-shadow: 0 0 0 2px var(--bg-card), 0 0 0 4px #fff;
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      padding: 13px;
+      border-radius: 13px;
+      background: var(--accent-blue);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-primary-full:active {
+      transform: scale(0.99);
+    }
+
+    .btn-secondary-full {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .toast-host {
+      position: fixed;
+      bottom: calc(84px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      width: calc(100% - 32px);
+      max-width: 396px;
+      pointer-events: none;
+    }
+    .toast-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      animation: slideUp 0.18s ease;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Main Scrollable Viewport -->
+    <main class="main-scroll no-scrollbar" id="main-content"></main>
+
+    <!-- Floating Action Button (+) -->
+    <button type="button" id="fab-btn" class="fab-btn" aria-label="Новая привычка">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Навигация">
+      <button type="button" class="nav-item" data-tab="today">
+        <span class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="M9 16l2 2 4-4"></path>
+          </svg>
+        </span>
+        <span>Сегодня</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="stats">
+        <span class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+        </span>
+        <span>Статистика</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="settings">
+        <span class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </span>
+        <span>Настройки</span>
+      </button>
+    </nav>
+
+    <!-- Hidden JSON Import Input -->
+    <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" />
+  </div>
+
+  <!-- Modal & Toast Hosts -->
+  <div id="modal-root" class="hidden"></div>
+  <div id="toast-root" class="toast-host"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * Трекер привычек v2.0 — Pure Self-Contained Android-Style Web App
+     * Zero external dependencies, 100% offline-ready, localStorage persistent.
+     * =========================================================================
+     */
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. DYNAMIC PWA MANIFEST FOR ANDROID STANDALONE INSTALLATION
+      // =======================================================================
+      (function injectManifest() {
+        try {
+          const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0D0F12"/><rect x="32" y="32" width="448" height="448" rx="92" fill="#161A20" stroke="#10B981" stroke-width="18"/><path d="M156 268L224 336L362 184" fill="none" stroke="#10B981" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+          const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+          const manifest = {
+            name: 'Трекер привычек',
+            short_name: 'Привычки',
+            description: 'Минималистичный трекер привычек с силой привычки, таймером и аналитикой',
+            start_url: './',
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#0D0F12',
+            theme_color: '#0D0F12',
+            lang: 'ru',
+            icons: [
+              { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+              { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        } catch (_) {}
+      })();
+
+      // =======================================================================
+      // 2. CONSTANTS & CONFIGURATION
+      // =======================================================================
+      const STORAGE_KEY = 'habit_tracker_v2_ru';
+      const MAX_RIBBON_DAYS = 30;
+
+      const ACCENTS = [
+        { hex: '#10B981', name: 'Изумрудный' },
+        { hex: '#3B82F6', name: 'Синий' },
+        { hex: '#F59E0B', name: 'Янтарный' },
+        { hex: '#8B5CF6', name: 'Фиолетовый' },
+        { hex: '#F43F5E', name: 'Розовый' },
+        { hex: '#06B6D4', name: 'Бирюзовый' },
+        { hex: '#F97316', name: 'Оранжевый' }
+      ];
+
+      const HABIT_TYPES = [
+        { id: 'boolean', label: 'Да / Нет', desc: 'Простая отметка в один тап' },
+        { id: 'counter', label: 'Счётчик', desc: 'Цель в числах (стр., раз, л)' },
+        { id: 'timer', label: 'Таймер', desc: 'Встроенный секундомер в минутах' },
+        { id: 'limit', label: 'Лимит', desc: 'Отказ (0) или не более N в день' },
+        { id: 'checklist', label: 'Чек-лист', desc: 'Рутина из 2–8 подзадач' }
+      ];
+
+      const TIME_GROUPS = [
+        { id: 'morning', label: 'Утро' },
+        { id: 'day', label: 'День' },
+        { id: 'evening', label: 'Вечер' },
+        { id: 'any', label: 'В любое время' }
+      ];
+
+      const WEEKDAYS_MON_FIRST = [
+        { day: 1, short: 'Пн', full: 'Понедельник' },
+        { day: 2, short: 'Вт', full: 'Вторник' },
+        { day: 3, short: 'Ср', full: 'Среда' },
+        { day: 4, short: 'Чт', full: 'Четверг' },
+        { day: 5, short: 'Пт', full: 'Пятница' },
+        { day: 6, short: 'Сб', full: 'Суббота' },
+        { day: 0, short: 'Вс', full: 'Воскресенье' }
+      ];
+
+      const WD_SHORT_JS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+      const WD_FULL_JS = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+      const MONTHS_GEN = [
+        'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+        'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+      ];
+
+      // =======================================================================
+      // 3. LOCAL-TIMEZONE SAFE DATE & STRING HELPERS
+      // =======================================================================
+      function formatDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d, 12, 0, 0, 0);
+      }
+
+      function getTodayKey() {
+        return formatDateKey(new Date());
+      }
+
+      function addDays(dateKey, delta) {
+        const dt = parseDateKey(dateKey);
+        dt.setDate(dt.getDate() + delta);
+        return formatDateKey(dt);
+      }
+
+      function diffDays(aKey, bKey) {
+        return Math.round((parseDateKey(aKey) - parseDateKey(bKey)) / 86400000);
+      }
+
+      function getMondayOfWeek(dateKey) {
+        const dt = parseDateKey(dateKey);
+        const offset = (dt.getDay() + 6) % 7; // Mon=0..Sun=6
+        return addDays(dateKey, -offset);
+      }
+
+      function formatRussianFullDate(dateKey) {
+        const dt = parseDateKey(dateKey);
+        return `${WD_FULL_JS[dt.getDay()]}, ${dt.getDate()} ${MONTHS_GEN[dt.getMonth()]}`;
+      }
+
+      function formatRussianShortDate(dateKey) {
+        const dt = parseDateKey(dateKey);
+        return `${dt.getDate()} ${MONTHS_GEN[dt.getMonth()]} ${dt.getFullYear()}`;
+      }
+
+      function formatRussianDayMonth(dateKey) {
+        const dt = parseDateKey(dateKey);
+        return `${dt.getDate()} ${MONTHS_GEN[dt.getMonth()]}`;
+      }
+
+      function getRelativeDateTitle(dateKey) {
+        const today = getTodayKey();
+        if (dateKey === today) return 'Сегодня';
+        if (dateKey === addDays(today, -1)) return 'Вчера';
+        return formatRussianDayMonth(dateKey);
+      }
+
+      function formatMMSS(totalSeconds) {
+        const sec = Math.max(0, Math.floor(totalSeconds));
+        const mins = Math.floor(sec / 60);
+        const rem = sec % 60;
+        return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+      }
+
+      function pluralize(n, forms) {
+        const abs = Math.abs(n) % 100;
+        const last = abs % 10;
+        if (abs > 10 && abs < 20) return forms[2];
+        if (last > 1 && last < 5) return forms[1];
+        if (last === 1) return forms[0];
+        return forms[2];
+      }
+
+      function escapeHTML(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function generateId(prefix = 'h') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = (hex || '#3B82F6').replace('#', '');
+        const r = parseInt(clean.slice(0, 2), 16) || 59;
+        const g = parseInt(clean.slice(2, 4), 16) || 130;
+        const b = parseInt(clean.slice(4, 6), 16) || 246;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      // =======================================================================
+      // 4. STATE, STARTER DEMO DATA & PERSISTENCE
+      // =======================================================================
+      const uiState = {
+        activeTab: 'today',         // 'today' | 'stats' | 'settings'
+        todayViewMode: 'cards',     // 'cards' | 'grid'
+        gridTapMode: 'toggle',      // 'toggle' | 'skip'
+        selectedDate: getTodayKey(),
+        showAllHabits: false,
+        collapsedGroups: {},
+        showArchived: false,
+        selectedHeatmapDate: null,
+        ribbonScrolledOnce: false,
+        toastTimer: null
+      };
+
+      function createDefaultSettings() {
+        return {
+          showMiniHeatmap: true,
+          groupByTimeOfDay: true,
+          haptics: true,
+          lastBackupDate: getTodayKey(),
+          backupBannerDismissedAt: null
+        };
+      }
+
+      /**
+       * Creates 5 practical habits covering all 5 types + 14 days of realistic history.
+       */
+      function createStarterData() {
+        const today = getTodayKey();
+        const start14 = addDays(today, -14);
+
+        const habits = [
+          {
+            id: 'h_morning_warmup',
+            name: 'Утренняя разминка',
+            type: 'checklist',
+            target: 1,
+            step: 1,
+            unit: '',
+            subtasks: [
+              { id: 'st_1', text: 'Разминка' },
+              { id: 'st_2', text: 'Основной блок' },
+              { id: 'st_3', text: 'Растяжка' }
+            ],
+            scheduleType: 'daily',
+            weekdays: [1, 2, 3, 4, 5, 6, 0],
+            weeklyTarget: 7,
+            intervalDays: 2,
+            startDate: start14,
+            timeOfDay: 'morning',
+            color: '#10B981',
+            archived: false
+          },
+          {
+            id: 'h_vitamins',
+            name: 'Витамины утром',
+            type: 'boolean',
+            target: 1,
+            step: 1,
+            unit: '',
+            subtasks: [],
+            scheduleType: 'daily',
+            weekdays: [1, 2, 3, 4, 5, 6, 0],
+            weeklyTarget: 7,
+            intervalDays: 2,
+            startDate: start14,
+            timeOfDay: 'morning',
+            color: '#F59E0B',
+            archived: false
+          },
+          {
+            id: 'h_walk',
+            name: 'Прогулка на воздухе',
+            type: 'timer',
+            target: 20, // 20 minutes
+            step: 5,
+            unit: 'мин',
+            subtasks: [],
+            scheduleType: 'daily',
+            weekdays: [1, 2, 3, 4, 5, 6, 0],
+            weeklyTarget: 7,
+            intervalDays: 2,
+            startDate: start14,
+            timeOfDay: 'evening',
+            color: '#06B6D4',
+            archived: false
+          },
+          {
+            id: 'h_reading',
+            name: 'Чтение книги',
+            type: 'counter',
+            target: 20,
+            step: 5,
+            unit: 'стр.',
+            subtasks: [],
+            scheduleType: 'weekly',
+            weekdays: [1, 2, 3, 4, 5, 6, 0],
+            weeklyTarget: 5,
+            intervalDays: 2,
+            startDate: start14,
+            timeOfDay: 'evening',
+            color: '#8B5CF6',
+            archived: false
+          },
+          {
+            id: 'h_no_screen',
+            name: 'Без экрана перед сном',
+            type: 'limit',
+            target: 0, // 0 = complete avoidance
+            step: 1,
+            unit: '',
+            subtasks: [],
+            scheduleType: 'daily',
+            weekdays: [1, 2, 3, 4, 5, 6, 0],
+            weeklyTarget: 7,
+            intervalDays: 2,
+            startDate: start14,
+            timeOfDay: 'evening',
+            color: '#F43F5E',
+            archived: false
+          }
+        ];
+
+        const logs = {};
+        const setDay = (offset, map) => {
+          logs[addDays(today, offset)] = map;
+        };
+
+        // 14 days of realistic history (including skipped days & notes)
+        setDay(-13, {
+          h_morning_warmup: { checkedIds: ['st_1', 'st_2', 'st_3'] },
+          h_vitamins: { status: 'done' },
+          h_walk: { seconds: 1200 },
+          h_reading: { value: 20 },
+          h_no_screen: { status: 'done' }
+        });
+        setDay(-12, {
+          h_morning_warmup: { checkedIds: ['st_1', 'st_2', 'st_3'] },
+          h_vitamins: { status: 'done' },
+          h_walk: { seconds: 1320 },
+          h_reading: { value: 25, note: 'Закончил первую главу' },
+          h_no_screen: { status: 'done' }
+        });
+        setDay(-11, {
+          h_morning_warmup: { checkedIds: ['st_1', 'st_2'] },
+          h_vitamins: { status: 'done' },
+          h_walk: { status: 'skipped', note: 'Сильный дождь вечером' },
+          h_reading: { value: 20 },
+          h_no_screen: { status: 'failed', note: 'Засиделся в телефоне на 20 мин' }
+        });
+        setDay(-10, {
+          h_morning_warmup: { checkedIds: ['st_1', 'st_2', 'st_3'] },
+          h_vitamins: { status: 'done' },
+          h_walk: { seconds: 1200 },
+          h_no_screen: { status: 'done' }
+        });
+        setDay(-9, {
+          h_morning_warmup: { checkedIds: ['st_1', 'st_2', 'st_3'] },
+          h_vitamins: { status: 'done' },
+          h_walk: { seconds: 1500, note: 'Прошёлся по парку быстрым шагом' },
+          h_reading: { value: 20 },
+          h_no_screen: { status: 'done' }
+        });
+        setDay(-8, {
+          h_morning_warmup: { status: 'skipped', note: 'Поездка, ранний выезд' },
+          h_vitamins: { status: 'done' },
+          h_walk: { seconds: 1200 },
+          h_reading: { value: 30 },
+          h_no_screen: { status: 'done' }
+        });
+        setDay(-7, {
+          h_morning_warmup: { checkedIds: ['st_1', 'st_2', 'st_3'] },
+          h_vitamins: { status: 'done' },
+          h_walk: { seconds: 1200 },
+          h_reading: { value: 15 },
+          h_no_screen: { status: 'done' }
+        });
+        setDay(-6, {
+          h_morning_warmup: { checkedIds: ['st_1', 'st_2', 'st_3'] },
+          h_vitamins: { status: 'done' },
+          h_walk: { seconds: 1260 },
+          h_reading: { value: 20 },
+          h_no_screen: { status: 'done' }
+        });
+        setDay(-5, {
+          h_morning_warmup: { checkedIds: ['st_1', 'st_2', 'st_3'] },
+          h_vitamins: { status: 'done' },
+          h_walk: { seconds: 1200 },
+          h_reading: { value: 20 },
+          h_no_screen: { status: 'failed' }
+        });
+        setDay(-4, {
+          h_morning_warmup: { checkedIds: ['st_1', 'st_2', 'st_3'] },
+          h_vitamins: { status: 'done' },
+          h_walk: { seconds: 900 },
+          h_no_screen: { status: 'done' }
+        });
+        setDay(-3, {
+          h_morning_warmup: { checkedIds: ['st_1', 'st_2', 'st_3'], note: 'Добавил планку 2 мин' },
+          h_vitamins: { status: 'done' },
+          h_walk: { seconds: 1200 },
+          h_reading: { value: 25 },
+          h_no_screen: { status: 'done' }
+        });
+        setDay(-2, {
+          h_morning_warmup: { checkedIds: ['st_1', 'st_2', 'st_3'] },
+          h_vitamins: { status: 'done' },
+          h_walk: { seconds: 1200 },
+          h_reading: { value: 20 },
+          h_no_screen: { status: 'done' }
+        });
+        setDay(-1, {
+          h_morning_warmup: { checkedIds: ['st_1', 'st_2', 'st_3'] },
+          h_vitamins: { status: 'done' },
+          h_walk: { seconds: 1200 },
+          h_reading: { value: 20 },
+          h_no_screen: { status: 'done' }
+        });
+        // Today partially in progress so user immediately experiences all mechanics
+        setDay(0, {
+          h_morning_warmup: { checkedIds: ['st_1', 'st_2'] },
+          h_vitamins: { status: 'done' },
+          h_walk: { seconds: 300 },
+          h_reading: { value: 10 }
+        });
+
+        return {
+          version: 2,
+          settings: createDefaultSettings(),
+          habits,
+          logs,
+          activeTimers: {}
+        };
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const seeded = createStarterData();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+            return seeded;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.habits) || typeof parsed.logs !== 'object') {
+            throw new Error('Bad schema');
+          }
+          parsed.settings = Object.assign(createDefaultSettings(), parsed.settings || {});
+          parsed.activeTimers = parsed.activeTimers && typeof parsed.activeTimers === 'object' ? parsed.activeTimers : {};
+          return parsed;
+        } catch (err) {
+          console.error('Ошибка чтения localStorage:', err);
+          const fallback = createStarterData();
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback)); } catch (_) {}
+          return fallback;
+        }
+      }
+
+      let appData = loadData();
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } catch (err) {
+          console.error('Ошибка сохранения:', err);
+          showToast('Не удалось сохранить в память браузера', 'error');
+        }
+      }
+
+      function haptic(pattern = 12) {
+        try {
+          if (appData.settings.haptics && navigator.vibrate) {
+            navigator.vibrate(pattern);
+          }
+        } catch (_) {}
+      }
+
+      // =======================================================================
+      // 5. CORE HABIT ENGINE (Logs, Timers, Schedules, Strength EMA, Streaks)
+      // =======================================================================
+      function getLogEntry(habitId, dateKey) {
+        return (appData.logs[dateKey] && appData.logs[dateKey][habitId]) || null;
+      }
+
+      function mutateLogEntry(habitId, dateKey, mutator) {
+        if (!appData.logs[dateKey]) appData.logs[dateKey] = {};
+        const current = Object.assign({}, appData.logs[dateKey][habitId] || {});
+        const updated = mutator(current) || current;
+
+        // Clean empty keys
+        if (!updated.note) delete updated.note;
+        if (!updated.value) delete updated.value;
+        if (!updated.seconds) delete updated.seconds;
+        if (!updated.checkedIds || updated.checkedIds.length === 0) delete updated.checkedIds;
+        if (!updated.status || updated.status === 'none') delete updated.status;
+
+        if (Object.keys(updated).length === 0) {
+          delete appData.logs[dateKey][habitId];
+          if (Object.keys(appData.logs[dateKey]).length === 0) {
+            delete appData.logs[dateKey];
+          }
+        } else {
+          appData.logs[dateKey][habitId] = updated;
+        }
+        saveData();
+      }
+
+      /**
+       * Returns live accumulated seconds for a timer habit on a given dateKey,
+       * factoring in persisted activeTimer timestamp across page reloads.
+       */
+      function getLiveTimerSeconds(habitId, dateKey) {
+        const entry = getLogEntry(habitId, dateKey);
+        let base = (entry && Number(entry.seconds)) || 0;
+        const active = appData.activeTimers[habitId];
+        if (active && active.dateKey === dateKey && active.startedAt) {
+          const delta = Math.max(0, Math.floor((Date.now() - active.startedAt) / 1000));
+          base += delta;
+        }
+        return base;
+      }
+
+      function isTimerRunning(habitId, dateKey) {
+        const active = appData.activeTimers[habitId];
+        return Boolean(active && active.dateKey === dateKey && active.startedAt);
+      }
+
+      function startTimer(habitId, dateKey) {
+        // Stop if running on another date first
+        if (appData.activeTimers[habitId]) {
+          pauseTimer(habitId);
+        }
+        // Unskip if skipped
+        const entry = getLogEntry(habitId, dateKey);
+        if (entry && entry.status === 'skipped') {
+          mutateLogEntry(habitId, dateKey, e => { delete e.status; });
+        }
+        appData.activeTimers[habitId] = {
+          dateKey,
+          startedAt: Date.now()
+        };
+        saveData();
+        haptic(10);
+      }
+
+      function pauseTimer(habitId) {
+        const active = appData.activeTimers[habitId];
+        if (!active) return;
+        const total = getLiveTimerSeconds(habitId, active.dateKey);
+        delete appData.activeTimers[habitId];
+        mutateLogEntry(habitId, active.dateKey, e => {
+          e.seconds = total;
+        });
+        haptic(10);
+      }
+
+      function resetTimer(habitId, dateKey) {
+        if (isTimerRunning(habitId, dateKey)) {
+          delete appData.activeTimers[habitId];
+        }
+        mutateLogEntry(habitId, dateKey, e => {
+          delete e.seconds;
+          if (e.status === 'done') delete e.status;
+        });
+        haptic(12);
+      }
+
+      /**
+       * Evaluates the normalized state of a habit on a specific date.
+       * Returns { state: 'done'|'partial'|'skipped'|'failed'|'none', progress: 0..1, hasNote: boolean }
+       */
+      function getHabitDayState(habit, dateKey) {
+        const entry = getLogEntry(habit.id, dateKey);
+        const hasNote = Boolean(entry && entry.note && entry.note.trim());
+
+        if (entry && entry.status === 'skipped') {
+          return { state: 'skipped', progress: 0, hasNote };
+        }
+
+        if (habit.type === 'boolean') {
+          const done = Boolean(entry && entry.status === 'done');
+          return { state: done ? 'done' : 'none', progress: done ? 1 : 0, hasNote };
+        }
+
+        if (habit.type === 'counter') {
+          const val = (entry && Number(entry.value)) || 0;
+          const target = Math.max(1, Number(habit.target) || 1);
+          if (val >= target) return { state: 'done', progress: 1, hasNote };
+          if (val > 0) return { state: 'partial', progress: Math.min(0.99, val / target), hasNote };
+          return { state: 'none', progress: 0, hasNote };
+        }
+
+        if (habit.type === 'timer') {
+          const sec = getLiveTimerSeconds(habit.id, dateKey);
+          const targetSec = Math.max(1, Number(habit.target) || 1) * 60;
+          if (sec >= targetSec) return { state: 'done', progress: 1, hasNote };
+          if (sec > 0) return { state: 'partial', progress: Math.min(0.99, sec / targetSec), hasNote };
+          return { state: 'none', progress: 0, hasNote };
+        }
+
+        if (habit.type === 'limit') {
+          const maxAllowed = Math.max(0, Number(habit.target) || 0);
+          if (maxAllowed === 0) {
+            if (entry && entry.status === 'done') return { state: 'done', progress: 1, hasNote };
+            if (entry && entry.status === 'failed') return { state: 'failed', progress: 0, hasNote };
+            return { state: 'none', progress: 0, hasNote };
+          } else {
+            const val = (entry && Number(entry.value)) || 0;
+            if (val > maxAllowed || (entry && entry.status === 'failed')) {
+              return { state: 'failed', progress: 0, hasNote };
+            }
+            if ((entry && entry.status === 'done') || (val > 0 && val <= maxAllowed)) {
+              return { state: 'done', progress: 1, hasNote };
+            }
+            return { state: 'none', progress: 0, hasNote };
+          }
+        }
+
+        if (habit.type === 'checklist') {
+          const subtasks = Array.isArray(habit.subtasks) ? habit.subtasks : [];
+          if (subtasks.length === 0) {
+            const done = Boolean(entry && entry.status === 'done');
+            return { state: done ? 'done' : 'none', progress: done ? 1 : 0, hasNote };
+          }
+          const validIds = new Set(subtasks.map(s => s.id));
+          const checked = ((entry && entry.checkedIds) || []).filter(id => validIds.has(id));
+          if (checked.length >= subtasks.length) return { state: 'done', progress: 1, hasNote };
+          if (checked.length > 0) return { state: 'partial', progress: checked.length / subtasks.length, hasNote };
+          return { state: 'none', progress: 0, hasNote };
+        }
+
+        return { state: 'none', progress: 0, hasNote };
+      }
+
+      /**
+       * Checks whether a habit is scheduled on dateKey.
+       */
+      function isScheduledOn(habit, dateKey) {
+        const st = habit.scheduleType || 'daily';
+        if (st === 'daily' || st === 'weekly') return true;
+        if (st === 'weekdays') {
+          const wd = parseDateKey(dateKey).getDay();
+          return Array.isArray(habit.weekdays) && habit.weekdays.includes(wd);
+        }
+        if (st === 'interval') {
+          const step = Math.max(2, Number(habit.intervalDays) || 2);
+          const anchor = habit.startDate || getTodayKey();
+          const d = diffDays(dateKey, anchor);
+          return ((d % step) + step) % step === 0;
+        }
+        return true;
+      }
+
+      /**
+       * Computes Mon–Sun weekly progress for weekly-target habits.
+       */
+      function getWeeklyProgress(habit, dateKey) {
+        const mon = getMondayOfWeek(dateKey);
+        let done = 0;
+        for (let i = 0; i < 7; i++) {
+          const dk = addDays(mon, i);
+          if (getHabitDayState(habit, dk).state === 'done') done++;
+        }
+        return { done, target: Math.max(1, Number(habit.weeklyTarget) || 3) };
+      }
+
+      function formatScheduleBadge(habit, dateKey) {
+        const st = habit.scheduleType || 'daily';
+        if (st === 'weekly') {
+          const wp = getWeeklyProgress(habit, dateKey);
+          return {
+            text: `${wp.done}/${wp.target} за нед.`,
+            met: wp.done >= wp.target
+          };
+        }
+        if (st === 'interval') {
+          return { text: `Раз в ${habit.intervalDays || 2} дн.`, met: false };
+        }
+        if (st === 'weekdays') {
+          const wds = habit.weekdays || [];
+          if (wds.length === 5 && [1,2,3,4,5].every(d => wds.includes(d))) return { text: 'По будням', met: false };
+          if (wds.length === 2 && [6,0].every(d => wds.includes(d))) return { text: 'Выходные', met: false };
+          const label = WEEKDAYS_MON_FIRST.filter(w => wds.includes(w.day)).map(w => w.short).join(', ');
+          return { text: label || 'График', met: false };
+        }
+        return { text: 'Каждый день', met: false };
+      }
+
+      /**
+       * Loop Habit Tracker Exponential Moving Average Habit Strength (0–100%).
+       * Smoothly grows on completions, gently decays on misses, stays frozen on skipped/unscheduled days.
+       */
+      function getHabitStrength(habit) {
+        const today = getTodayKey();
+        const lookback = 90;
+        const start = addDays(today, -lookback);
+        const st = habit.scheduleType || 'daily';
+
+        // Smoothing factor calibrated to Loop Habit Tracker (~80% at 30 days, ~4% gentle drop on 1 miss)
+        const baseDecay = Math.pow(0.5, 1 / 13.0); // ~0.948
+        let score = 0;
+
+        for (let i = 0; i <= lookback; i++) {
+          const dk = addDays(start, i);
+          const isToday = dk === today;
+          const info = getHabitDayState(habit, dk);
+
+          // Skipped days freeze Habit Strength completely
+          if (info.state === 'skipped') continue;
+
+          if (st === 'weekly') {
+            // Rolling 7-day fulfillment ratio against weekly target
+            const target = Math.max(1, Number(habit.weeklyTarget) || 3);
+            let rollingDone = 0;
+            for (let k = 0; k < 7; k++) {
+              const past = addDays(dk, -k);
+              if (getHabitDayState(habit, past).state === 'done') rollingDone++;
+            }
+            const ratio = Math.min(1, rollingDone / target);
+            // Don't penalize today if day is still open and ratio < score
+            if (isToday && ratio < score && info.state !== 'failed') continue;
+            score = score * baseDecay + ratio * (1 - baseDecay);
+          } else {
+            const scheduled = isScheduledOn(habit, dk);
+            if (!scheduled) {
+              // Bonus if completed on a rest day; otherwise freeze
+              if (info.state === 'done') {
+                score = score * baseDecay + 1 * (1 - baseDecay);
+              }
+              continue;
+            }
+            // Scheduled day: don't penalize today while still in progress
+            if (isToday && info.state === 'none') continue;
+            const val = info.state === 'done' ? 1 : (info.state === 'partial' ? info.progress * 0.6 : 0);
+            score = score * baseDecay + val * (1 - baseDecay);
+          }
+        }
+
+        return Math.round(Math.max(0, Math.min(1, score)) * 100);
+      }
+
+      /**
+       * Current streak respecting skipped days and unscheduled rest days.
+       */
+      function getCurrentStreak(habit) {
+        const today = getTodayKey();
+        let streak = 0;
+
+        if (habit.scheduleType === 'weekly') {
+          // Count consecutive completed days (ignoring skips) or consecutive days within active streak
+          let cursor = today;
+          const todaySt = getHabitDayState(habit, today).state;
+          if (todaySt === 'done') streak = 1;
+          cursor = addDays(today, -1);
+          for (let i = 0; i < 365; i++) {
+            const st = getHabitDayState(habit, cursor).state;
+            if (st === 'done') streak++;
+            else if (st === 'skipped') { /* preserve */ }
+            else break;
+            cursor = addDays(cursor, -1);
+          }
+          return streak;
+        }
+
+        let cursor = today;
+        if (isScheduledOn(habit, today)) {
+          const st = getHabitDayState(habit, today).state;
+          if (st === 'done') streak = 1;
+          else if (st === 'failed') return 0;
+        }
+        cursor = addDays(today, -1);
+
+        for (let i = 0; i < 365; i++) {
+          const st = getHabitDayState(habit, cursor).state;
+          if (st === 'skipped') {
+            cursor = addDays(cursor, -1);
+            continue;
+          }
+          if (isScheduledOn(habit, cursor)) {
+            if (st === 'done') streak++;
+            else break;
+          } else if (st === 'done') {
+            streak++;
+          }
+          cursor = addDays(cursor, -1);
+        }
+        return streak;
+      }
+
+      function getBestStreak(habit) {
+        const today = getTodayKey();
+        const start = addDays(today, -365);
+        let best = 0;
+        let cur = 0;
+        for (let i = 0; i <= 365; i++) {
+          const dk = addDays(start, i);
+          const st = getHabitDayState(habit, dk).state;
+          if (st === 'skipped') continue;
+          if (habit.scheduleType === 'weekly') {
+            if (st === 'done') { cur++; if (cur > best) best = cur; }
+            else cur = 0;
+          } else if (isScheduledOn(habit, dk)) {
+            if (st === 'done') { cur++; if (cur > best) best = cur; }
+            else cur = 0;
+          } else if (st === 'done') {
+            cur++;
+            if (cur > best) best = cur;
+          }
+        }
+        return best;
+      }
+
+      function getHabitPeriodMetrics(habit, days = 30) {
+        const today = getTodayKey();
+        let eligible = 0;
+        let done = 0;
+        let skipped = 0;
+
+        for (let i = 0; i < days; i++) {
+          const dk = addDays(today, -i);
+          const st = getHabitDayState(habit, dk).state;
+          if (st === 'skipped') {
+            skipped++;
+            continue;
+          }
+          if (habit.scheduleType === 'weekly') {
+            if (st === 'done') done++;
+          } else if (isScheduledOn(habit, dk)) {
+            eligible++;
+            if (st === 'done') done++;
+          }
+        }
+
+        if (habit.scheduleType === 'weekly') {
+          const expected = Math.max(1, Math.round((days / 7) * (habit.weeklyTarget || 3)));
+          return {
+            rate: Math.min(100, Math.round((done / expected) * 100)),
+            done,
+            skipped
+          };
+        }
+
+        return {
+          rate: eligible > 0 ? Math.round((done / eligible) * 100) : 0,
+          done,
+          skipped
+        };
+      }
+
+      function getHabitTotals(habit) {
+        let done = 0;
+        let skipped = 0;
+        const notes = [];
+        const dates = Object.keys(appData.logs).sort((a, b) => (a < b ? 1 : -1));
+        dates.forEach(dk => {
+          const entry = appData.logs[dk] && appData.logs[dk][habit.id];
+          if (!entry) return;
+          const st = getHabitDayState(habit, dk).state;
+          if (st === 'done') done++;
+          if (st === 'skipped') skipped++;
+          if (entry.note && entry.note.trim()) {
+            notes.push({ dateKey: dk, note: entry.note.trim() });
+          }
+        });
+        return { done, skipped, notes };
+      }
+
+      function getActiveHabits() {
+        return appData.habits.filter(h => !h.archived);
+      }
+
+      /**
+       * Daily summary excluding skipped days from completion denominator.
+       */
+      function getDailySummary(dateKey) {
+        const scheduled = getActiveHabits().filter(h => isScheduledOn(h, dateKey));
+        let done = 0;
+        let skipped = 0;
+        let partial = 0;
+        let eligible = 0;
+
+        scheduled.forEach(h => {
+          const info = getHabitDayState(h, dateKey);
+          if (info.state === 'skipped') {
+            skipped++;
+          } else {
+            eligible++;
+            if (info.state === 'done') done++;
+            else if (info.state === 'partial') partial++;
+          }
+        });
+
+        const percent = eligible > 0
+          ? Math.round((done / eligible) * 100)
+          : (skipped > 0 ? 100 : 0);
+
+        return {
+          done,
+          eligible,
+          totalScheduled: scheduled.length,
+          skipped,
+          partial,
+          percent
+        };
+      }
+
+      /**
+       * Quick-complete action used by Swipe-Right and Grid tap.
+       */
+      function quickCompleteHabit(habit, dateKey) {
+        const info = getHabitDayState(habit, dateKey);
+        // Clear skip first if skipped
+        if (info.state === 'skipped') {
+          mutateLogEntry(habit.id, dateKey, e => { delete e.status; });
+        }
+
+        if (habit.type === 'boolean') {
+          mutateLogEntry(habit.id, dateKey, e => {
+            e.status = info.state === 'done' ? 'none' : 'done';
+          });
+        } else if (habit.type === 'counter') {
+          const step = Math.max(1, Number(habit.step) || 1);
+          mutateLogEntry(habit.id, dateKey, e => {
+            e.value = (Number(e.value) || 0) + step;
+          });
+        } else if (habit.type === 'timer') {
+          const targetSec = Math.max(1, Number(habit.target) || 1) * 60;
+          const cur = getLiveTimerSeconds(habit.id, dateKey);
+          if (cur >= targetSec) {
+            resetTimer(habit.id, dateKey);
+          } else {
+            if (isTimerRunning(habit.id, dateKey)) delete appData.activeTimers[habit.id];
+            mutateLogEntry(habit.id, dateKey, e => {
+              e.seconds = targetSec;
+            });
+          }
+        } else if (habit.type === 'limit') {
+          if ((Number(habit.target) || 0) === 0) {
+            mutateLogEntry(habit.id, dateKey, e => {
+              e.status = info.state === 'done' ? 'none' : 'done';
+            });
+          } else {
+            mutateLogEntry(habit.id, dateKey, e => {
+              e.status = info.state === 'done' ? 'none' : 'done';
+              if ((Number(e.value) || 0) > habit.target) e.value = 0;
+            });
+          }
+        } else if (habit.type === 'checklist') {
+          const subtasks = habit.subtasks || [];
+          mutateLogEntry(habit.id, dateKey, e => {
+            const cur = Array.isArray(e.checkedIds) ? [...e.checkedIds] : [];
+            const nextUnchecked = subtasks.find(s => !cur.includes(s.id));
+            if (nextUnchecked) {
+              cur.push(nextUnchecked.id);
+              e.checkedIds = cur;
+            } else {
+              e.checkedIds = [];
+            }
+          });
+        }
+        haptic(14);
+      }
+
+      function toggleSkipHabit(habitId, dateKey) {
+        if (isTimerRunning(habitId, dateKey)) pauseTimer(habitId);
+        const entry = getLogEntry(habitId, dateKey);
+        const wasSkipped = entry && entry.status === 'skipped';
+        mutateLogEntry(habitId, dateKey, e => {
+          if (wasSkipped) delete e.status;
+          else e.status = 'skipped';
+        });
+        haptic(12);
+        showToast(wasSkipped ? 'Заморозка снята' : 'День отмечен как пропуск (серия сохранена)');
+      }
+
+      // =======================================================================
+      // 6. LIVE TIMER ENGINE (1s Ticker — DOM-only updates, zero jitter)
+      // =======================================================================
+      setInterval(() => {
+        const runningIds = Object.keys(appData.activeTimers);
+        if (runningIds.length === 0) return;
+
+        let needFullRerender = false;
+
+        runningIds.forEach(habitId => {
+          const active = appData.activeTimers[habitId];
+          const habit = appData.habits.find(h => h.id === habitId);
+          if (!active || !habit) {
+            delete appData.activeTimers[habitId];
+            saveData();
+            return;
+          }
+
+          const totalSec = getLiveTimerSeconds(habitId, active.dateKey);
+          const targetSec = Math.max(1, Number(habit.target) || 1) * 60;
+
+          // Auto-complete when target is reached
+          if (totalSec >= targetSec) {
+            delete appData.activeTimers[habitId];
+            mutateLogEntry(habitId, active.dateKey, e => {
+              e.seconds = totalSec;
+            });
+            haptic([25, 45, 25]);
+            showToast(`Цель достигнута: ${habit.name}`, 'success');
+            needFullRerender = true;
+            return;
+          }
+
+          // Smooth DOM update without re-rendering
+          const clockEl = document.querySelector(`[data-timer-clock="${habitId}|${active.dateKey}"]`);
+          if (clockEl) clockEl.textContent = formatMMSS(totalSec);
+
+          const barEl = document.querySelector(`[data-timer-bar="${habitId}|${active.dateKey}"]`);
+          if (barEl) barEl.style.width = `${Math.min(100, Math.round((totalSec / targetSec) * 100))}%`;
+        });
+
+        if (needFullRerender) renderApp();
+      }, 1000);
+
+      // =======================================================================
+      // 7. TOAST NOTIFICATIONS
+      // =======================================================================
+      function showToast(message, tone = 'info') {
+        const host = document.getElementById('toast-root');
+        if (!host) return;
+        clearTimeout(uiState.toastTimer);
+
+        const dotColor = tone === 'error'
+          ? '#F43F5E'
+          : tone === 'success'
+            ? '#10B981'
+            : '#3B82F6';
+
+        host.innerHTML = `
+          <div class="toast-box">
+            <span style="width:8px;height:8px;border-radius:50%;background:${dotColor};flex-shrink:0;"></span>
+            <span>${escapeHTML(message)}</span>
+          </div>
+        `;
+        uiState.toastTimer = setTimeout(() => {
+          host.innerHTML = '';
+        }, 2600);
+      }
+
+      // =======================================================================
+      // 8. MAIN RENDER ROUTER
+      // =======================================================================
+      function renderApp() {
+        updateNav();
+        const main = document.getElementById('main-content');
+        const fab = document.getElementById('fab-btn');
+
+        if (uiState.activeTab === 'today') {
+          fab.classList.remove('hidden');
+          main.innerHTML = renderTodayView();
+          bindTodayEvents();
+        } else if (uiState.activeTab === 'stats') {
+          fab.classList.add('hidden');
+          main.innerHTML = renderStatsView();
+          bindStatsEvents();
+        } else {
+          fab.classList.add('hidden');
+          main.innerHTML = renderSettingsView();
+          bindSettingsEvents();
+        }
+      }
+
+      function updateNav() {
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === uiState.activeTab);
+        });
+      }
+
+      // =======================================================================
+      // 9. VIEW 1: "СЕГОДНЯ" (CARDS MODE & 7-DAY GRID MODE)
+      // =======================================================================
+      function shouldShowBackupBanner() {
+        const today = getTodayKey();
+        const dismissed = appData.settings.backupBannerDismissedAt;
+        if (dismissed && diffDays(today, dismissed) < 7) return false;
+        const last = appData.settings.lastBackupDate;
+        if (!last) return true;
+        return diffDays(today, last) >= 14;
+      }
+
+      function renderTodayView() {
+        const todayKey = getTodayKey();
+        const selKey = uiState.selectedDate;
+        const isToday = selKey === todayKey;
+        const isGrid = uiState.todayViewMode === 'grid';
+
+        const backupBannerHTML = shouldShowBackupBanner() ? `
+          <div class="backup-banner">
+            <div class="backup-banner-text">
+              Давно не делали резервную копию. Сохраните JSON, чтобы не потерять историю.
+            </div>
+            <div class="backup-banner-actions">
+              <button type="button" id="banner-export-btn" class="pill-btn" style="border-color:rgba(245,158,11,0.45);color:#FCD34D;background:rgba(245,158,11,0.12);">Скачать</button>
+              <button type="button" id="banner-dismiss-btn" class="icon-btn" aria-label="Скрыть">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+        ` : '';
+
+        const headerHTML = `
+          <header class="page-header">
+            <div class="header-top">
+              <div>
+                <h1 class="page-title">${escapeHTML(isGrid ? 'Сетка за 7 дней' : getRelativeDateTitle(selKey))}</h1>
+                <p class="page-subtitle">${escapeHTML(isGrid ? 'Быстрые отметки по дням' : formatRussianFullDate(selKey))}</p>
+              </div>
+              <div class="header-actions">
+                ${!isGrid && !isToday ? `<button type="button" id="jump-today-btn" class="pill-btn active">Сегодня</button>` : ''}
+              </div>
+            </div>
+
+            <div class="toolbar-row">
+              <div class="segmented" role="tablist">
+                <button type="button" class="segmented-btn ${!isGrid ? 'active' : ''}" data-view-mode="cards">Карточки</button>
+                <button type="button" class="segmented-btn ${isGrid ? 'active' : ''}" data-view-mode="grid">Сетка</button>
+              </div>
+              <button type="button" id="toggle-filter-btn" class="pill-btn ${uiState.showAllHabits ? 'active' : ''}">
+                ${uiState.showAllHabits ? 'Все привычки' : 'По графику'}
+              </button>
+            </div>
+          </header>
+          ${backupBannerHTML}
+        `;
+
+        if (isGrid) {
+          return headerHTML + renderGridModeBody();
+        }
+
+        return headerHTML + renderCardsModeBody(todayKey, selKey);
+      }
+
+      function renderCardsModeBody(todayKey, selKey) {
+        const summary = getDailySummary(selKey);
+        const activeHabits = getActiveHabits();
+        const visibleHabits = uiState.showAllHabits
+          ? activeHabits
+          : activeHabits.filter(h => isScheduledOn(h, selKey));
+
+        // 30-day calendar ribbon
+        const ribbonDays = [];
+        for (let off = -MAX_RIBBON_DAYS; off <= 0; off++) {
+          ribbonDays.push(addDays(todayKey, off));
+        }
+
+        const ribbonHTML = ribbonDays.map(dk => {
+          const dt = parseDateKey(dk);
+          const isSel = dk === selKey;
+          const isT = dk === todayKey;
+          const sum = getDailySummary(dk);
+
+          let dotBg = 'transparent';
+          if (sum.eligible > 0) {
+            if (sum.percent === 100) dotBg = isSel ? '#fff' : '#10B981';
+            else if (sum.done > 0 || sum.partial > 0) dotBg = isSel ? 'rgba(255,255,255,0.72)' : '#3B82F6';
+          } else if (sum.skipped > 0) {
+            dotBg = isSel ? '#fff' : '#06B6D4';
+          }
+
+          return `
+            <button type="button" class="cal-day ${isSel ? 'selected' : ''} ${isT && !isSel ? 'today-ring' : ''}" data-cal-date="${dk}">
+              <span class="cal-wd">${WD_SHORT_JS[dt.getDay()]}</span>
+              <span class="cal-num tabular">${dt.getDate()}</span>
+              <span class="cal-dot" style="background:${dotBg};"></span>
+            </button>
+          `;
+        }).join('');
+
+        const barColor = summary.percent === 100 && (summary.eligible > 0 || summary.skipped > 0)
+          ? '#10B981'
+          : '#3B82F6';
+
+        const summaryHTML = `
+          <section class="section-pad" style="margin-top:6px;">
+            <div class="card-box">
+              <div class="summary-row">
+                <div>
+                  <div style="font-size:11.5px;color:var(--ink-secondary);font-weight:600;">Прогресс дня</div>
+                  <div style="margin-top:3px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+                    <span class="tabular" style="font-size:18px;font-weight:700;">${summary.done} из ${summary.eligible}</span>
+                    ${summary.skipped > 0 ? `<span class="badge skip">❄️ Пропуск: ${summary.skipped}</span>` : ''}
+                  </div>
+                </div>
+                <span class="tabular" style="font-size:21px;font-weight:700;color:${barColor};">${summary.percent}%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${summary.percent}%;background:${barColor};"></div>
+              </div>
+            </div>
+          </section>
+        `;
+
+        // Habit cards list (grouped or flat)
+        let listHTML = '';
+        if (activeHabits.length === 0) {
+          listHTML = `
+            <div class="section-pad" style="margin-top:16px;">
+              <div class="card-box" style="text-align:center;padding:34px 20px;border-style:dashed;">
+                <div style="font-size:15px;font-weight:700;">Пока нет привычек</div>
+                <p style="font-size:12.5px;color:var(--ink-secondary);margin:6px 0 0;">Нажмите «+» внизу справа, чтобы создать первую привычку.</p>
+              </div>
+            </div>
+          `;
+        } else if (visibleHabits.length === 0) {
+          listHTML = `
+            <div class="section-pad" style="margin-top:16px;">
+              <div class="card-box" style="text-align:center;padding:28px 18px;">
+                <div style="font-size:14.5px;font-weight:700;">На этот день ничего не запланировано</div>
+                <p style="font-size:12.5px;color:var(--ink-secondary);margin:6px 0 14px;">Отдохните или откройте полный список привычек.</p>
+                <button type="button" id="empty-show-all-btn" class="pill-btn active">Показать все привычки</button>
+              </div>
+            </div>
+          `;
+        } else if (appData.settings.groupByTimeOfDay) {
+          listHTML = `<div class="section-pad">` + TIME_GROUPS.map(grp => {
+            const items = visibleHabits.filter(h => (h.timeOfDay || 'any') === grp.id);
+            if (items.length === 0) return '';
+            const collapsed = Boolean(uiState.collapsedGroups[grp.id]);
+            const doneCount = items.filter(h => getHabitDayState(h, selKey).state === 'done').length;
+
+            return `
+              <section class="tod-group">
+                <button type="button" class="tod-header" data-toggle-group="${grp.id}">
+                  <span class="tod-header-left">
+                    <span>${grp.label}</span>
+                    <span class="tod-count tabular">${doneCount}/${items.length}</span>
+                  </span>
+                  <svg class="tod-chevron ${collapsed ? 'collapsed' : ''}" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </button>
+                ${collapsed ? '' : `<div class="habit-stack">${items.map(h => renderHabitCard(h, selKey)).join('')}</div>`}
+              </section>
+            `;
+          }).join('') + `</div>`;
+        } else {
+          listHTML = `
+            <section class="section-pad" style="margin-top:14px;">
+              <div class="habit-stack">
+                ${visibleHabits.map(h => renderHabitCard(h, selKey)).join('')}
+              </div>
+            </section>
+          `;
+        }
+
+        return `
+          <div id="calendar-ribbon" class="cal-ribbon no-scrollbar">${ribbonHTML}</div>
+          ${summaryHTML}
+          ${listHTML}
+        `;
+      }
+
+      /**
+       * Renders an interactive Habit Card supporting all 5 habit types + mini-heatmap + swipe wrapper.
+       */
+      function renderHabitCard(habit, dateKey) {
+        const info = getHabitDayState(habit, dateKey);
+        const entry = getLogEntry(habit.id, dateKey);
+        const strength = getHabitStrength(habit);
+        const schedBadge = formatScheduleBadge(habit, dateKey);
+        const accent = habit.color || '#3B82F6';
+        const isSkipped = info.state === 'skipped';
+        const scheduled = isScheduledOn(habit, dateKey);
+
+        const stateClass = info.state === 'done'
+          ? 'state-done'
+          : info.state === 'skipped'
+            ? 'state-skipped'
+            : info.state === 'failed'
+              ? 'state-failed'
+              : '';
+
+        // Top action icons: Note, Skip/Freeze, Edit
+        const toolsHTML = `
+          <div class="card-tools">
+            <button type="button" class="icon-btn ${info.hasNote ? 'active-note' : ''}" data-open-note="${habit.id}" title="Заметка к дню" aria-label="Заметка">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              ${info.hasNote ? '<span class="note-dot"></span>' : ''}
+            </button>
+            <button type="button" class="icon-btn ${isSkipped ? 'active-skip' : ''}" data-toggle-skip="${habit.id}" title="Пропуск (заморозить день)" aria-label="Пропуск">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="2" x2="12" y2="22"></line>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" data-edit-habit="${habit.id}" title="Редактировать" aria-label="Редактировать">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+            </button>
+          </div>
+        `;
+
+        const metaBadgesHTML = `
+          <div class="card-meta">
+            <span class="badge tabular" style="color:${strength >= 70 ? '#34D399' : 'var(--ink-secondary)'};">Сила ${strength}%</span>
+            <span class="badge ${schedBadge.met ? 'good' : ''}">${escapeHTML(schedBadge.text)}</span>
+            ${isSkipped ? '<span class="badge skip">Пропуск</span>' : ''}
+            ${!scheduled ? '<span class="badge outline">Вне графика</span>' : ''}
+          </div>
+        `;
+
+        // Render main control area depending on habit.type
+        let bodyHTML = '';
+
+        if (habit.type === 'boolean') {
+          const done = info.state === 'done';
+          bodyHTML = `
+            <div class="bool-layout">
+              <button
+                type="button"
+                class="check-box-btn"
+                data-toggle-bool="${habit.id}"
+                aria-label="Отметить ${escapeHTML(habit.name)}"
+                style="background:${done ? accent : 'transparent'};border-color:${done ? accent : 'rgba(255,255,255,0.18)'};"
+              >
+                ${done ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ''}
+              </button>
+              <div class="card-title-wrap" data-toggle-bool="${habit.id}" style="cursor:pointer;">
+                <h3 class="card-title strike-done">${escapeHTML(habit.name)}</h3>
+                ${metaBadgesHTML}
+              </div>
+              ${toolsHTML}
+            </div>
+          `;
+        } else {
+          // Header shared by counter, timer, limit, checklist
+          let controlHTML = '';
+
+          if (habit.type === 'counter') {
+            const val = (entry && Number(entry.value)) || 0;
+            const target = Math.max(1, Number(habit.target) || 1);
+            const step = Math.max(1, Number(habit.step) || 1);
+            const pct = Math.min(100, Math.round((val / target) * 100));
+            const unit = habit.unit ? ` ${escapeHTML(habit.unit)}` : '';
+
+            controlHTML = `
+              <div class="card-mini-bar">
+                <div class="card-mini-fill" style="width:${pct}%;background:${accent};"></div>
+              </div>
+              <div class="counter-row">
+                <button type="button" class="value-pill" data-exact-counter="${habit.id}" title="Ввести точное число">
+                  <span class="tabular" style="font-size:15px;font-weight:700;">${val}</span>
+                  <span class="tabular" style="font-size:12px;color:var(--ink-secondary);">/ ${target}${unit}</span>
+                </button>
+                <div class="step-group">
+                  <button type="button" class="step-btn minus" data-counter-step="${habit.id}" data-delta="${-step}" ${val <= 0 ? 'disabled' : ''} aria-label="Минус ${step}">−</button>
+                  <button type="button" class="step-btn plus tabular" data-counter-step="${habit.id}" data-delta="${step}" style="background:${accent};">+${step}</button>
+                </div>
+              </div>
+            `;
+          } else if (habit.type === 'timer') {
+            const liveSec = getLiveTimerSeconds(habit.id, dateKey);
+            const targetMin = Math.max(1, Number(habit.target) || 1);
+            const targetSec = targetMin * 60;
+            const running = isTimerRunning(habit.id, dateKey);
+            const pct = Math.min(100, Math.round((liveSec / targetSec) * 100));
+
+            controlHTML = `
+              <div class="card-mini-bar">
+                <div class="card-mini-fill" data-timer-bar="${habit.id}|${dateKey}" style="width:${pct}%;background:${accent};"></div>
+              </div>
+              <div class="timer-row">
+                <button type="button" class="timer-display-btn ${running ? 'running' : ''}" data-manual-timer="${habit.id}" title="Ввести минуты вручную">
+                  <span class="timer-clock tabular" data-timer-clock="${habit.id}|${dateKey}">${formatMMSS(liveSec)}</span>
+                  <span class="timer-target tabular">/ ${targetMin} мин</span>
+                </button>
+                <div class="step-group">
+                  <button type="button" class="timer-btn reset" data-timer-reset="${habit.id}" ${liveSec === 0 && !running ? 'disabled' : ''} title="Сброс" aria-label="Сбросить таймер">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="1 4 1 10 7 10"></polyline>
+                      <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                    </svg>
+                  </button>
+                  <button type="button" class="timer-btn" data-timer-toggle="${habit.id}" style="background:${running ? '#1E242D' : accent};color:${running ? '#34D399' : '#fff'};border:${running ? '1px solid rgba(16,185,129,0.45)' : 'none'};">
+                    ${running
+                      ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg> Пауза`
+                      : `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg> Старт`
+                    }
+                  </button>
+                </div>
+              </div>
+            `;
+          } else if (habit.type === 'limit') {
+            const maxAllowed = Math.max(0, Number(habit.target) || 0);
+            if (maxAllowed === 0) {
+              const isClean = info.state === 'done';
+              const isSlip = info.state === 'failed';
+              controlHTML = `
+                <div class="limit-zero-row">
+                  <button type="button" class="limit-choice-btn ${isClean ? 'clean-active' : ''}" data-limit-zero="${habit.id}" data-val="done">
+                    ✓ Чисто
+                  </button>
+                  <button type="button" class="limit-choice-btn ${isSlip ? 'slip-active' : ''}" data-limit-zero="${habit.id}" data-val="failed">
+                    ✕ Срыв
+                  </button>
+                </div>
+              `;
+            } else {
+              const val = (entry && Number(entry.value)) || 0;
+              const exceeded = val > maxAllowed;
+              const confirmed = info.state === 'done';
+              const unit = habit.unit ? ` ${escapeHTML(habit.unit)}` : '';
+              controlHTML = `
+                <div class="counter-row">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <button type="button" class="value-pill" data-limit-confirm="${habit.id}" style="${exceeded ? 'border-color:rgba(244,63,94,0.5);background:rgba(244,63,94,0.12);' : confirmed ? 'border-color:rgba(16,185,129,0.5);background:rgba(16,185,129,0.12);' : ''}">
+                      <span class="tabular" style="font-size:14px;font-weight:700;color:${exceeded ? '#FB7185' : confirmed ? '#34D399' : 'var(--ink-primary)'};">${val} / ≤ ${maxAllowed}${unit}</span>
+                    </button>
+                    <span class="badge ${exceeded ? 'warn' : confirmed ? 'good' : ''}">
+                      ${exceeded ? 'Превышен' : confirmed ? 'В лимите ✓' : 'Лимит'}
+                    </span>
+                  </div>
+                  <div class="step-group">
+                    <button type="button" class="step-btn minus" data-limit-step="${habit.id}" data-delta="-1" ${val <= 0 ? 'disabled' : ''}>−</button>
+                    <button type="button" class="step-btn plus" data-limit-step="${habit.id}" data-delta="1" style="min-width:44px;background:${exceeded ? '#F43F5E' : '#262E3B'};">+1</button>
+                  </div>
+                </div>
+              `;
+            }
+          } else if (habit.type === 'checklist') {
+            const subtasks = Array.isArray(habit.subtasks) ? habit.subtasks : [];
+            const checkedIds = new Set((entry && entry.checkedIds) || []);
+            const checkedCount = subtasks.filter(s => checkedIds.has(s.id)).length;
+            const pct = subtasks.length > 0 ? Math.round((checkedCount / subtasks.length) * 100) : 0;
+
+            controlHTML = `
+              <div class="card-mini-bar">
+                <div class="card-mini-fill" style="width:${pct}%;background:${accent};"></div>
+              </div>
+              <div class="checklist-items">
+                ${subtasks.map(st => {
+                  const isCh = checkedIds.has(st.id);
+                  return `
+                    <button type="button" class="subtask-btn ${isCh ? 'checked' : ''}" data-toggle-subtask="${habit.id}|${st.id}">
+                      <span class="subtask-box" style="${isCh ? `background:${accent};border-color:${accent};` : ''}">
+                        ${isCh ? `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>` : ''}
+                      </span>
+                      <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(st.text)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          }
+
+          const extraTitleBadge = habit.type === 'checklist'
+            ? `<span class="badge tabular ${info.state === 'done' ? 'good' : ''}">${((entry && entry.checkedIds) || []).filter(id => (habit.subtasks || []).some(s => s.id === id)).length}/${(habit.subtasks || []).length}</span>`
+            : (info.state === 'done' ? `<span style="display:inline-flex;width:18px;height:18px;border-radius:50%;align-items:center;justify-content:center;background:${accent};color:#fff;flex-shrink:0;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg></span>` : '');
+
+          bodyHTML = `
+            <div class="card-top">
+              <div class="card-title-wrap">
+                <div class="card-title-line">
+                  <h3 class="card-title">${escapeHTML(habit.name)}</h3>
+                  ${extraTitleBadge}
+                </div>
+                ${metaBadgesHTML}
+              </div>
+              ${toolsHTML}
+            </div>
+            <div class="card-control-area">
+              ${controlHTML}
+            </div>
+          `;
+        }
+
+        // Daily note preview if present
+        const notePreviewHTML = info.hasNote
+          ? `<div class="card-note-preview" data-open-note="${habit.id}" style="cursor:pointer;">✎ ${escapeHTML(entry.note)}</div>`
+          : '';
+
+        // Optional 14-day mini heatmap strip
+        let miniHeatHTML = '';
+        if (appData.settings.showMiniHeatmap) {
+          const todayKey = getTodayKey();
+          const tiles = [];
+          for (let off = -13; off <= 0; off++) {
+            const dk = addDays(todayKey, off);
+            const st = getHabitDayState(habit, dk);
+            let bg = 'var(--bg-elevated)';
+            if (st.state === 'done') bg = accent;
+            else if (st.state === 'partial') bg = hexToRgba(accent, 0.45);
+            else if (st.state === 'skipped') bg = 'rgba(6, 182, 212, 0.55)';
+            else if (st.state === 'failed') bg = 'rgba(244, 63, 94, 0.65)';
+            tiles.push(`<span class="mini-tile ${dk === dateKey ? 'is-today' : ''}" style="background:${bg};" title="${formatRussianDayMonth(dk)}"></span>`);
+          }
+          miniHeatHTML = `<div class="mini-heat">${tiles.join('')}</div>`;
+        }
+
+        return `
+          <div class="swipe-wrapper" data-swipe-wrap="${habit.id}">
+            <div class="swipe-bg" data-swipe-bg="${habit.id}">
+              <span>✓ Выполнить</span>
+              <span>❄️ Пропуск</span>
+            </div>
+            <article class="habit-card ${stateClass}" data-habit-card="${habit.id}">
+              <div class="habit-accent-bar" style="background:${accent};opacity:${info.state === 'done' ? '1' : '0.5'};"></div>
+              ${bodyHTML}
+              ${notePreviewHTML}
+              ${miniHeatHTML}
+            </article>
+          </div>
+        `;
+      }
+
+      /**
+       * Renders Compact 7-Day Matrix ("Сетка" mode inspired by Loop Habit Tracker).
+       */
+      function renderGridModeBody() {
+        const todayKey = getTodayKey();
+        const activeHabits = getActiveHabits();
+        const days = [];
+        for (let off = -6; off <= 0; off++) days.push(addDays(todayKey, off));
+
+        if (activeHabits.length === 0) {
+          return `
+            <div class="section-pad" style="margin-top:14px;">
+              <div class="card-box" style="text-align:center;padding:32px 16px;">
+                <p style="margin:0;font-size:13.5px;color:var(--ink-secondary);">Нет активных привычек для отображения в сетке.</p>
+              </div>
+            </div>
+          `;
+        }
+
+        const isSkipTap = uiState.gridTapMode === 'skip';
+
+        const modeBarHTML = `
+          <div class="grid-mode-bar">
+            <span>Тап по ячейке: <strong style="color:var(--ink-primary);">${isSkipTap ? 'Пропуск ❄️' : 'Выполнение ✓'}</strong></span>
+            <button type="button" id="toggle-grid-tap-mode" class="pill-btn ${isSkipTap ? 'active' : ''}">
+              ${isSkipTap ? 'Режим: Пропуск' : 'Режим: Отметка'}
+            </button>
+          </div>
+        `;
+
+        const headerCols = days.map(dk => {
+          const dt = parseDateKey(dk);
+          const isT = dk === todayKey;
+          return `
+            <div class="matrix-col-hdr ${isT ? 'today' : ''}">
+              <span>${WD_SHORT_JS[dt.getDay()]}</span>
+              <strong class="tabular">${dt.getDate()}</strong>
+            </div>
+          `;
+        }).join('');
+
+        const rowsHTML = activeHabits.map(habit => {
+          const accent = habit.color || '#3B82F6';
+          const strength = getHabitStrength(habit);
+
+          const cells = days.map(dk => {
+            const info = getHabitDayState(habit, dk);
+            const sched = isScheduledOn(habit, dk);
+            let style = '';
+            let icon = '';
+
+            if (info.state === 'done') {
+              style = `background:${accent};border-color:${accent};`;
+              icon = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+            } else if (info.state === 'partial') {
+              style = `background:${hexToRgba(accent, 0.28)};border-color:${hexToRgba(accent, 0.7)};`;
+              icon = `<span style="width:6px;height:6px;border-radius:50%;background:${accent};"></span>`;
+            } else if (info.state === 'skipped') {
+              style = `background:rgba(6,182,212,0.18);border-color:rgba(6,182,212,0.55);color:#67E8F9;`;
+              icon = `❄️`;
+            } else if (info.state === 'failed') {
+              style = `background:rgba(244,63,94,0.18);border-color:rgba(244,63,94,0.55);color:#FB7185;`;
+              icon = `✕`;
+            } else if (!sched) {
+              style = `opacity:0.35;`;
+            }
+
+            return `
+              <button
+                type="button"
+                class="matrix-cell-btn"
+                data-grid-cell="${habit.id}|${dk}"
+                style="${style}"
+                aria-label="${escapeHTML(habit.name)} ${formatRussianDayMonth(dk)}"
+              >
+                ${icon}
+                ${info.hasNote ? '<span class="matrix-cell-note-dot"></span>' : ''}
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <div class="matrix-row">
+              <div class="matrix-name-cell">
+                <div class="matrix-name">
+                  <span style="width:8px;height:8px;border-radius:50%;background:${accent};flex-shrink:0;"></span>
+                  <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHTML(habit.name)}</span>
+                </div>
+                <div class="matrix-sub tabular">Сила ${strength}%</div>
+              </div>
+              ${cells}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          ${modeBarHTML}
+          <div class="matrix-card">
+            <div class="matrix-row matrix-head">
+              <span style="font-size:11px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;">Привычка</span>
+              ${headerCols}
+            </div>
+            ${rowsHTML}
+          </div>
+          <p style="text-align:center;font-size:11.5px;color:var(--ink-muted);margin:12px 16px 0;">
+            Долгое нажатие на любую ячейку открывает заметку, ввод значения и пропуск.
+          </p>
+        `;
+      }
+
+      function bindTodayEvents() {
+        // Auto-scroll ribbon to end on first render or keep selected centered
+        const ribbon = document.getElementById('calendar-ribbon');
+        if (ribbon) {
+          const selEl = ribbon.querySelector(`[data-cal-date="${uiState.selectedDate}"]`);
+          if (!uiState.ribbonScrolledOnce) {
+            ribbon.scrollLeft = ribbon.scrollWidth;
+            uiState.ribbonScrolledOnce = true;
+          } else if (selEl) {
+            selEl.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' });
+          }
+        }
+
+        // View mode switcher (Карточки | Сетка)
+        document.querySelectorAll('[data-view-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.todayViewMode = btn.dataset.viewMode;
+            renderApp();
+          });
+        });
+
+        // Filter toggle
+        document.getElementById('toggle-filter-btn')?.addEventListener('click', () => {
+          uiState.showAllHabits = !uiState.showAllHabits;
+          renderApp();
+        });
+        document.getElementById('empty-show-all-btn')?.addEventListener('click', () => {
+          uiState.showAllHabits = true;
+          renderApp();
+        });
+
+        // Backup banner buttons
+        document.getElementById('banner-export-btn')?.addEventListener('click', () => {
+          exportJSON();
+          renderApp();
+        });
+        document.getElementById('banner-dismiss-btn')?.addEventListener('click', () => {
+          appData.settings.backupBannerDismissedAt = getTodayKey();
+          saveData();
+          renderApp();
+        });
+
+        // Jump to today
+        document.getElementById('jump-today-btn')?.addEventListener('click', () => {
+          uiState.selectedDate = getTodayKey();
+          uiState.ribbonScrolledOnce = false;
+          renderApp();
+        });
+
+        // Calendar date clicks
+        document.querySelectorAll('[data-cal-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            uiState.selectedDate = btn.dataset.calDate;
+            renderApp();
+          });
+        });
+
+        // Collapse / expand time-of-day groups
+        document.querySelectorAll('[data-toggle-group]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const g = btn.dataset.toggleGroup;
+            uiState.collapsedGroups[g] = !uiState.collapsedGroups[g];
+            renderApp();
+          });
+        });
+
+        // 1. Boolean toggle
+        document.querySelectorAll('[data-toggle-bool]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = el.dataset.toggleBool;
+            const habit = appData.habits.find(h => h.id === id);
+            if (!habit) return;
+            quickCompleteHabit(habit, uiState.selectedDate);
+            renderApp();
+          });
+        });
+
+        // 2. Counter +/- step
+        document.querySelectorAll('[data-counter-step]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.counterStep;
+            const delta = Number(btn.dataset.delta);
+            mutateLogEntry(id, uiState.selectedDate, entry => {
+              if (entry.status === 'skipped') delete entry.status;
+              entry.value = Math.max(0, (Number(entry.value) || 0) + delta);
+            });
+            haptic(10);
+            renderApp();
+          });
+        });
+
+        // Counter exact input modal
+        document.querySelectorAll('[data-exact-counter]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openExactNumberModal(btn.dataset.exactCounter, uiState.selectedDate);
+          });
+        });
+
+        // 3. Timer play/pause, reset, manual input
+        document.querySelectorAll('[data-timer-toggle]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.timerToggle;
+            if (isTimerRunning(id, uiState.selectedDate)) pauseTimer(id);
+            else startTimer(id, uiState.selectedDate);
+            renderApp();
+          });
+        });
+
+        document.querySelectorAll('[data-timer-reset]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            resetTimer(btn.dataset.timerReset, uiState.selectedDate);
+            renderApp();
+          });
+        });
+
+        document.querySelectorAll('[data-manual-timer]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openManualTimerModal(btn.dataset.manualTimer, uiState.selectedDate);
+          });
+        });
+
+        // 4. Limit controls (target === 0 and target > 0)
+        document.querySelectorAll('[data-limit-zero]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.limitZero;
+            const choice = btn.dataset.val; // 'done' or 'failed'
+            const cur = getLogEntry(id, uiState.selectedDate);
+            mutateLogEntry(id, uiState.selectedDate, entry => {
+              entry.status = (cur && cur.status === choice) ? 'none' : choice;
+            });
+            haptic(12);
+            renderApp();
+          });
+        });
+
+        document.querySelectorAll('[data-limit-step]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.limitStep;
+            const delta = Number(btn.dataset.delta);
+            const habit = appData.habits.find(h => h.id === id);
+            if (!habit) return;
+            mutateLogEntry(id, uiState.selectedDate, entry => {
+              if (entry.status === 'skipped') delete entry.status;
+              const next = Math.max(0, (Number(entry.value) || 0) + delta);
+              entry.value = next;
+              if (next > habit.target) entry.status = 'failed';
+              else entry.status = 'done';
+            });
+            haptic(10);
+            renderApp();
+          });
+        });
+
+        document.querySelectorAll('[data-limit-confirm]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.limitConfirm;
+            const habit = appData.habits.find(h => h.id === id);
+            if (!habit) return;
+            const entry = getLogEntry(id, uiState.selectedDate);
+            const val = (entry && Number(entry.value)) || 0;
+            if (val > habit.target) return;
+            mutateLogEntry(id, uiState.selectedDate, ent => {
+              ent.status = (ent.status === 'done' && val === 0) ? 'none' : 'done';
+            });
+            haptic(12);
+            renderApp();
+          });
+        });
+
+        // 5. Checklist subtasks inline toggle
+        document.querySelectorAll('[data-toggle-subtask]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const [habitId, subId] = btn.dataset.toggleSubtask.split('|');
+            mutateLogEntry(habitId, uiState.selectedDate, entry => {
+              if (entry.status === 'skipped') delete entry.status;
+              const arr = Array.isArray(entry.checkedIds) ? [...entry.checkedIds] : [];
+              const idx = arr.indexOf(subId);
+              if (idx >= 0) arr.splice(idx, 1);
+              else arr.push(subId);
+              entry.checkedIds = arr;
+            });
+            haptic(10);
+            renderApp();
+          });
+        });
+
+        // Card tool icons (Note, Skip, Edit)
+        document.querySelectorAll('[data-open-note]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openNoteModal(btn.dataset.openNote, uiState.selectedDate);
+          });
+        });
+
+        document.querySelectorAll('[data-toggle-skip]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleSkipHabit(btn.dataset.toggleSkip, uiState.selectedDate);
+            renderApp();
+          });
+        });
+
+        document.querySelectorAll('[data-edit-habit]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openHabitFormModal(btn.dataset.editHabit);
+          });
+        });
+
+        // Smooth Horizontal Touch Swipes on Cards (with vertical scroll lock threshold)
+        bindCardSwipeGestures();
+
+        // Grid Mode bindings
+        document.getElementById('toggle-grid-tap-mode')?.addEventListener('click', () => {
+          uiState.gridTapMode = uiState.gridTapMode === 'toggle' ? 'skip' : 'toggle';
+          renderApp();
+        });
+
+        document.querySelectorAll('[data-grid-cell]').forEach(cell => {
+          const [habitId, dateKey] = cell.dataset.gridCell.split('|');
+          let lpTimer = null;
+          let lpFired = false;
+
+          const startLP = () => {
+            lpFired = false;
+            lpTimer = setTimeout(() => {
+              lpFired = true;
+              haptic(18);
+              openGridQuickActionModal(habitId, dateKey);
+            }, 460);
+          };
+          const cancelLP = () => clearTimeout(lpTimer);
+
+          cell.addEventListener('touchstart', startLP, { passive: true });
+          cell.addEventListener('touchend', cancelLP);
+          cell.addEventListener('touchmove', cancelLP);
+          cell.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            openGridQuickActionModal(habitId, dateKey);
+          });
+
+          cell.addEventListener('click', () => {
+            if (lpFired) {
+              lpFired = false;
+              return;
+            }
+            const habit = appData.habits.find(h => h.id === habitId);
+            if (!habit) return;
+            if (uiState.gridTapMode === 'skip') {
+              toggleSkipHabit(habitId, dateKey);
+            } else {
+              quickCompleteHabit(habit, dateKey);
+            }
+            renderApp();
+          });
+        });
+      }
+
+      function bindCardSwipeGestures() {
+        document.querySelectorAll('[data-habit-card]').forEach(card => {
+          const habitId = card.dataset.habitCard;
+          const bg = document.querySelector(`[data-swipe-bg="${habitId}"]`);
+          let startX = 0;
+          let startY = 0;
+          let dx = 0;
+          let lockedAxis = null; // 'x' | 'y'
+
+          card.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            dx = 0;
+            lockedAxis = null;
+          }, { passive: true });
+
+          card.addEventListener('touchmove', (e) => {
+            if (e.touches.length !== 1) return;
+            const curX = e.touches[0].clientX;
+            const curY = e.touches[0].clientY;
+            const diffX = curX - startX;
+            const diffY = curY - startY;
+
+            if (!lockedAxis) {
+              if (Math.abs(diffX) < 10 && Math.abs(diffY) < 10) return;
+              lockedAxis = Math.abs(diffX) > Math.abs(diffY) * 1.15 ? 'x' : 'y';
+            }
+
+            if (lockedAxis === 'y') return;
+
+            // Horizontal swipe locked
+            dx = Math.max(-110, Math.min(110, diffX));
+            card.classList.add('swiping');
+            card.style.transform = `translateX(${dx}px)`;
+
+            if (bg) {
+              bg.classList.toggle('right-active', dx > 20);
+              bg.classList.toggle('left-active', dx < -20);
+            }
+          }, { passive: true });
+
+          const finishSwipe = () => {
+            card.classList.remove('swiping');
+            card.style.transform = '';
+            if (bg) {
+              bg.classList.remove('right-active', 'left-active');
+            }
+            if (lockedAxis === 'x') {
+              if (dx > 72) {
+                const habit = appData.habits.find(h => h.id === habitId);
+                if (habit) {
+                  quickCompleteHabit(habit, uiState.selectedDate);
+                  renderApp();
+                }
+              } else if (dx < -72) {
+                toggleSkipHabit(habitId, uiState.selectedDate);
+                renderApp();
+              }
+            }
+            dx = 0;
+            lockedAxis = null;
+          };
+
+          card.addEventListener('touchend', finishSwipe);
+          card.addEventListener('touchcancel', finishSwipe);
+        });
+      }
+
+      // =======================================================================
+      // 10. VIEW 2: "СТАТИСТИКА" (STRENGTH, 16-WEEK HEATMAP, WEEKDAY CHART)
+      // =======================================================================
+      function renderStatsView() {
+        const active = getActiveHabits();
+        const todayKey = getTodayKey();
+
+        // 4 KPI metrics
+        const avgStrength = active.length > 0
+          ? Math.round(active.reduce((sum, h) => sum + getHabitStrength(h), 0) / active.length)
+          : 0;
+
+        let bestStreak = 0;
+        let totalDoneAllTime = 0;
+        appData.habits.forEach(h => {
+          const b = getBestStreak(h);
+          if (b > bestStreak) bestStreak = b;
+          totalDoneAllTime += getHabitTotals(h).done;
+        });
+
+        // 30-day completion rate excluding skipped days
+        let elig30 = 0;
+        let done30 = 0;
+        for (let i = 0; i < 30; i++) {
+          const dk = addDays(todayKey, -i);
+          const s = getDailySummary(dk);
+          elig30 += s.eligible;
+          done30 += s.done;
+        }
+        const rate30 = elig30 > 0 ? Math.round((done30 / elig30) * 100) : 0;
+
+        // 16-Week Activity Heatmap (Mon–Sun aligned)
+        const currentMon = getMondayOfWeek(todayKey);
+        const heatStart = addDays(currentMon, -15 * 7);
+        const inspectedDate = uiState.selectedHeatmapDate || todayKey;
+        const inspectedSum = getDailySummary(inspectedDate);
+
+        const heatColsHTML = [];
+        for (let w = 0; w < 16; w++) {
+          const cells = [];
+          for (let d = 0; d < 7; d++) {
+            const dk = addDays(heatStart, w * 7 + d);
+            const isFuture = dk > todayKey;
+            const sum = isFuture ? null : getDailySummary(dk);
+            let bg = 'transparent';
+            if (!isFuture) {
+              if (sum.eligible === 0 && sum.skipped > 0) bg = 'rgba(6, 182, 212, 0.45)';
+              else if (sum.percent === 0) bg = '#1D222B';
+              else if (sum.percent <= 25) bg = '#064E3B';
+              else if (sum.percent <= 50) bg = '#047857';
+              else if (sum.percent <= 75) bg = '#059669';
+              else bg = '#10B981';
+            }
+            cells.push(`
+              <button
+                type="button"
+                class="heat-cell ${dk === inspectedDate ? 'selected' : ''}"
+                data-heat-date="${dk}"
+                ${isFuture ? 'disabled' : ''}
+                style="background:${bg};${isFuture ? 'border:1px solid rgba(255,255,255,0.04);' : ''}"
+                aria-label="${formatRussianShortDate(dk)}"
+              ></button>
+            `);
+          }
+          heatColsHTML.push(`<div class="heatmap-col">${cells.join('')}</div>`);
+        }
+
+        // Day-of-Week Breakdown over last 60 days (Mon..Sun)
+        const wdBuckets = {};
+        WEEKDAYS_MON_FIRST.forEach(w => { wdBuckets[w.day] = { done: 0, elig: 0 }; });
+        for (let i = 0; i < 60; i++) {
+          const dk = addDays(todayKey, -i);
+          const wd = parseDateKey(dk).getDay();
+          const s = getDailySummary(dk);
+          wdBuckets[wd].done += s.done;
+          wdBuckets[wd].elig += s.eligible;
+        }
+        const wdData = WEEKDAYS_MON_FIRST.map(w => {
+          const b = wdBuckets[w.day];
+          const pct = b.elig > 0 ? Math.round((b.done / b.elig) * 100) : 0;
+          return { ...w, pct };
+        });
+        const minWdPct = Math.min(...wdData.map(x => x.pct));
+        const maxWdPct = Math.max(...wdData.map(x => x.pct));
+
+        const weekdayBarsHTML = wdData.map(item => {
+          const isBest = item.pct === maxWdPct && maxWdPct > 0;
+          const isWeak = item.pct === minWdPct && maxWdPct > minWdPct;
+          const fill = isBest ? '#10B981' : isWeak ? '#F43F5E' : '#3B82F6';
+          return `
+            <div class="wd-bar-col">
+              <span class="tabular" style="font-size:10.5px;font-weight:600;color:${isWeak ? '#FB7185' : isBest ? '#34D399' : 'var(--ink-secondary)'};">${item.pct}%</span>
+              <div class="wd-bar-track">
+                <div class="wd-bar-fill" style="height:${Math.max(6, item.pct)}%;background:${item.pct === 0 ? '#272E3A' : fill};"></div>
+              </div>
+              <span style="font-size:11.5px;font-weight:600;color:var(--ink-secondary);">${item.short}</span>
+            </div>
+          `;
+        }).join('');
+
+        // Detailed Per-Habit Breakdown Cards
+        const perHabitHTML = active.length === 0
+          ? `<div class="card-box" style="text-align:center;color:var(--ink-secondary);font-size:13px;">Добавьте привычки, чтобы увидеть детальную аналитику.</div>`
+          : active.map(habit => {
+              const accent = habit.color || '#3B82F6';
+              const strength = getHabitStrength(habit);
+              const curSt = getCurrentStreak(habit);
+              const bestSt = getBestStreak(habit);
+              const m30 = getHabitPeriodMetrics(habit, 30);
+              const totals = getHabitTotals(habit);
+
+              const grid28 = [];
+              for (let off = -27; off <= 0; off++) {
+                const dk = addDays(todayKey, off);
+                const info = getHabitDayState(habit, dk);
+                let bg = 'var(--bg-base)';
+                if (info.state === 'done') bg = accent;
+                else if (info.state === 'partial') bg = hexToRgba(accent, 0.45);
+                else if (info.state === 'skipped') bg = 'rgba(6, 182, 212, 0.55)';
+                else if (info.state === 'failed') bg = 'rgba(244, 63, 94, 0.65)';
+                grid28.push(`<span class="mini-28-cell" style="background:${bg};" title="${formatRussianDayMonth(dk)}"></span>`);
+              }
+
+              const recentNotesHTML = totals.notes.length > 0 ? `
+                <div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:5px;">
+                  <div style="font-size:11px;font-weight:600;color:var(--ink-muted);">Последние заметки</div>
+                  ${totals.notes.slice(0, 3).map(n => `
+                    <div style="font-size:12px;color:var(--ink-secondary);display:flex;gap:6px;">
+                      <span style="color:var(--ink-muted);flex-shrink:0;">${formatRussianDayMonth(n.dateKey)}:</span>
+                      <span style="color:var(--ink-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(n.note)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : '';
+
+              return `
+                <div class="card-box">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                      <span style="width:10px;height:10px;border-radius:50%;background:${accent};flex-shrink:0;"></span>
+                      <span style="font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(habit.name)}</span>
+                    </div>
+                    <span class="tabular" style="font-size:14px;font-weight:700;color:${accent};">Сила ${strength}%</span>
+                  </div>
+
+                  <div class="progress-track" style="height:6px;margin-top:9px;">
+                    <div class="progress-fill" style="width:${strength}%;background:${accent};"></div>
+                  </div>
+
+                  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:11px;text-align:center;">
+                    <div style="background:var(--bg-elevated);padding:7px 4px;border-radius:10px;">
+                      <div class="tabular" style="font-size:13.5px;font-weight:700;">${curSt}</div>
+                      <div style="font-size:10px;color:var(--ink-muted);">Серия</div>
+                    </div>
+                    <div style="background:var(--bg-elevated);padding:7px 4px;border-radius:10px;">
+                      <div class="tabular" style="font-size:13.5px;font-weight:700;">${bestSt}</div>
+                      <div style="font-size:10px;color:var(--ink-muted);">Рекорд</div>
+                    </div>
+                    <div style="background:var(--bg-elevated);padding:7px 4px;border-radius:10px;">
+                      <div class="tabular" style="font-size:13.5px;font-weight:700;">${m30.rate}%</div>
+                      <div style="font-size:10px;color:var(--ink-muted);">30 дн.</div>
+                    </div>
+                    <div style="background:var(--bg-elevated);padding:7px 4px;border-radius:10px;">
+                      <div class="tabular" style="font-size:13.5px;font-weight:700;">${totals.done}<span style="color:#67E8F9;font-size:11px;">${totals.skipped ? `/${totals.skipped}❄` : ''}</span></div>
+                      <div style="font-size:10px;color:var(--ink-muted);">Всего</div>
+                    </div>
+                  </div>
+
+                  <div class="mini-28-grid">${grid28.join('')}</div>
+                  ${recentNotesHTML}
+                </div>
+              `;
+            }).join('');
+
+        return `
+          <header class="page-header">
+            <h1 class="page-title">Статистика</h1>
+            <p class="page-subtitle">Сила привычек, ритм недели и история</p>
+          </header>
+
+          <!-- 4 KPI Cards -->
+          <section class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Средняя сила</div>
+              <div class="kpi-val tabular" style="color:#10B981;">${avgStrength}%</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Лучшая серия</div>
+              <div class="kpi-val tabular">${bestStreak} <span class="kpi-unit">${pluralize(bestStreak, ['день', 'дня', 'дней'])}</span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">За 30 дней</div>
+              <div class="kpi-val tabular" style="color:#3B82F6;">${rate30}%</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Всего выполнено</div>
+              <div class="kpi-val tabular">${totalDoneAllTime} <span class="kpi-unit">раз</span></div>
+            </div>
+          </section>
+
+          <!-- 16-Week Activity Heatmap -->
+          <section class="section-pad" style="margin-top:12px;">
+            <div class="card-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:14px;font-weight:700;">Активность за 16 недель</span>
+                <span style="font-size:11px;color:var(--ink-muted);">Нажмите на день</span>
+              </div>
+
+              <div id="heat-inspect" style="margin-top:9px;padding:8px 11px;border-radius:10px;background:var(--bg-elevated);display:flex;align-items:center;justify-content:space-between;font-size:12px;">
+                <span style="font-weight:600;">${escapeHTML(formatRussianShortDate(inspectedDate))}</span>
+                <span class="tabular" style="color:var(--ink-secondary);">
+                  ${inspectedSum.done}/${inspectedSum.eligible}${inspectedSum.skipped ? ` · ❄️ ${inspectedSum.skipped}` : ''} · <strong style="color:var(--ink-primary);">${inspectedSum.percent}%</strong>
+                </span>
+              </div>
+
+              <div class="heatmap-wrap">
+                <div class="heatmap-labels">
+                  <span>Пн</span>
+                  <span>Ср</span>
+                  <span>Пт</span>
+                  <span>Вс</span>
+                </div>
+                <div class="heatmap-cols">${heatColsHTML.join('')}</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Day-of-Week Breakdown (Last 60 Days) -->
+          <section class="section-pad" style="margin-top:12px;">
+            <div class="card-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:14px;font-weight:700;">По дням недели</span>
+                <span style="font-size:11px;color:var(--ink-muted);">За 60 дней</span>
+              </div>
+              <div class="weekday-chart">${weekdayBarsHTML}</div>
+            </div>
+          </section>
+
+          <!-- Per-Habit Breakdown -->
+          <section class="section-pad" style="margin-top:12px;">
+            <div style="font-size:12px;font-weight:700;color:var(--ink-secondary);text-transform:uppercase;letter-spacing:0.05em;margin:4px 2px 10px;">
+              Детализация по привычкам
+            </div>
+            <div class="habit-stack">${perHabitHTML}</div>
+          </section>
+        `;
+      }
+
+      function bindStatsEvents() {
+        const inspect = (dk) => {
+          uiState.selectedHeatmapDate = dk;
+          const sum = getDailySummary(dk);
+          const box = document.getElementById('heat-inspect');
+          if (box) {
+            box.innerHTML = `
+              <span style="font-weight:600;">${escapeHTML(formatRussianShortDate(dk))}</span>
+              <span class="tabular" style="color:var(--ink-secondary);">
+                ${sum.done}/${sum.eligible}${sum.skipped ? ` · ❄️ ${sum.skipped}` : ''} · <strong style="color:var(--ink-primary);">${sum.percent}%</strong>
+              </span>
+            `;
+          }
+          document.querySelectorAll('[data-heat-date]').forEach(el => {
+            el.classList.toggle('selected', el.dataset.heatDate === dk);
+          });
+        };
+
+        document.querySelectorAll('[data-heat-date]').forEach(btn => {
+          if (btn.disabled) return;
+          btn.addEventListener('click', () => inspect(btn.dataset.heatDate));
+        });
+      }
+
+      // =======================================================================
+      // 11. VIEW 3: "НАСТРОЙКИ" (PREFERENCES, HABIT MANAGER, JSON/CSV BACKUP)
+      // =======================================================================
+      function renderSettingsView() {
+        const active = appData.habits.filter(h => !h.archived);
+        const archived = appData.habits.filter(h => h.archived);
+        const s = appData.settings;
+
+        const renderManageItem = (habit, idx, len) => {
+          const typeObj = HABIT_TYPES.find(t => t.id === habit.type) || HABIT_TYPES[0];
+          return `
+            <div class="manage-row">
+              ${!habit.archived ? `
+                <div style="display:flex;flex-direction:column;gap:2px;">
+                  <button type="button" class="icon-btn" style="width:24px;height:22px;" data-move-habit="${habit.id}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} aria-label="Выше">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+                  </button>
+                  <button type="button" class="icon-btn" style="width:24px;height:22px;" data-move-habit="${habit.id}" data-dir="1" ${idx === len - 1 ? 'disabled' : ''} aria-label="Ниже">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                  </button>
+                </div>
+              ` : ''}
+              <span style="width:10px;height:10px;border-radius:50%;background:${habit.color};flex-shrink:0;"></span>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(habit.name)}</div>
+                <div style="font-size:11px;color:var(--ink-muted);">${typeObj.label} · ${escapeHTML(formatScheduleBadge(habit, getTodayKey()).text)}</div>
+              </div>
+              <div style="display:flex;gap:2px;">
+                <button type="button" class="icon-btn" data-set-edit="${habit.id}" aria-label="Редактировать">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>
+                <button type="button" class="icon-btn" data-set-archive="${habit.id}" title="${habit.archived ? 'Восстановить' : 'В архив'}" aria-label="Архив">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+                </button>
+                <button type="button" class="icon-btn" style="color:#FB7185;" data-set-delete="${habit.id}" aria-label="Удалить">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        };
+
+        return `
+          <header class="page-header">
+            <div class="header-top">
+              <div>
+                <h1 class="page-title">Настройки</h1>
+                <p class="page-subtitle">Интерфейс, привычки и резервные копии</p>
+              </div>
+              <button type="button" id="set-add-btn" class="pill-btn primary">+ Новая</button>
+            </div>
+          </header>
+
+          <!-- Display & UX Preferences -->
+          <section class="section-pad">
+            <div class="card-box">
+              <div style="font-size:13.5px;font-weight:700;margin-bottom:6px;">Отображение и удобство</div>
+
+              <div class="setting-row">
+                <div>
+                  <div style="font-size:13.5px;font-weight:600;">Мини-карта в карточках</div>
+                  <div style="font-size:11.5px;color:var(--ink-muted);">Полоса последних 14 дней под привычкой</div>
+                </div>
+                <button type="button" class="m3-switch ${s.showMiniHeatmap ? 'on' : ''}" data-toggle-pref="showMiniHeatmap" aria-label="Мини-карта"></button>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div style="font-size:13.5px;font-weight:600;">Группировка по времени суток</div>
+                  <div style="font-size:11.5px;color:var(--ink-muted);">Утро, День, Вечер, В любое время</div>
+                </div>
+                <button type="button" class="m3-switch ${s.groupByTimeOfDay ? 'on' : ''}" data-toggle-pref="groupByTimeOfDay" aria-label="Группировка"></button>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div style="font-size:13.5px;font-weight:600;">Виброотклик (Haptics)</div>
+                  <div style="font-size:11.5px;color:var(--ink-muted);">Лёгкая тактильная отдача при отметках</div>
+                </div>
+                <button type="button" class="m3-switch ${s.haptics ? 'on' : ''}" data-toggle-pref="haptics" aria-label="Виброотклик"></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Habit Manager -->
+          <section class="section-pad" style="margin-top:12px;">
+            <div class="card-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <span style="font-size:13.5px;font-weight:700;">Мои привычки (${active.length})</span>
+                <span style="font-size:11px;color:var(--ink-muted);">Порядок и правка</span>
+              </div>
+
+              ${active.length === 0
+                ? `<p style="text-align:center;font-size:12.5px;color:var(--ink-muted);margin:14px 0;">Список пуст.</p>`
+                : `<div style="display:flex;flex-direction:column;gap:8px;">${active.map((h, i) => renderManageItem(h, i, active.length)).join('')}</div>`
+              }
+
+              ${archived.length > 0 ? `
+                <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
+                  <button type="button" id="toggle-archive-list" style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:600;color:var(--ink-secondary);padding:4px 0;">
+                    <span>Архив (${archived.length})</span>
+                    <span>${uiState.showArchived ? '▲' : '▼'}</span>
+                  </button>
+                  ${uiState.showArchived ? `<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">${archived.map((h, i) => renderManageItem(h, i, archived.length)).join('')}</div>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          </section>
+
+          <!-- Data & Backups -->
+          <section class="section-pad" style="margin-top:12px;">
+            <div class="card-box">
+              <div style="font-size:13.5px;font-weight:700;">Данные и резервные копии</div>
+              <p style="font-size:11.5px;color:var(--ink-muted);margin:4px 0 12px;">
+                Данные хранятся локально на устройстве. Последний экспорт: ${s.lastBackupDate ? formatRussianShortDate(s.lastBackupDate) : 'ещё не делался'}.
+              </p>
+
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button type="button" id="export-json-btn" class="action-list-btn">
+                  <span>Экспорт JSON (полная копия)</span>
+                  <span style="font-size:11.5px;color:var(--ink-muted);">.json</span>
+                </button>
+                <button type="button" id="export-csv-btn" class="action-list-btn">
+                  <span>Экспорт CSV (для Excel / Таблиц)</span>
+                  <span style="font-size:11.5px;color:var(--ink-muted);">.csv</span>
+                </button>
+                <button type="button" id="import-json-btn" class="action-list-btn">
+                  <span>Импорт JSON</span>
+                  <span style="font-size:11.5px;color:#34D399;">Восстановить</span>
+                </button>
+                <button type="button" id="reset-all-btn" class="action-list-btn danger">
+                  <span>Сбросить данные</span>
+                  <span style="font-size:11.5px;">Очистка / Демо</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function bindSettingsEvents() {
+        document.getElementById('set-add-btn')?.addEventListener('click', () => openHabitFormModal(null));
+
+        document.querySelectorAll('[data-toggle-pref]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.togglePref;
+            appData.settings[k] = !appData.settings[k];
+            saveData();
+            haptic(10);
+            renderApp();
+          });
+        });
+
+        document.getElementById('toggle-archive-list')?.addEventListener('click', () => {
+          uiState.showArchived = !uiState.showArchived;
+          renderApp();
+        });
+
+        document.querySelectorAll('[data-move-habit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.moveHabit;
+            const dir = Number(btn.dataset.dir);
+            const activeIds = appData.habits.filter(h => !h.archived).map(h => h.id);
+            const pos = activeIds.indexOf(id);
+            const target = pos + dir;
+            if (pos < 0 || target < 0 || target >= activeIds.length) return;
+            const iA = appData.habits.findIndex(h => h.id === activeIds[pos]);
+            const iB = appData.habits.findIndex(h => h.id === activeIds[target]);
+            [appData.habits[iA], appData.habits[iB]] = [appData.habits[iB], appData.habits[iA]];
+            saveData();
+            renderApp();
+          });
+        });
+
+        document.querySelectorAll('[data-set-edit]').forEach(btn => {
+          btn.addEventListener('click', () => openHabitFormModal(btn.dataset.setEdit));
+        });
+
+        document.querySelectorAll('[data-set-archive]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const h = appData.habits.find(x => x.id === btn.dataset.setArchive);
+            if (!h) return;
+            h.archived = !h.archived;
+            if (h.archived && appData.activeTimers[h.id]) pauseTimer(h.id);
+            saveData();
+            showToast(h.archived ? 'Перенесено в архив' : 'Восстановлено из архива', 'success');
+            renderApp();
+          });
+        });
+
+        document.querySelectorAll('[data-set-delete]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const h = appData.habits.find(x => x.id === btn.dataset.setDelete);
+            if (!h) return;
+            openConfirmModal({
+              title: 'Удалить привычку?',
+              message: `«${h.name}» и вся история её отметок будут удалены без возможности восстановления.`,
+              confirmText: 'Удалить',
+              danger: true,
+              onConfirm: () => {
+                deleteHabit(h.id);
+                showToast('Привычка удалена');
+                renderApp();
+              }
+            });
+          });
+        });
+
+        document.getElementById('export-json-btn')?.addEventListener('click', () => {
+          exportJSON();
+          renderApp();
+        });
+        document.getElementById('export-csv-btn')?.addEventListener('click', exportCSV);
+        document.getElementById('import-json-btn')?.addEventListener('click', () => {
+          const inp = document.getElementById('import-file-input');
+          if (inp) { inp.value = ''; inp.click(); }
+        });
+        document.getElementById('reset-all-btn')?.addEventListener('click', openResetModal);
+      }
+
+      function deleteHabit(id) {
+        if (appData.activeTimers[id]) delete appData.activeTimers[id];
+        appData.habits = appData.habits.filter(h => h.id !== id);
+        Object.keys(appData.logs).forEach(dk => {
+          if (appData.logs[dk] && id in appData.logs[dk]) {
+            delete appData.logs[dk][id];
+            if (Object.keys(appData.logs[dk]).length === 0) delete appData.logs[dk];
+          }
+        });
+        saveData();
+      }
+
+      // =======================================================================
+      // 12. MODALS / BOTTOM SHEETS (Zero alert/confirm!)
+      // =======================================================================
+      function closeModal() {
+        const root = document.getElementById('modal-root');
+        if (!root) return;
+        root.classList.add('hidden');
+        root.innerHTML = '';
+      }
+
+      function mountSheet(html) {
+        const root = document.getElementById('modal-root');
+        if (!root) return;
+        root.innerHTML = `
+          <div class="modal-backdrop" id="modal-backdrop">
+            <div class="sheet no-scrollbar">
+              <div class="sheet-handle"></div>
+              ${html}
+            </div>
+          </div>
+        `;
+        root.classList.remove('hidden');
+        document.getElementById('modal-backdrop')?.addEventListener('click', (e) => {
+          if (e.target.id === 'modal-backdrop') closeModal();
+        });
+      }
+
+      /**
+       * Bottom Sheet: Create / Edit Habit (Supports all 5 types & 4 schedule modes)
+       */
+      function openHabitFormModal(habitId) {
+        const existing = habitId ? appData.habits.find(h => h.id === habitId) : null;
+
+        const draft = existing ? {
+          name: existing.name,
+          type: existing.type,
+          target: existing.target,
+          step: existing.step || 1,
+          unit: existing.unit || '',
+          subtasks: (existing.subtasks || []).map(s => ({ ...s })),
+          scheduleType: existing.scheduleType || 'daily',
+          weekdays: [...(existing.weekdays || [1,2,3,4,5,6,0])],
+          weeklyTarget: existing.weeklyTarget || 4,
+          intervalDays: existing.intervalDays || 2,
+          timeOfDay: existing.timeOfDay || 'any',
+          color: existing.color || ACCENTS[0].hex
+        } : {
+          name: '',
+          type: 'boolean',
+          target: 20,
+          step: 5,
+          unit: 'раз',
+          subtasks: [
+            { id: generateId('st'), text: 'Шаг 1' },
+            { id: generateId('st'), text: 'Шаг 2' }
+          ],
+          scheduleType: 'daily',
+          weekdays: [1, 2, 3, 4, 5, 6, 0],
+          weeklyTarget: 4,
+          intervalDays: 2,
+          timeOfDay: 'any',
+          color: ACCENTS[0].hex
+        };
+
+        const renderSheet = () => {
+          // Ensure sensible defaults when switching types
+          if (draft.type === 'checklist' && draft.subtasks.length < 2) {
+            draft.subtasks = [
+              { id: generateId('st'), text: 'Пункт 1' },
+              { id: generateId('st'), text: 'Пункт 2' }
+            ];
+          }
+
+          let typeFieldsHTML = '';
+          if (draft.type === 'counter') {
+            typeFieldsHTML = `
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                <div>
+                  <label class="form-label">Цель</label>
+                  <input id="f-target" type="number" min="1" max="100000" value="${Math.max(1, draft.target || 10)}" class="form-input tabular" />
+                </div>
+                <div>
+                  <label class="form-label">Шаг</label>
+                  <input id="f-step" type="number" min="1" max="10000" value="${Math.max(1, draft.step || 1)}" class="form-input tabular" />
+                </div>
+                <div>
+                  <label class="form-label">Ед. изм.</label>
+                  <input id="f-unit" type="text" maxlength="12" placeholder="стр." value="${escapeHTML(draft.unit)}" class="form-input" />
+                </div>
+              </div>
+            `;
+          } else if (draft.type === 'timer') {
+            typeFieldsHTML = `
+              <div>
+                <label class="form-label">Целевое время (в минутах)</label>
+                <input id="f-target" type="number" min="1" max="600" value="${Math.max(1, draft.target || 20)}" class="form-input tabular" />
+              </div>
+            `;
+          } else if (draft.type === 'limit') {
+            typeFieldsHTML = `
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div>
+                  <label class="form-label">Лимит в день (0 = отказ)</label>
+                  <input id="f-target" type="number" min="0" max="1000" value="${Math.max(0, Number(draft.target) || 0)}" class="form-input tabular" />
+                </div>
+                <div>
+                  <label class="form-label">Ед. изм. (опц.)</label>
+                  <input id="f-unit" type="text" maxlength="12" placeholder="чашек" value="${escapeHTML(draft.unit)}" class="form-input" />
+                </div>
+              </div>
+              <div style="font-size:11.5px;color:var(--ink-muted);margin-top:4px;">
+                0 — полный отказ («Чисто / Срыв»). Больше 0 — допустимый максимум за день.
+              </div>
+            `;
+          } else if (draft.type === 'checklist') {
+            typeFieldsHTML = `
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <label class="form-label" style="margin:0;">Подзадачи (${draft.subtasks.length}/8)</label>
+                  ${draft.subtasks.length < 8 ? `<button type="button" id="add-subtask-btn" style="font-size:12px;font-weight:700;color:#60A5FA;">+ Добавить шаг</button>` : ''}
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  ${draft.subtasks.map((st, i) => `
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <input type="text" class="form-input subtask-text-input" data-st-idx="${i}" maxlength="40" value="${escapeHTML(st.text)}" placeholder="Пункт ${i + 1}" />
+                      ${draft.subtasks.length > 2 ? `
+                        <button type="button" class="icon-btn" data-del-st="${i}" style="color:#FB7185;flex-shrink:0;" aria-label="Удалить пункт">✕</button>
+                      ` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }
+
+          let scheduleExtraHTML = '';
+          if (draft.scheduleType === 'weekdays') {
+            scheduleExtraHTML = `
+              <div class="wd-grid" style="margin-top:8px;">
+                ${WEEKDAYS_MON_FIRST.map(w => `
+                  <button type="button" class="wd-pill ${draft.weekdays.includes(w.day) ? 'active' : ''}" data-wd-pick="${w.day}">${w.short}</button>
+                `).join('')}
+              </div>
+            `;
+          } else if (draft.scheduleType === 'weekly') {
+            scheduleExtraHTML = `
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--bg-base);border:1px solid var(--border);">
+                <span style="font-size:13px;color:var(--ink-secondary);">Сколько раз в неделю:</span>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <button type="button" class="step-btn minus" style="height:32px;min-width:32px;" data-weekly-delta="-1">−</button>
+                  <strong class="tabular" style="font-size:16px;min-width:22px;text-align:center;">${draft.weeklyTarget}</strong>
+                  <button type="button" class="step-btn minus" style="height:32px;min-width:32px;" data-weekly-delta="1">+</button>
+                </div>
+              </div>
+            `;
+          } else if (draft.scheduleType === 'interval') {
+            scheduleExtraHTML = `
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--bg-base);border:1px solid var(--border);">
+                <span style="font-size:13px;color:var(--ink-secondary);">Повторять каждые (дней):</span>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <button type="button" class="step-btn minus" style="height:32px;min-width:32px;" data-interval-delta="-1">−</button>
+                  <strong class="tabular" style="font-size:16px;min-width:22px;text-align:center;">${draft.intervalDays}</strong>
+                  <button type="button" class="step-btn minus" style="height:32px;min-width:32px;" data-interval-delta="1">+</button>
+                </div>
+              </div>
+            `;
+          }
+
+          mountSheet(`
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <h2 style="margin:0;font-size:17px;font-weight:700;">${existing ? 'Редактировать привычку' : 'Новая привычка'}</h2>
+              <button type="button" id="close-sheet-btn" class="icon-btn" aria-label="Закрыть">✕</button>
+            </div>
+
+            <form id="habit-form" style="display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <label class="form-label">Название</label>
+                <input id="f-name" type="text" maxlength="50" class="form-input" placeholder="Например: Пробежка, Медитация, Английский" value="${escapeHTML(draft.name)}" required />
+              </div>
+
+              <div>
+                <label class="form-label">Тип привычки</label>
+                <div class="chip-grid">
+                  ${HABIT_TYPES.map(t => `
+                    <button type="button" class="choice-chip ${draft.type === t.id ? 'active' : ''}" data-pick-type="${t.id}">${t.label}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              ${typeFieldsHTML ? `<div>${typeFieldsHTML}</div>` : ''}
+
+              <div>
+                <label class="form-label">Расписание</label>
+                <div class="chip-grid">
+                  <button type="button" class="choice-chip ${draft.scheduleType === 'daily' ? 'active' : ''}" data-pick-sched="daily">Каждый день</button>
+                  <button type="button" class="choice-chip ${draft.scheduleType === 'weekdays' ? 'active' : ''}" data-pick-sched="weekdays">Дни недели</button>
+                  <button type="button" class="choice-chip ${draft.scheduleType === 'weekly' ? 'active' : ''}" data-pick-sched="weekly">N раз в неделю</button>
+                  <button type="button" class="choice-chip ${draft.scheduleType === 'interval' ? 'active' : ''}" data-pick-sched="interval">Каждые N дней</button>
+                </div>
+                ${scheduleExtraHTML}
+              </div>
+
+              <div>
+                <label class="form-label">Время суток</label>
+                <div class="chip-grid">
+                  ${TIME_GROUPS.map(g => `
+                    <button type="button" class="choice-chip ${draft.timeOfDay === g.id ? 'active' : ''}" data-pick-tod="${g.id}">${g.label}</button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <label class="form-label">Цвет акцента</label>
+                <div class="color-row">
+                  ${ACCENTS.map(c => `
+                    <button type="button" class="color-dot-btn ${draft.color === c.hex ? 'active' : ''}" data-pick-color="${c.hex}" style="background:${c.hex};" aria-label="${c.name}">
+                      ${draft.color === c.hex ? '✓' : ''}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+                <button type="submit" class="btn-primary-full">${existing ? 'Сохранить изменения' : 'Создать привычку'}</button>
+                ${existing ? `
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button type="button" id="m-archive-btn" class="btn-secondary-full">${existing.archived ? 'Восстановить' : 'В архив'}</button>
+                    <button type="button" id="m-delete-btn" class="btn-secondary-full" style="color:#FB7185;border-color:rgba(244,63,94,0.3);background:rgba(244,63,94,0.1);">Удалить</button>
+                  </div>
+                ` : ''}
+              </div>
+            </form>
+          `);
+
+          const syncInputs = () => {
+            const nameEl = document.getElementById('f-name');
+            const targetEl = document.getElementById('f-target');
+            const stepEl = document.getElementById('f-step');
+            const unitEl = document.getElementById('f-unit');
+            if (nameEl) draft.name = nameEl.value;
+            if (targetEl) draft.target = Number(targetEl.value);
+            if (stepEl) draft.step = Math.max(1, Number(stepEl.value) || 1);
+            if (unitEl) draft.unit = unitEl.value;
+            document.querySelectorAll('.subtask-text-input').forEach(inp => {
+              const idx = Number(inp.dataset.stIdx);
+              if (draft.subtasks[idx]) draft.subtasks[idx].text = inp.value;
+            });
+          };
+
+          document.getElementById('close-sheet-btn')?.addEventListener('click', closeModal);
+
+          document.querySelectorAll('[data-pick-type]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              syncInputs();
+              const nextType = btn.dataset.pickType;
+              draft.type = nextType;
+              if (nextType === 'limit') { draft.target = 0; draft.unit = ''; }
+              else if (nextType === 'timer') { draft.target = 20; draft.unit = 'мин'; }
+              else if (nextType === 'counter') { draft.target = 20; draft.step = 5; draft.unit = 'раз'; }
+              renderSheet();
+            });
+          });
+
+          document.getElementById('add-subtask-btn')?.addEventListener('click', () => {
+            syncInputs();
+            if (draft.subtasks.length < 8) {
+              draft.subtasks.push({ id: generateId('st'), text: '' });
+              renderSheet();
+            }
+          });
+
+          document.querySelectorAll('[data-del-st]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              syncInputs();
+              draft.subtasks.splice(Number(btn.dataset.delSt), 1);
+              renderSheet();
+            });
+          });
+
+          document.querySelectorAll('[data-pick-sched]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              syncInputs();
+              draft.scheduleType = btn.dataset.pickSched;
+              renderSheet();
+            });
+          });
+
+          document.querySelectorAll('[data-wd-pick]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              syncInputs();
+              const d = Number(btn.dataset.wdPick);
+              if (draft.weekdays.includes(d)) {
+                if (draft.weekdays.length > 1) draft.weekdays = draft.weekdays.filter(x => x !== d);
+                else showToast('Выберите хотя бы один день');
+              } else {
+                draft.weekdays.push(d);
+              }
+              renderSheet();
+            });
+          });
+
+          document.querySelectorAll('[data-weekly-delta]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              syncInputs();
+              draft.weeklyTarget = Math.max(1, Math.min(7, draft.weeklyTarget + Number(btn.dataset.weeklyDelta)));
+              renderSheet();
+            });
+          });
+
+          document.querySelectorAll('[data-interval-delta]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              syncInputs();
+              draft.intervalDays = Math.max(2, Math.min(30, draft.intervalDays + Number(btn.dataset.intervalDelta)));
+              renderSheet();
+            });
+          });
+
+          document.querySelectorAll('[data-pick-tod]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              syncInputs();
+              draft.timeOfDay = btn.dataset.pickTod;
+              renderSheet();
+            });
+          });
+
+          document.querySelectorAll('[data-pick-color]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              syncInputs();
+              draft.color = btn.dataset.pickColor;
+              renderSheet();
+            });
+          });
+
+          document.getElementById('m-archive-btn')?.addEventListener('click', () => {
+            existing.archived = !existing.archived;
+            if (existing.archived && appData.activeTimers[existing.id]) pauseTimer(existing.id);
+            saveData();
+            closeModal();
+            showToast(existing.archived ? 'В архиве' : 'Восстановлено', 'success');
+            renderApp();
+          });
+
+          document.getElementById('m-delete-btn')?.addEventListener('click', () => {
+            openConfirmModal({
+              title: 'Удалить привычку?',
+              message: `«${existing.name}» и вся история выполнения будут удалены.`,
+              confirmText: 'Удалить',
+              danger: true,
+              onConfirm: () => {
+                deleteHabit(existing.id);
+                showToast('Привычка удалена');
+                renderApp();
+              }
+            });
+          });
+
+          document.getElementById('habit-form')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            syncInputs();
+            const cleanName = draft.name.trim();
+            if (!cleanName) {
+              showToast('Введите название привычки', 'error');
+              return;
+            }
+
+            const cleanSubtasks = draft.type === 'checklist'
+              ? draft.subtasks.map((s, i) => ({ id: s.id || generateId('st'), text: (s.text || '').trim() || `Пункт ${i + 1}` }))
+              : [];
+
+            const cleanTarget = draft.type === 'limit'
+              ? Math.max(0, Number(draft.target) || 0)
+              : (draft.type === 'counter' || draft.type === 'timer')
+                ? Math.max(1, Number(draft.target) || 1)
+                : 1;
+
+            if (existing) {
+              Object.assign(existing, {
+                name: cleanName,
+                type: draft.type,
+                target: cleanTarget,
+                step: draft.type === 'counter' ? Math.max(1, Number(draft.step) || 1) : 1,
+                unit: (draft.type === 'counter' || draft.type === 'limit') ? draft.unit.trim() : (draft.type === 'timer' ? 'мин' : ''),
+                subtasks: cleanSubtasks,
+                scheduleType: draft.scheduleType,
+                weekdays: [...draft.weekdays],
+                weeklyTarget: draft.weeklyTarget,
+                intervalDays: draft.intervalDays,
+                timeOfDay: draft.timeOfDay,
+                color: draft.color
+              });
+              showToast('Изменения сохранены', 'success');
+            } else {
+              appData.habits.push({
+                id: generateId('h'),
+                name: cleanName,
+                type: draft.type,
+                target: cleanTarget,
+                step: draft.type === 'counter' ? Math.max(1, Number(draft.step) || 1) : 1,
+                unit: (draft.type === 'counter' || draft.type === 'limit') ? draft.unit.trim() : (draft.type === 'timer' ? 'мин' : ''),
+                subtasks: cleanSubtasks,
+                scheduleType: draft.scheduleType,
+                weekdays: [...draft.weekdays],
+                weeklyTarget: draft.weeklyTarget,
+                intervalDays: draft.intervalDays,
+                startDate: getTodayKey(),
+                timeOfDay: draft.timeOfDay,
+                color: draft.color,
+                archived: false
+              });
+              showToast('Привычка добавлена', 'success');
+            }
+
+            saveData();
+            closeModal();
+            renderApp();
+          });
+        };
+
+        renderSheet();
+      }
+
+      /**
+       * Bottom Sheet: Exact Counter Input
+       */
+      function openExactNumberModal(habitId, dateKey) {
+        const habit = appData.habits.find(h => h.id === habitId);
+        if (!habit) return;
+        const entry = getLogEntry(habitId, dateKey);
+        const cur = (entry && Number(entry.value)) || 0;
+        const target = Math.max(1, Number(habit.target) || 1);
+
+        mountSheet(`
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;font-size:16px;font-weight:700;">${escapeHTML(habit.name)}</h2>
+              <div style="font-size:12px;color:var(--ink-secondary);">${formatRussianDayMonth(dateKey)} · Цель: ${target} ${escapeHTML(habit.unit || '')}</div>
+            </div>
+            <button type="button" id="close-exact" class="icon-btn">✕</button>
+          </div>
+
+          <form id="exact-form" style="display:flex;flex-direction:column;gap:12px;">
+            <input id="exact-inp" type="number" inputmode="numeric" min="0" max="1000000" value="${cur}" class="form-input tabular" style="font-size:24px;font-weight:700;text-align:center;padding:14px;" />
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+              <button type="button" class="btn-secondary-full" data-preset="0">Сброс (0)</button>
+              <button type="button" class="btn-secondary-full" data-preset="${Math.round(target / 2)}">50% (${Math.round(target / 2)})</button>
+              <button type="button" class="btn-secondary-full" style="color:#34D399;" data-preset="${target}">Цель (${target})</button>
+            </div>
+            <button type="submit" class="btn-primary-full" style="background:${habit.color};">Применить</button>
+          </form>
+        `);
+
+        const inp = document.getElementById('exact-inp');
+        inp?.focus();
+        inp?.select();
+
+        document.getElementById('close-exact')?.addEventListener('click', closeModal);
+        document.querySelectorAll('[data-preset]').forEach(b => {
+          b.addEventListener('click', () => { if (inp) inp.value = b.dataset.preset; });
+        });
+        document.getElementById('exact-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = Math.max(0, Number(inp?.value) || 0);
+          mutateLogEntry(habitId, dateKey, ent => {
+            if (ent.status === 'skipped') delete ent.status;
+            ent.value = val;
+          });
+          haptic(12);
+          closeModal();
+          renderApp();
+        });
+      }
+
+      /**
+       * Bottom Sheet: Manual Minutes Input for Timer
+       */
+      function openManualTimerModal(habitId, dateKey) {
+        const habit = appData.habits.find(h => h.id === habitId);
+        if (!habit) return;
+        const curMin = Math.round(getLiveTimerSeconds(habitId, dateKey) / 60);
+        const targetMin = Math.max(1, Number(habit.target) || 1);
+
+        mountSheet(`
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;font-size:16px;font-weight:700;">${escapeHTML(habit.name)}</h2>
+              <div style="font-size:12px;color:var(--ink-secondary);">Ввести минуты вручную · Цель: ${targetMin} мин</div>
+            </div>
+            <button type="button" id="close-tm" class="icon-btn">✕</button>
+          </div>
+
+          <form id="manual-timer-form" style="display:flex;flex-direction:column;gap:12px;">
+            <input id="tm-inp" type="number" inputmode="numeric" min="0" max="1440" value="${curMin}" class="form-input tabular" style="font-size:24px;font-weight:700;text-align:center;padding:14px;" />
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+              <button type="button" class="btn-secondary-full" data-tm-preset="0">0 мин</button>
+              <button type="button" class="btn-secondary-full" data-tm-preset="${Math.round(targetMin / 2)}">${Math.round(targetMin / 2)} мин</button>
+              <button type="button" class="btn-secondary-full" style="color:#34D399;" data-tm-preset="${targetMin}">${targetMin} мин</button>
+            </div>
+            <button type="submit" class="btn-primary-full" style="background:${habit.color};">Сохранить время</button>
+          </form>
+        `);
+
+        const inp = document.getElementById('tm-inp');
+        inp?.focus();
+        inp?.select();
+
+        document.getElementById('close-tm')?.addEventListener('click', closeModal);
+        document.querySelectorAll('[data-tm-preset]').forEach(b => {
+          b.addEventListener('click', () => { if (inp) inp.value = b.dataset.tmPreset; });
+        });
+        document.getElementById('manual-timer-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const mins = Math.max(0, Number(inp?.value) || 0);
+          if (isTimerRunning(habitId, dateKey)) delete appData.activeTimers[habitId];
+          mutateLogEntry(habitId, dateKey, ent => {
+            if (ent.status === 'skipped') delete ent.status;
+            ent.seconds = mins * 60;
+          });
+          haptic(12);
+          closeModal();
+          renderApp();
+        });
+      }
+
+      /**
+       * Bottom Sheet: Daily Note for a Habit + Date
+       */
+      function openNoteModal(habitId, dateKey) {
+        const habit = appData.habits.find(h => h.id === habitId);
+        if (!habit) return;
+        const entry = getLogEntry(habitId, dateKey);
+        const curNote = (entry && entry.note) || '';
+
+        mountSheet(`
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;font-size:16px;font-weight:700;">Заметка к дню</h2>
+              <div style="font-size:12px;color:var(--ink-secondary);">${escapeHTML(habit.name)} · ${formatRussianDayMonth(dateKey)}</div>
+            </div>
+            <button type="button" id="close-note" class="icon-btn">✕</button>
+          </div>
+          <form id="note-form" style="display:flex;flex-direction:column;gap:12px;">
+            <textarea id="note-textarea" maxlength="240" class="form-textarea" placeholder="Например: самочувствие, рабочий вес, причина пропуска...">${escapeHTML(curNote)}</textarea>
+            <div style="display:grid;grid-template-columns:${curNote ? '1fr 2fr' : '1fr'};gap:8px;">
+              ${curNote ? `<button type="button" id="clear-note-btn" class="btn-secondary-full" style="color:#FB7185;">Очистить</button>` : ''}
+              <button type="submit" class="btn-primary-full">Сохранить заметку</button>
+            </div>
+          </form>
+        `);
+
+        const ta = document.getElementById('note-textarea');
+        ta?.focus();
+
+        document.getElementById('close-note')?.addEventListener('click', closeModal);
+        document.getElementById('clear-note-btn')?.addEventListener('click', () => {
+          mutateLogEntry(habitId, dateKey, ent => { delete ent.note; });
+          closeModal();
+          showToast('Заметка удалена');
+          renderApp();
+        });
+        document.getElementById('note-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const txt = (ta?.value || '').trim();
+          mutateLogEntry(habitId, dateKey, ent => { ent.note = txt; });
+          closeModal();
+          showToast(txt ? 'Заметка сохранена' : 'Заметка очищена', 'success');
+          renderApp();
+        });
+      }
+
+      /**
+       * Bottom Sheet: Grid Cell Quick Action (Long-press on 7-day Matrix)
+       */
+      function openGridQuickActionModal(habitId, dateKey) {
+        const habit = appData.habits.find(h => h.id === habitId);
+        if (!habit) return;
+        const info = getHabitDayState(habit, dateKey);
+
+        mountSheet(`
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0;font-size:16px;font-weight:700;">${escapeHTML(habit.name)}</h2>
+              <div style="font-size:12px;color:var(--ink-secondary);">${formatRussianFullDate(dateKey)}</div>
+            </div>
+            <button type="button" id="close-gq" class="icon-btn">✕</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" id="gq-done" class="btn-primary-full" style="background:${habit.color};">
+              ${info.state === 'done' ? 'Снять отметку выполнения' : 'Отметить выполненным ✓'}
+            </button>
+            ${habit.type === 'counter' ? `<button type="button" id="gq-num" class="btn-secondary-full">Ввести точное число</button>` : ''}
+            ${habit.type === 'timer' ? `<button type="button" id="gq-time" class="btn-secondary-full">Ввести минуты вручную</button>` : ''}
+            <button type="button" id="gq-skip" class="btn-secondary-full" style="color:#67E8F9;">
+              ${info.state === 'skipped' ? 'Убрать пропуск (заморозку)' : '❄️ Отметить как пропуск'}
+            </button>
+            <button type="button" id="gq-note" class="btn-secondary-full">
+              ${info.hasNote ? '✎ Изменить заметку' : '✎ Добавить заметку к дню'}
+            </button>
+          </div>
+        `);
+
+        document.getElementById('close-gq')?.addEventListener('click', closeModal);
+        document.getElementById('gq-done')?.addEventListener('click', () => {
+          quickCompleteHabit(habit, dateKey);
+          closeModal();
+          renderApp();
+        });
+        document.getElementById('gq-num')?.addEventListener('click', () => openExactNumberModal(habitId, dateKey));
+        document.getElementById('gq-time')?.addEventListener('click', () => openManualTimerModal(habitId, dateKey));
+        document.getElementById('gq-skip')?.addEventListener('click', () => {
+          toggleSkipHabit(habitId, dateKey);
+          closeModal();
+          renderApp();
+        });
+        document.getElementById('gq-note')?.addEventListener('click', () => openNoteModal(habitId, dateKey));
+      }
+
+      /**
+       * Bottom Sheet: Reusable Confirmation Dialog
+       */
+      function openConfirmModal({ title, message, confirmText = 'Подтвердить', danger = false, onConfirm }) {
+        mountSheet(`
+          <h2 style="margin:0;font-size:17px;font-weight:700;">${escapeHTML(title)}</h2>
+          <p style="margin:8px 0 18px;font-size:13.5px;color:var(--ink-secondary);line-height:1.45;">${escapeHTML(message)}</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button type="button" id="cf-cancel" class="btn-secondary-full">Отмена</button>
+            <button type="button" id="cf-ok" class="btn-primary-full" style="background:${danger ? '#F43F5E' : '#3B82F6'};">${escapeHTML(confirmText)}</button>
+          </div>
+        `);
+        document.getElementById('cf-cancel')?.addEventListener('click', closeModal);
+        document.getElementById('cf-ok')?.addEventListener('click', () => {
+          closeModal();
+          if (typeof onConfirm === 'function') onConfirm();
+        });
+      }
+
+      /**
+       * Bottom Sheet: Safe Reset Options
+       */
+      function openResetModal() {
+        mountSheet(`
+          <h2 style="margin:0;font-size:17px;font-weight:700;">Сбросить данные?</h2>
+          <p style="margin:8px 0 16px;font-size:13px;color:var(--ink-secondary);line-height:1.45;">
+            Вы можете полностью очистить трекер или вернуть стартовый демо-набор из 5 привычек с историей за 14 дней.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" id="rs-clear" class="btn-primary-full" style="background:#F43F5E;">Очистить всё полностью</button>
+            <button type="button" id="rs-demo" class="btn-secondary-full">Восстановить стартовые привычки</button>
+            <button type="button" id="rs-cancel" class="btn-secondary-full" style="background:transparent;border:none;color:var(--ink-muted);">Отмена</button>
+          </div>
+        `);
+        document.getElementById('rs-cancel')?.addEventListener('click', closeModal);
+        document.getElementById('rs-clear')?.addEventListener('click', () => {
+          appData = {
+            version: 2,
+            settings: appData.settings,
+            habits: [],
+            logs: {},
+            activeTimers: {}
+          };
+          saveData();
+          closeModal();
+          showToast('Все данные очищены');
+          renderApp();
+        });
+        document.getElementById('rs-demo')?.addEventListener('click', () => {
+          appData = createStarterData();
+          saveData();
+          closeModal();
+          showToast('Стартовые привычки восстановлены', 'success');
+          renderApp();
+        });
+      }
+
+      // =======================================================================
+      // 13. BACKUP EXPORT (JSON & CSV) + VALIDATED IMPORT
+      // =======================================================================
+      function triggerFileDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportJSON() {
+        try {
+          appData.settings.lastBackupDate = getTodayKey();
+          appData.settings.backupBannerDismissedAt = null;
+          saveData();
+
+          const payload = {
+            app: 'Трекер привычек',
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            data: appData
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+          triggerFileDownload(blob, `habit-tracker-backup-${getTodayKey()}.json`);
+          showToast('Резервная копия JSON сохранена', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Ошибка при экспорте JSON', 'error');
+        }
+      }
+
+      function csvQuote(val) {
+        const str = String(val ?? '');
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+
+      function exportCSV() {
+        try {
+          const habitMap = new Map(appData.habits.map(h => [h.id, h]));
+          const rows = [['Дата', 'Привычка', 'Тип', 'Статус', 'Значение', 'Заметка'].map(csvQuote).join(',')];
+          const dates = Object.keys(appData.logs).sort();
+
+          const statusLabels = {
+            done: 'Выполнено',
+            partial: 'Частично',
+            skipped: 'Пропуск',
+            failed: 'Срыв / Превышен',
+            none: 'Не выполнено'
+          };
+
+          dates.forEach(dk => {
+            const entries = appData.logs[dk] || {};
+            Object.entries(entries).forEach(([hid, entry]) => {
+              const habit = habitMap.get(hid);
+              if (!habit) return;
+              const info = getHabitDayState(habit, dk);
+              const typeObj = HABIT_TYPES.find(t => t.id === habit.type);
+
+              let valStr = '';
+              if (habit.type === 'counter' || habit.type === 'limit') {
+                valStr = entry.value != null ? `${entry.value}${habit.unit ? ' ' + habit.unit : ''}` : '';
+              } else if (habit.type === 'timer') {
+                valStr = entry.seconds ? formatMMSS(entry.seconds) : '';
+              } else if (habit.type === 'checklist') {
+                const cnt = (entry.checkedIds || []).length;
+                valStr = `${cnt}/${(habit.subtasks || []).length}`;
+              }
+
+              rows.push([
+                dk,
+                habit.name,
+                typeObj ? typeObj.label : habit.type,
+                statusLabels[info.state] || info.state,
+                valStr,
+                entry.note || ''
+              ].map(csvQuote).join(','));
+            });
+          });
+
+          // UTF-8 BOM for clean Cyrillic display in Excel & Google Sheets
+          const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+          triggerFileDownload(blob, `habit-tracker-log-${getTodayKey()}.csv`);
+          showToast('CSV-таблица сохранена', 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Ошибка при экспорте CSV', 'error');
+        }
+      }
+
+      function handleImportFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const candidate = parsed && parsed.data ? parsed.data : parsed;
+            if (!candidate || !Array.isArray(candidate.habits) || typeof candidate.logs !== 'object' || !candidate.logs) {
+              throw new Error('Некорректный формат файла');
+            }
+
+            // Normalize both v2 and legacy v1 backups cleanly
+            const validTypes = new Set(HABIT_TYPES.map(t => t.id));
+            const cleanHabits = candidate.habits.map(h => {
+              const mappedType = h.type === 'binary' ? 'boolean' : (validTypes.has(h.type) ? h.type : 'boolean');
+              return {
+                id: typeof h.id === 'string' && h.id ? h.id : generateId('h'),
+                name: String(h.name || 'Привычка').slice(0, 50),
+                type: mappedType,
+                target: mappedType === 'limit' ? Math.max(0, Number(h.target) || 0) : Math.max(1, Number(h.target) || 1),
+                step: Math.max(1, Number(h.step) || 1),
+                unit: String(h.unit || '').slice(0, 12),
+                subtasks: Array.isArray(h.subtasks) ? h.subtasks.slice(0, 8).map((s, i) => ({
+                  id: s.id || generateId('st'),
+                  text: String(s.text || `Пункт ${i + 1}`).slice(0, 40)
+                })) : [],
+                scheduleType: ['daily', 'weekdays', 'weekly', 'interval'].includes(h.scheduleType)
+                  ? h.scheduleType
+                  : (Array.isArray(h.schedule) && h.schedule.length < 7 ? 'weekdays' : 'daily'),
+                weekdays: Array.isArray(h.weekdays) ? h.weekdays : (Array.isArray(h.schedule) ? h.schedule : [1,2,3,4,5,6,0]),
+                weeklyTarget: Math.max(1, Math.min(7, Number(h.weeklyTarget) || 4)),
+                intervalDays: Math.max(2, Math.min(30, Number(h.intervalDays) || 2)),
+                startDate: typeof h.startDate === 'string' ? h.startDate : (typeof h.createdAt === 'string' ? h.createdAt : getTodayKey()),
+                timeOfDay: ['morning', 'day', 'evening', 'any'].includes(h.timeOfDay) ? h.timeOfDay : 'any',
+                color: typeof h.color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(h.color) ? h.color : ACCENTS[0].hex,
+                archived: Boolean(h.archived)
+              };
+            });
+
+            // Normalize logs (supports legacy numeric logs from v1 too)
+            const habitById = new Map(cleanHabits.map(h => [h.id, h]));
+            const cleanLogs = {};
+            Object.entries(candidate.logs).forEach(([dk, dayObj]) => {
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(dk) || !dayObj || typeof dayObj !== 'object') return;
+              cleanLogs[dk] = {};
+              Object.entries(dayObj).forEach(([hid, entry]) => {
+                if (typeof entry === 'number') {
+                  const h = habitById.get(hid);
+                  if (h && h.type === 'counter') cleanLogs[dk][hid] = { value: entry };
+                  else if (entry >= 1) cleanLogs[dk][hid] = { status: 'done' };
+                } else if (entry && typeof entry === 'object') {
+                  cleanLogs[dk][hid] = entry;
+                }
+              });
+            });
+
+            openConfirmModal({
+              title: 'Импортировать резервную копию?',
+              message: `Найдено привычек: ${cleanHabits.length}. Текущие данные в трекере будут заменены.`,
+              confirmText: 'Импортировать',
+              danger: false,
+              onConfirm: () => {
+                appData = {
+                  version: 2,
+                  settings: Object.assign(createDefaultSettings(), candidate.settings || {}),
+                  habits: cleanHabits,
+                  logs: cleanLogs,
+                  activeTimers: {}
+                };
+                saveData();
+                showToast('Данные успешно импортированы', 'success');
+                renderApp();
+              }
+            });
+          } catch (err) {
+            console.error(err);
+            showToast('Файл повреждён или имеет неверный формат', 'error');
+          }
+        };
+        reader.onerror = () => showToast('Ошибка чтения файла', 'error');
+        reader.readAsText(file);
+      }
+
+      // =======================================================================
+      // 14. INITIALIZATION
+      // =======================================================================
+      function init() {
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tab = btn.dataset.tab;
+            if (uiState.activeTab !== tab) {
+              uiState.activeTab = tab;
+              document.getElementById('main-content')?.scrollTo({ top: 0 });
+              renderApp();
+            }
+          });
+        });
+
+        document.getElementById('fab-btn')?.addEventListener('click', () => openHabitFormModal(null));
+
+        document.getElementById('import-file-input')?.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleImportFile(file);
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeModal();
+        });
+
+        renderApp();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
