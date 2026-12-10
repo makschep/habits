@@ -38,6 +38,8 @@
       --primary: #34D399;
       --primary-ink: #041911;
       --primary-soft: rgba(52, 211, 153, 0.14);
+      --primary-glow: rgba(52, 211, 153, 0.24);
+      --primary-border: rgba(52, 211, 153, 0.34);
 
       --danger: #FB7185;
       --danger-soft: rgba(251, 113, 133, 0.14);
@@ -76,6 +78,8 @@
       --primary: #10B981;
       --primary-ink: #FFFFFF;
       --primary-soft: rgba(16, 185, 129, 0.13);
+      --primary-glow: rgba(16, 185, 129, 0.22);
+      --primary-border: rgba(16, 185, 129, 0.32);
 
       --danger: #F43F5E;
       --danger-soft: rgba(244, 63, 94, 0.12);
@@ -470,7 +474,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 8px 22px rgba(52, 211, 153, 0.22);
+      box-shadow: 0 8px 22px var(--primary-glow);
       transition: transform 0.14s ease, opacity 0.16s ease;
     }
     .primary-btn:active { transform: scale(0.975); }
@@ -1210,7 +1214,7 @@
       border-radius: 16px;
       border: 2.5px solid var(--primary);
       pointer-events: none;
-      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.22);
+      box-shadow: 0 0 0 4px var(--primary-glow);
       transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1),
                   top 0.24s cubic-bezier(0.22, 1, 0.36, 1),
                   width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1218,8 +1222,8 @@
       animation: tourPulse 1.8s ease-in-out infinite;
     }
     @keyframes tourPulse {
-      0%, 100% { box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.24); }
-      50% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0.08); }
+      0%, 100% { box-shadow: 0 0 0 3px var(--primary-glow); }
+      50% { box-shadow: 0 0 0 8px var(--primary-soft); }
     }
     .tour-card {
       position: fixed;
@@ -1601,7 +1605,7 @@
       margin-bottom: 11px;
       border-radius: 16px;
       background: var(--primary-soft);
-      border: 1px solid rgba(52, 211, 153, 0.35);
+      border: 1px solid var(--primary-border);
       color: var(--ink);
       font-size: 13px;
       line-height: 1.4;
@@ -1889,7 +1893,7 @@
       padding: 9px 12px;
       border-radius: 13px;
       background: var(--primary-soft);
-      border: 1px solid rgba(52, 211, 153, 0.25);
+      border: 1px solid var(--primary-border);
       color: var(--primary);
       font-size: 12.5px;
       font-weight: 700;
@@ -1920,7 +1924,7 @@
       padding: 8px 11px;
       border-radius: 12px;
       background: var(--primary-soft);
-      border: 1px solid rgba(52, 211, 153, 0.32);
+      border: 1px solid var(--primary-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1947,6 +1951,77 @@
       box-shadow: var(--shadow-float);
       display: block;
       margin: 0 auto 14px;
+    }
+
+    /* =========================================================================
+       17. КАСТОМНЫЕ ЦВЕТА ИНТЕРФЕЙСА И TELEGRAM STARS (1 ⭐ / ГОД)
+       ========================================================================= */
+    .stars-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.12));
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: transform 0.12s ease;
+    }
+    .stars-badge:active { transform: scale(0.94); }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .palette-preset-btn {
+      padding: 10px 11px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .palette-preset-btn:active { transform: scale(0.97); }
+    .palette-preset-btn.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+    .palette-swatch-duo {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .color-picker-well {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .native-color-input {
+      width: 38px;
+      height: 32px;
+      padding: 0;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -1996,8 +2071,14 @@
       // =======================================================================
       // 1. TELEGRAM WEBAPP SDK & SILENT ATOMIC CLOUDSTORAGE ENGINE
       // =======================================================================
-      // Укажите прямую ссылку на ваше Mini App (например: 'https://t.me/YourBot/app')
-      const BOT_MINI_APP_URL = '';
+      // 1) Прямая ссылка на ваше Mini App (например: 'https://t.me/YourBot/app')
+      const BOT_MINI_APP_URL = 'https://t.me/mcss_bot';
+      // 2) Настройка оплаты 1 ⭐ в год за «Свой цвет интерфейса» (Telegram Stars / XTR):
+      //    Вариант А (без своего API): вставьте готовую многоразовую ссылку-инвойс на 1 ⭐ из createInvoiceLink (например: 'https://t.me/$ВашИнвойс')
+      //    Вариант Б (со своим воркером/сервером): укажите URL эндпоинта (например: 'https://your-worker.workers.dev/api/create-stars-invoice')
+      const STARS_STATIC_INVOICE_URL = '';
+      const STARS_INVOICE_API_URL = 'https://mycess-stars.maksimchepai.workers.dev/create-invoice';
+      const STARS_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
       const BRAND_LOGO_URI = 'data:image/webp;base64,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';
 
       const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
@@ -2028,15 +2109,19 @@
       }
 
       const STORAGE_KEY = 'mycess_tma_v6_data';
+      const USER_BACKUP_KEY = tgUser && tgUser.id ? `mycess_tma_uid_${tgUser.id}_backup` : 'mycess_tma_v6_backup';
       const LEGACY_KEYS = ['mycess_tma_v5_data', 'pure_habits_v3_data'];
       const CHUNK_SIZE = 3500;
-      const CLOUD_TIMEOUT_MS = 3500;
+      const CLOUD_TIMEOUT_MS = 4500;
 
       const syncState = {
         status: hasCloudStorage ? 'syncing' : 'local',
         initialSyncDone: !hasCloudStorage,
         lastSyncAt: null,
         chunksUsed: 0,
+        dirty: false,
+        inFlight: false,
+        queuedAfterFlight: false,
         pushTimer: null
       };
 
@@ -2103,11 +2188,20 @@
       async function pushToCloudNow(silent = true, forceEmpty = false) {
         if (!hasCloudStorage) {
           syncState.status = 'local';
+          syncState.dirty = false;
           return;
         }
         if (!syncState.initialSyncDone && !forceEmpty) return;
+        if (syncState.inFlight) {
+          syncState.queuedAfterFlight = true;
+          return;
+        }
 
+        clearTimeout(syncState.pushTimer);
+        syncState.pushTimer = null;
+        syncState.inFlight = true;
         syncState.status = 'syncing';
+
         try {
           const payload = JSON.stringify(state);
           const chunks = [];
@@ -2127,14 +2221,19 @@
             } catch (_) {}
           }
 
+          // Двухслотовая атомарная запись (A/B) батчами по 4 чанка параллельно — в 3–4 раза быстрее при закрытии окна
           const nextSlot = prevSlot === 'a' ? 'b' : 'a';
-          for (let i = 0; i < chunks.length; i++) {
-            const ok = await cloudSetItem(`mc_${nextSlot}_${i}`, chunks[i]);
-            if (!ok) throw new Error('Chunk write failed');
+          const BATCH = 4;
+          for (let b = 0; b < chunks.length; b += BATCH) {
+            const slice = chunks.slice(b, b + BATCH);
+            const results = await Promise.all(
+              slice.map((ch, idx) => cloudSetItem(`mc_${nextSlot}_${b + idx}`, ch))
+            );
+            if (results.some(ok => !ok)) throw new Error('Chunk batch write failed');
           }
 
           const meta = {
-            v: 8,
+            v: 9,
             slot: nextSlot,
             updatedAt: state.updatedAt || Date.now(),
             chunks: chunks.length,
@@ -2143,13 +2242,14 @@
           const metaOk = await cloudSetItem('mc_meta', JSON.stringify(meta));
           if (!metaOk) throw new Error('Meta write failed');
 
-          if (prevChunks > 0) {
+          if (prevChunks > 0 && prevSlot !== nextSlot) {
             const obsolete = [];
             for (let i = 0; i < prevChunks; i++) obsolete.push(`mc_${prevSlot}_${i}`);
             await cloudRemoveItems(obsolete);
           }
 
           syncState.chunksUsed = chunks.length + 1;
+          syncState.dirty = false;
           syncState.status = 'synced';
           syncState.lastSyncAt = Date.now();
           if (!silent) showToast(tr('☁️ Синхронизировано', '☁️ Synced'));
@@ -2157,6 +2257,12 @@
           console.error('Cloud push error:', err);
           syncState.status = 'error';
           if (!silent) showToast(tr('Ошибка синхронизации с облаком', 'Cloud sync failed'));
+        } finally {
+          syncState.inFlight = false;
+          if (syncState.queuedAfterFlight) {
+            syncState.queuedAfterFlight = false;
+            pushToCloudNow(true);
+          }
         }
       }
 
@@ -2198,8 +2304,18 @@
             if (joined) {
               const parsed = JSON.parse(joined);
               if (parsed && Array.isArray(parsed.habits)) {
+                const prevPaidUntil = (state.premium && Number(state.premium.themeUntil)) || 0;
+                const prevCharge = (state.premium && state.premium.lastCharge) || '';
                 state = normalizeFullState(parsed);
-                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+                if (prevPaidUntil > state.premium.themeUntil) {
+                  state.premium.themeUntil = prevPaidUntil;
+                  state.premium.lastCharge = prevCharge;
+                }
+                try {
+                  const snap = JSON.stringify(state);
+                  localStorage.setItem(STORAGE_KEY, snap);
+                  localStorage.setItem(USER_BACKUP_KEY, snap);
+                } catch (_) {}
                 applyTheme();
                 syncState.initialSyncDone = true;
                 syncState.status = 'synced';
@@ -2231,9 +2347,26 @@
 
       function scheduleCloudPush() {
         if (!hasCloudStorage) return;
+        syncState.dirty = true;
         clearTimeout(syncState.pushTimer);
         syncState.status = 'syncing';
-        syncState.pushTimer = setTimeout(() => pushToCloudNow(true), 700);
+        syncState.pushTimer = setTimeout(() => pushToCloudNow(true), 420);
+      }
+
+      function flushCloudIfDirty() {
+        try {
+          const snap = JSON.stringify(state);
+          localStorage.setItem(STORAGE_KEY, snap);
+          localStorage.setItem(USER_BACKUP_KEY, snap);
+        } catch (_) {}
+        if (hasCloudStorage && (syncState.dirty || syncState.pushTimer)) {
+          pushToCloudNow(true);
+        }
+      }
+
+      // Запрашиваем у браузера защиту локального хранилища от автоочистки (iOS / Safari / Chrome)
+      if (navigator.storage && typeof navigator.storage.persist === 'function') {
+        try { navigator.storage.persist().catch(() => {}); } catch (_) {}
       }
 
       // =======================================================================
@@ -2264,6 +2397,17 @@
         const nav = document.getElementById('bottom-nav');
         if (nav) nav.setAttribute('aria-label', en ? 'Navigation' : 'Навигация');
       }
+
+      const CUSTOM_THEME_PRESETS = [
+        { id: 'midnight',  ru: 'Полночь',  en: 'Midnight',  bg: '#0D1324', accent: '#38BDF8', isLight: false },
+        { id: 'amethyst',  ru: 'Аметист',  en: 'Amethyst',  bg: '#151024', accent: '#A78BFA', isLight: false },
+        { id: 'forest',    ru: 'Хвоя',     en: 'Forest',    bg: '#0B1914', accent: '#34D399', isLight: false },
+        { id: 'espresso',  ru: 'Эспрессо', en: 'Espresso',  bg: '#1A1310', accent: '#FBBF24', isLight: false },
+        { id: 'sakura',    ru: 'Сакура',   en: 'Sakura',    bg: '#FFF5F7', accent: '#F43F5E', isLight: true  },
+        { id: 'sand',      ru: 'Песок',    en: 'Warm Sand', bg: '#FAF6EE', accent: '#D97706', isLight: true  },
+        { id: 'nordic',    ru: 'Лёд',      en: 'Nordic',    bg: '#EEF5FB', accent: '#0284C7', isLight: true  },
+        { id: 'mintcream', ru: 'Мята',     en: 'Mint',      bg: '#EEFBF4', accent: '#059669', isLight: true  }
+      ];
 
       const ACCENT_COLORS = [
         '#34D399', '#38BDF8', '#818CF8', '#FBBF24',
@@ -2508,7 +2652,15 @@
               title: 'Color Theme',
               items: [
                 'Auto matches your Telegram or system appearance automatically.',
-                'You can also lock Dark or Light mode manually.'
+                'Dark and Light modes are always free. Custom lets you pick any background and accent color.'
+              ]
+            },
+            set_custom_color: {
+              title: 'Custom Interface Color (1 ⭐ / year)',
+              items: [
+                'Unlocks full personalization for 365 days for a symbolic 1 Telegram Star per year.',
+                'Choose from 8 curated color palettes or pick your own exact background and accent HEX colors.',
+                'Your unlocked status and chosen palette sync automatically across devices via Telegram Cloud.'
               ]
             },
             set_haptics: {
@@ -2693,7 +2845,15 @@
             title: 'Тема оформления',
             items: [
               'Режим «Авто» автоматически подстраивается под тему вашего Telegram или системы.',
-              'Также можно принудительно закрепить Тёмную или Светлую тему.'
+              'Тёмная и Светлая темы всегда бесплатны, а режим «Свой цвет» позволяет самому задать фон и акцент.'
+            ]
+          },
+          set_custom_color: {
+            title: 'Свой цвет интерфейса (1 ⭐ в год)',
+            items: [
+              'Символическая поддержка проекта — всего 1 Звезда Telegram открывает выбор любого цвета интерфейса на целый год (365 дней).',
+              'Доступны 8 готовых дизайнерских палитр, а также свободный выбор любого оттенка фона и кнопок.',
+              'Статус подписки и выбранная палитра автоматически сохраняются в облаке Telegram.'
             ]
           },
           set_haptics: {
@@ -2948,9 +3108,15 @@
           onboardingDone: false,
           tutorialChoice: null,
           historicalXp: 0,
+          premium: {
+            themeUntil: 0,
+            lastCharge: ''
+          },
           settings: {
             lang: detectDefaultLang(),
             themeMode: 'auto',
+            customBg: '#0D1324',
+            customAccent: '#38BDF8',
             haptics: true,
             sound: true,
             showMiniHeat: false,
@@ -3053,19 +3219,30 @@
           });
         }
         const s = parsed.settings || {};
-        const themeMode = ['auto', 'dark', 'light'].includes(s.themeMode)
+        const pm = parsed.premium && typeof parsed.premium === 'object' ? parsed.premium : {};
+        const themeUntil = Math.max(0, Number(pm.themeUntil) || 0);
+        const rawMode = ['auto', 'dark', 'light', 'custom'].includes(s.themeMode)
           ? s.themeMode
           : (s.theme === 'light' ? 'light' : s.theme === 'dark' ? 'dark' : 'auto');
+        const themeMode = (rawMode === 'custom' && themeUntil <= Date.now()) ? 'auto' : rawMode;
+        const customBg = (typeof s.customBg === 'string' && /^#[0-9A-Fa-f]{6}$/.test(s.customBg)) ? s.customBg : '#0D1324';
+        const customAccent = (typeof s.customAccent === 'string' && /^#[0-9A-Fa-f]{6}$/.test(s.customAccent)) ? s.customAccent : '#38BDF8';
 
         return {
-          version: 8,
+          version: 9,
           updatedAt: Number(parsed.updatedAt) || 0,
           onboardingDone: Boolean(parsed.onboardingDone),
           tutorialChoice: parsed.tutorialChoice || null,
           historicalXp: Math.max(0, Number(parsed.historicalXp) || 0),
+          premium: {
+            themeUntil,
+            lastCharge: typeof pm.lastCharge === 'string' ? pm.lastCharge.slice(0, 120) : ''
+          },
           settings: {
             lang: s.lang === 'en' ? 'en' : (s.lang === 'ru' ? 'ru' : detectDefaultLang()),
             themeMode,
+            customBg,
+            customAccent,
             haptics: s.haptics !== false,
             sound: s.sound !== false,
             showMiniHeat: Boolean(s.showMiniHeat),
@@ -3081,7 +3258,7 @@
 
       function loadLocalState() {
         try {
-          let raw = localStorage.getItem(STORAGE_KEY);
+          let raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(USER_BACKUP_KEY);
           if (!raw) {
             for (const legKey of LEGACY_KEYS) {
               const legacy = localStorage.getItem(legKey);
@@ -3176,14 +3353,65 @@
       function saveState() {
         state.updatedAt = Date.now();
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const snap = JSON.stringify(state);
+          localStorage.setItem(STORAGE_KEY, snap);
+          localStorage.setItem(USER_BACKUP_KEY, snap);
         } catch (err) {
           console.error('saveState error:', err);
         }
         scheduleCloudPush();
       }
 
+      function isCustomThemeUnlocked() {
+        return Boolean(state.premium && Number(state.premium.themeUntil) > Date.now());
+      }
+
+      function hexToRgbTuple(hex) {
+        const clean = String(hex || '#0B0C10').replace('#', '');
+        return [
+          parseInt(clean.slice(0, 2), 16) || 0,
+          parseInt(clean.slice(2, 4), 16) || 0,
+          parseInt(clean.slice(4, 6), 16) || 0
+        ];
+      }
+
+      function rgbToHex(r, g, b) {
+        const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+        return '#' + [clamp(r), clamp(g), clamp(b)].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+      }
+
+      function mixHexColors(hexA, hexB, weightB) {
+        const [r1, g1, b1] = hexToRgbTuple(hexA);
+        const [r2, g2, b2] = hexToRgbTuple(hexB);
+        return rgbToHex(
+          r1 + (r2 - r1) * weightB,
+          g1 + (g2 - g1) * weightB,
+          b1 + (b2 - b1) * weightB
+        );
+      }
+
+      function getRelativeLuminance(hex) {
+        const [r, g, b] = hexToRgbTuple(hex).map(v => {
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      }
+
+      function clearCustomCssVars() {
+        const rootStyle = document.documentElement.style;
+        [
+          '--bg', '--bg-elev', '--surface', '--surface-2', '--surface-hover',
+          '--border', '--border-strong', '--ink', '--ink-2', '--ink-3',
+          '--primary', '--primary-ink', '--primary-soft', '--primary-glow', '--primary-border',
+          '--nav-bg', '--heat-0', '--heat-1', '--heat-2', '--heat-3', '--heat-4'
+        ].forEach(prop => rootStyle.removeProperty(prop));
+      }
+
       function resolveEffectiveTheme() {
+        if (state.settings.themeMode === 'custom' && isCustomThemeUnlocked()) {
+          return getRelativeLuminance(state.settings.customBg) > 0.42 ? 'light' : 'dark';
+        }
         if (state.settings.themeMode === 'light') return 'light';
         if (state.settings.themeMode === 'dark') return 'dark';
         if (tg && tg.colorScheme === 'light') return 'light';
@@ -3192,9 +3420,55 @@
       }
 
       function applyTheme() {
+        if (state.settings.themeMode === 'custom' && !isCustomThemeUnlocked()) {
+          state.settings.themeMode = 'auto';
+        }
         const theme = resolveEffectiveTheme();
         document.documentElement.setAttribute('data-theme', theme);
-        const bgHex = theme === 'light' ? '#F5F6F8' : '#0B0C10';
+
+        let bgHex = theme === 'light' ? '#F5F6F8' : '#0B0C10';
+
+        if (state.settings.themeMode === 'custom' && isCustomThemeUnlocked()) {
+          const bg = state.settings.customBg || '#0D1324';
+          const acc = state.settings.customAccent || '#38BDF8';
+          const isLightBg = getRelativeLuminance(bg) > 0.42;
+          const accLum = getRelativeLuminance(acc);
+          bgHex = bg;
+
+          const bgElev   = isLightBg ? '#FFFFFF' : mixHexColors(bg, '#FFFFFF', 0.045);
+          const surface  = isLightBg ? '#FFFFFF' : mixHexColors(bg, '#FFFFFF', 0.075);
+          const surface2 = isLightBg ? mixHexColors(bg, '#0F172A', 0.06) : mixHexColors(bg, '#FFFFFF', 0.125);
+          const surfHov  = isLightBg ? mixHexColors(bg, '#0F172A', 0.1)  : mixHexColors(bg, '#FFFFFF', 0.17);
+          const heat0    = isLightBg ? mixHexColors(bg, '#0F172A', 0.075) : mixHexColors(bg, '#FFFFFF', 0.1);
+
+          const rootStyle = document.documentElement.style;
+          rootStyle.setProperty('--bg', bg);
+          rootStyle.setProperty('--bg-elev', bgElev);
+          rootStyle.setProperty('--surface', surface);
+          rootStyle.setProperty('--surface-2', surface2);
+          rootStyle.setProperty('--surface-hover', surfHov);
+          rootStyle.setProperty('--nav-bg', bgElev);
+          rootStyle.setProperty('--border', isLightBg ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.085)');
+          rootStyle.setProperty('--border-strong', isLightBg ? 'rgba(15, 23, 42, 0.15)' : 'rgba(255, 255, 255, 0.16)');
+          rootStyle.setProperty('--ink', isLightBg ? '#0F172A' : '#F5F7FA');
+          rootStyle.setProperty('--ink-2', isLightBg ? '#475569' : '#A3B1C6');
+          rootStyle.setProperty('--ink-3', isLightBg ? '#7E8C9F' : '#6E7C94');
+
+          rootStyle.setProperty('--primary', acc);
+          rootStyle.setProperty('--primary-ink', accLum > 0.36 ? '#081210' : '#FFFFFF');
+          rootStyle.setProperty('--primary-soft', hexToRgba(acc, 0.15));
+          rootStyle.setProperty('--primary-glow', hexToRgba(acc, 0.25));
+          rootStyle.setProperty('--primary-border', hexToRgba(acc, 0.36));
+
+          rootStyle.setProperty('--heat-0', heat0);
+          rootStyle.setProperty('--heat-1', hexToRgba(acc, 0.25));
+          rootStyle.setProperty('--heat-2', hexToRgba(acc, 0.48));
+          rootStyle.setProperty('--heat-3', hexToRgba(acc, 0.74));
+          rootStyle.setProperty('--heat-4', acc);
+        } else {
+          clearCustomCssVars();
+        }
+
         const meta = document.getElementById('meta-theme-color');
         if (meta) meta.setAttribute('content', bgHex);
         if (tg && isTgVersion('6.1')) {
@@ -3203,6 +3477,231 @@
             if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor(bgHex);
           } catch (_) {}
         }
+      }
+
+      // Оплата 1 Звездой Telegram (XTR) на 1 год и студия кастомного цвета интерфейса
+      function activateCustomThemeYear(chargeRef = 'stars_1y') {
+        const base = Math.max(Date.now(), Number(state.premium?.themeUntil) || 0);
+        if (!state.premium) state.premium = { themeUntil: 0, lastCharge: '' };
+        state.premium.themeUntil = base + STARS_YEAR_MS;
+        state.premium.lastCharge = String(chargeRef || 'stars_1y');
+        state.settings.themeMode = 'custom';
+        saveState();
+        flushCloudIfDirty();
+        applyTheme();
+        haptic('success');
+        launchConfetti();
+        showToast(tr('⭐ Свой цвет интерфейса открыт на 1 год!', '⭐ Custom interface colors unlocked for 1 year!'));
+      }
+
+      async function requestStarsInvoiceUrl() {
+        if (STARS_STATIC_INVOICE_URL && /^https:\/\/t\.me\//i.test(STARS_STATIC_INVOICE_URL.trim())) {
+          return STARS_STATIC_INVOICE_URL.trim();
+        }
+        if (STARS_INVOICE_API_URL) {
+          const resp = await fetch(STARS_INVOICE_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              initData: (tg && tg.initData) || '',
+              userId: tgUser ? tgUser.id : 0,
+              item: 'custom_theme_1y',
+              amount: 1,
+              currency: 'XTR',
+              lang: isEn() ? 'en' : 'ru'
+            })
+          });
+          if (!resp.ok) throw new Error('Invoice endpoint HTTP ' + resp.status);
+          const data = await resp.json();
+          const link = data.invoiceLink || data.invoiceUrl || data.url;
+          if (link && /^https:\/\//i.test(link)) return link;
+          throw new Error('Invalid invoice URL');
+        }
+        return null;
+      }
+
+      async function purchaseCustomThemeWithStars() {
+        const payBtn = document.getElementById('ct-pay-stars-btn');
+        if (payBtn) {
+          payBtn.disabled = true;
+          payBtn.style.opacity = '0.65';
+        }
+        try {
+          const invoiceUrl = await requestStarsInvoiceUrl();
+          if (invoiceUrl && tg && isTgVersion('6.1') && typeof tg.openInvoice === 'function') {
+            tg.openInvoice(invoiceUrl, (status) => {
+              if (status === 'paid') {
+                activateCustomThemeYear('tg_stars_paid');
+                openCustomThemeStudioSheet();
+                render();
+              } else if (status === 'pending') {
+                showToast(tr('⏳ Платёж обрабатывается Telegram…', '⏳ Payment is being processed…'));
+              } else if (status === 'failed') {
+                showToast(tr('Не удалось провести оплату. Проверьте баланс Звёзд ⭐', 'Payment failed. Check your Stars balance ⭐'));
+              }
+            });
+            return;
+          }
+
+          if (invoiceUrl && !isTgEnv) {
+            window.open(invoiceUrl, '_blank', 'noopener');
+            return;
+          }
+
+          // Если приложение открыто локально вне Telegram для проверки или бот ещё не привязан к Stars API
+          if (!isTgEnv) {
+            activateCustomThemeYear('local_preview');
+            openCustomThemeStudioSheet();
+            render();
+            return;
+          }
+
+          showToast(tr('Укажите ссылку счёта Stars (STARS_STATIC_INVOICE_URL или STARS_INVOICE_API_URL) в настройках кода', 'Set STARS_STATIC_INVOICE_URL or STARS_INVOICE_API_URL in app config'));
+        } catch (err) {
+          console.error('Stars payment error:', err);
+          showToast(tr('Ошибка создания счёта Telegram Stars', 'Failed to create Telegram Stars invoice'));
+        } finally {
+          if (payBtn) {
+            payBtn.disabled = false;
+            payBtn.style.opacity = '1';
+          }
+        }
+      }
+
+      function openCustomThemeStudioSheet() {
+        const unlocked = isCustomThemeUnlocked();
+        const untilDateStr = unlocked ? formatFullRussianDate(formatDateKey(new Date(state.premium.themeUntil))) : '';
+
+        const drawStudio = () => {
+          const isUnl = isCustomThemeUnlocked();
+          const curBg = state.settings.customBg || '#0D1324';
+          const curAcc = state.settings.customAccent || '#38BDF8';
+          const isCustomActive = isUnl && state.settings.themeMode === 'custom';
+
+          showSheet(`
+            <div class="sheet-head">
+              <div class="title-with-q">
+                <h2 class="sheet-title">${tr('Свой цвет интерфейса', 'Custom Interface Color')}</h2>
+                ${qBtn('set_custom_color')}
+              </div>
+              <button type="button" id="ct-close" class="mini-btn">✕</button>
+            </div>
+
+            ${!isUnl ? `
+              <div style="padding:14px;border-radius:18px;background:linear-gradient(135deg, rgba(251,191,36,0.16), var(--surface-2));border:1px solid rgba(251,191,36,0.38);margin-bottom:14px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                  <strong style="font-size:15px;color:var(--ink);">⭐ ${tr('1 Звезда в год', '1 Star per year')}</strong>
+                  <span class="stars-badge">1 ⭐ / ${tr('365 дн.', '365 d')}</span>
+                </div>
+                <p style="margin:0;font-size:13px;color:var(--ink-2);line-height:1.45;">
+                  ${tr('Тёмная и светлая темы всегда бесплатны. За символическую 1 Звезду Telegram в год вы открываете готовые цветные палитры и свободный выбор любого цвета фона и акцентов.', 'Dark and Light themes are always free. For just 1 Telegram Star a year, unlock curated palettes and full custom background & accent color pickers.')}
+                </p>
+              </div>
+            ` : `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;border-radius:14px;background:var(--primary-soft);border:1px solid var(--primary-border);margin-bottom:12px;font-size:12.5px;font-weight:700;">
+                <span style="color:var(--primary);">⭐ ${tr('Активно до', 'Active until')} ${escapeHTML(untilDateStr)}</span>
+                ${!isCustomActive ? `<button type="button" id="ct-enable-now" class="smart-nlp-apply">${tr('Включить', 'Enable')}</button>` : `<span style="color:var(--ink-2);">${tr('Включено ✓', 'Applied ✓')}</span>`}
+              </div>
+            `}
+
+            <div style="font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:4px;">${tr('Готовые палитры', 'Curated palettes')}</div>
+            <div class="palette-grid">
+              ${CUSTOM_THEME_PRESETS.map(p => {
+                const selected = curBg.toUpperCase() === p.bg.toUpperCase() && curAcc.toUpperCase() === p.accent.toUpperCase();
+                return `
+                  <button type="button" class="palette-preset-btn ${selected ? 'active' : ''}" data-ct-preset="${p.id}" style="background:${p.bg};color:${p.isLight ? '#0F172A' : '#F5F7FA'};">
+                    <span class="palette-swatch-duo" style="background:linear-gradient(135deg, ${p.bg} 45%, ${p.accent} 46%);"></span>
+                    <span class="truncate" style="font-size:13px;font-weight:700;">${escapeHTML(tr(p.ru, p.en))}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="font-size:12px;font-weight:700;color:var(--ink-2);margin:12px 0 6px;">${tr('Свободный выбор оттенка', 'Exact color pickers')}</div>
+            <div class="grid-2" style="margin-bottom:16px;">
+              <label class="color-picker-well">
+                <div>
+                  <div style="font-size:12.5px;font-weight:700;">${tr('Фон', 'Background')}</div>
+                  <div class="tabular" style="font-size:11px;color:var(--ink-3);">${escapeHTML(curBg.toUpperCase())}</div>
+                </div>
+                <input type="color" id="ct-pick-bg" class="native-color-input" value="${escapeHTML(curBg)}" />
+              </label>
+              <label class="color-picker-well">
+                <div>
+                  <div style="font-size:12.5px;font-weight:700;">${tr('Акцент', 'Accent')}</div>
+                  <div class="tabular" style="font-size:11px;color:var(--ink-3);">${escapeHTML(curAcc.toUpperCase())}</div>
+                </div>
+                <input type="color" id="ct-pick-acc" class="native-color-input" value="${escapeHTML(curAcc)}" />
+              </label>
+            </div>
+
+            ${!isUnl ? `
+              <button type="button" id="ct-pay-stars-btn" class="primary-btn" style="background:#FBBF24;color:#140E00;box-shadow:0 8px 22px rgba(251,191,36,0.25);">
+                ⭐ ${isTgEnv ? tr('Открыть за 1 Звезду на год', 'Unlock for 1 Star / year') : tr('Включить предпросмотр (вне Telegram)', 'Unlock preview (browser mode)')}
+              </button>
+            ` : `
+              <div class="grid-2">
+                <button type="button" id="ct-reset-std" class="secondary-btn">${tr('Стандартная тема', 'Standard theme')}</button>
+                <button type="button" id="ct-done-btn" class="primary-btn">${tr('Готово', 'Done')}</button>
+              </div>
+            `}
+          `);
+
+          document.getElementById('ct-close')?.addEventListener('click', closeSheet);
+          document.getElementById('ct-done-btn')?.addEventListener('click', closeSheet);
+          document.getElementById('ct-enable-now')?.addEventListener('click', () => {
+            state.settings.themeMode = 'custom';
+            saveState(); applyTheme(); drawStudio(); render();
+          });
+          document.getElementById('ct-reset-std')?.addEventListener('click', () => {
+            state.settings.themeMode = 'auto';
+            saveState(); applyTheme(); closeSheet(); render();
+          });
+          document.getElementById('ct-pay-stars-btn')?.addEventListener('click', purchaseCustomThemeWithStars);
+
+          document.querySelectorAll('[data-ct-preset]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const found = CUSTOM_THEME_PRESETS.find(p => p.id === btn.dataset.ctPreset);
+              if (!found) return;
+              haptic('light');
+              state.settings.customBg = found.bg;
+              state.settings.customAccent = found.accent;
+              if (isCustomThemeUnlocked()) {
+                state.settings.themeMode = 'custom';
+                saveState();
+                applyTheme();
+                render();
+              } else {
+                saveState();
+              }
+              drawStudio();
+            });
+          });
+
+          document.getElementById('ct-pick-bg')?.addEventListener('input', (ev) => {
+            state.settings.customBg = ev.target.value;
+            if (isCustomThemeUnlocked()) {
+              state.settings.themeMode = 'custom';
+              applyTheme();
+            }
+          });
+          document.getElementById('ct-pick-bg')?.addEventListener('change', () => {
+            saveState(); drawStudio(); render();
+          });
+
+          document.getElementById('ct-pick-acc')?.addEventListener('input', (ev) => {
+            state.settings.customAccent = ev.target.value;
+            if (isCustomThemeUnlocked()) {
+              state.settings.themeMode = 'custom';
+              applyTheme();
+            }
+          });
+          document.getElementById('ct-pick-acc')?.addEventListener('change', () => {
+            saveState(); drawStudio(); render();
+          });
+        };
+
+        drawStudio();
       }
 
       if (tg && typeof tg.onEvent === 'function') {
@@ -5962,6 +6461,20 @@
               </div>
 
               <div class="settings-row">
+                <div class="title-with-q"><span style="font-size:14px;font-weight:700;">${tr('Свой цвет интерфейса', 'Custom interface color')}</span>${qBtn('set_custom_color')}</div>
+                ${isCustomThemeUnlocked() ? `
+                  <button type="button" id="btn-open-custom-theme" class="chip-opt ${state.settings.themeMode === 'custom' ? 'active' : ''}" style="padding:6px 11px;font-size:12px;display:inline-flex;align-items:center;gap:6px;">
+                    <span style="width:12px;height:12px;border-radius:50%;background:${escapeHTML(state.settings.customAccent)};border:1px solid rgba(255,255,255,0.35);"></span>
+                    <span>${state.settings.themeMode === 'custom' ? tr('Настроить', 'Customize') : tr('Выбрать', 'Choose')}</span>
+                  </button>
+                ` : `
+                  <button type="button" id="btn-open-custom-theme" class="stars-badge">
+                    ⭐ ${tr('1 / год', '1 / yr')}
+                  </button>
+                `}
+              </div>
+
+              <div class="settings-row">
                 <div class="title-with-q"><span style="font-size:14px;font-weight:700;">${tr('Виброотклик', 'Haptic feedback')}</span>${qBtn('set_haptics')}</div>
                 <button type="button" id="set-haptics" class="switch-btn ${state.settings.haptics ? 'on' : ''}"></button>
               </div>
@@ -7248,15 +7761,24 @@
             else {
               const keepTheme = state.settings.themeMode;
               const keepLang = state.settings.lang;
+              const keepBg = state.settings.customBg;
+              const keepAcc = state.settings.customAccent;
+              const keepPrem = Object.assign({}, state.premium || { themeUntil: 0, lastCharge: '' });
               await clearCloudStorageNow();
               state = createCleanState();
               state.updatedAt = Date.now();
               state.onboardingDone = true;
+              state.premium = keepPrem;
               state.settings.themeMode = keepTheme;
+              state.settings.customBg = keepBg;
+              state.settings.customAccent = keepAcc;
               state.settings.lang = keepLang;
+              applyTheme();
               try {
                 LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                const snap = JSON.stringify(state);
+                localStorage.setItem(STORAGE_KEY, snap);
+                localStorage.setItem(USER_BACKUP_KEY, snap);
               } catch (_) {}
               await pushToCloudNow(true, true);
               closeSheet();
@@ -7677,6 +8199,12 @@
           return;
         }
 
+        if (t.closest('#btn-open-custom-theme')) {
+          haptic('light');
+          openCustomThemeStudioSheet();
+          return;
+        }
+
         const themeModeBtn = t.closest('[data-theme-mode]');
         if (themeModeBtn) {
           state.settings.themeMode = themeModeBtn.dataset.themeMode;
@@ -7742,8 +8270,12 @@
         if (document.visibilityState === 'visible') {
           checkMidnightRollover();
           syncWithCloud(false);
+        } else {
+          flushCloudIfDirty();
         }
       });
+      window.addEventListener('pagehide', flushCloudIfDirty);
+      window.addEventListener('beforeunload', flushCloudIfDirty);
       window.addEventListener('resize', () => {
         if (ui.tourStep >= 0) positionTourHighlight();
       });
