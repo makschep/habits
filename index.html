@@ -14,7 +14,8 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <!-- Встроенная векторная иконка Mycess -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230B0D12'/%3E%3Cpath d='M16 44V20l10 11 10-11v24M44 20h4v24h-4z' fill='none' stroke='%2334D399' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/webp" href="data:image/webp;base64,UklGRoACAABXRUJQVlA4IHQCAABwDQCdASpAAEAAPkkcjEQioaGa+jcwKASEsgBjjpIdZv5X8P0gNspnwHW3ehB5XPsdeUc0fCqClUMhmPi37hqvQJRuTCLhsy3jkRi8GUZWg000ksExRJ25OzwU4+3Wkl8+YnU8hEdNuUXSgYeQePh1zpzDcAD+/icWnJ+HUUNpZJ/WXNNYX2nXip+ZdmaCGqgf/mZ6ZMX8Ck/5/xcNbyQpu17DJ/xCMKiQX0Sa35IvJDljZWfNBnRMDEoWrZ84/xSOzn9GijKF2eOxfTpGSg/vi/+UzsWFyh/918o8yfhU816U9n/5ExfifqEyY4yk5PTQj8m+ccGHq3nmyiISF3QhZMhpLvfqEzggUqTEh/Q6281AGTnogjbJXB4TDpP/3Y3m7lH+zJL8Xvsf32vLtD9X87gfvD+8fis+dhENRnGZMVBPGMjc/rpXizeoEgbCsE/8xfOkYwFNqKIVogDonzsBjyjMWcQzosT/ApsH+Kt1D0/02y+OxKVLHv+8goLUIximKT7uzyX4jtmn9Wr9ArxlrhgKilviPYC1T4UShA0n0Nax/6TUu/YG1D5076c1F725adop22pLoh+PVu05YTssoM+1nQb6+a7zmm/r5fI05+gtflnQ21Etuk0liUiJvMqf9lfacYat57ffREVP8XjchnZAjMPv4+iVhaI/vcHQqLNozC2yH1rSsJYa9DzpP6FgMGGzqozp8v4SDsWrjdDEZ37bybAo8qzYdzMZXWWqzeWfhkG1+w5v8+L8htbZQMbTU6OODxDUQ+iUlQSf80S/YuQNNThc5KoM5vynOWPWR6gE4SgxQTGP0jc9ih5uMKIykAAA" />
+  <link rel="apple-touch-icon" href="data:image/webp;base64,UklGRmoGAABXRUJQVlA4IF4GAAAwJgCdASqgAKAAPj0cjEOiIaMU+dU4MAPEsbdur1EZyO0/n5Tlnu1pl7zDlj/c9NHb7+Yr9cP2O9rv1NegX/OP8d1tfoNeWR7K/7j+kAU0D9efSL9T7rMbNb9fr9fr9fr9Oy3FFWmPCWfgywCCnErkaSXrQ+7QUflkRQ68wP/fo5fKxrFALC/VmzMOPVfoG3k5QEV+xWmTRhCiiaD0AfUdsrUmajd3t4IKhfd6H161j6OXicuIVQrrfj9c+eRFNnSMuhqtML50Ytnyie0722TJU9jtjbsmeMKktX69tmhX3ytXWtxrRzrIytejhsJoHbPCZkd4Cm4vXqf5JRmcIGY7MNIFme7M0RPvzLvvyndmdC7wFRosxxwpFMRRJA9qTKDA9mHKlkYjHHGUBiN+wAL2A9gNp177AkxcAAD+/id4cHnBgAAADn+int//NP745zZbE/ibD8DuOTs3vPN/dpUY1ppTIzPfxgtFHp9nNqJZoffufh/+RX4udw3J1135v/ce79ftxqXYrIgxcEHv/AJSpp1uuYZf8eP9/jnoVRBuSaM6p/kwZ+/6oYzoUf+O9lp7Z+sUVvTFUtiIaZznk8mpY9QBeb9UbMFoe+VvHm3BsXn+eVKzrw+od8NFFe5+f+Byl2Oz9PwfKBKMlYhGhxvQPZ/jFhsbfvyDfJiFWzcHCCqDbzk3KTb42h/bsoyYEj/Mmlx/Bn+wP5O6ghvZJMH5V+nuZce8RDyRS1tvFnxWCvQrQN+IN+e+sYNpHoUDRa7HSECFgyBPQyY44NT2vRjVSUxe7b7YX/cz9COeuecXwOvxcnTP4EJIKe9ikNCsrh/SVAZ+RgjDtvldiuIcWUivgZqQ0ikrIJ6JMrdI/9Ny+1/hkcUZGMLfaJ/cp6PwltQR6XL/iiQfBwroQ+h/qdBQaoNG1bkn6uZHucoUVLTi/BnTaY/lGceiGS2z5WRpPDtTL+YRh3wqwNG7HvAE1+YLX/+fj4TXDAwq+F+32kRPkta5vagwUCUGdS9affwt0nys1FwdqTC3/gGwyAkuxe+V7HWpOpsR//8MydoGLwsw4YfU0nadQzW1MPWUcv2IfSbYAdE1ivR+EoFig74DkVvwc2fEE8am3UXuwkpuN/iKcycObG8QaUYBvslteCtlIuvl72wtsD0AaOZhL0vscv8VsnQ+DsQpdz7fxJtj8jvGAR5qTTvqrGrsdBqfD6Zxjd8g6XITLvaSxZNCuHBdjMi7P0oK9JRkAl9aU020S3IaZuaq9g9v6cb4AsBp/bO7NNAkYfZEhf8xRCD4tuG+JKaBeYPfrG4vuMyI/mDw0WZGd5+2RHAVuUPl3HjG8ex+V/n/8M2sZq3KD972E/XH4byLEAIaISsFasrEuIRoBbthQ/v1Nq66kQ77VdO8N0N7UorrbBfVQNvmwL2sGDGQG7bY6iyNO84exCeWgMjq7ezF92akq6cE69IvLOyxjwsaF3c9QVjjzBqGlXlPFH70dgaHSTy+ZepR5P/OuJgzIClOacKatg2N1svT2IbCH6fZ0r4ZH41kVyvfQx4KyZQV5V1EZ3q0R1O+UVAgWZdHwObd9KpB4H4wueVbuM4UGp6208mT0x/86ZEtClkJaDYWX59Gk+FchGY1SLdg5HhuhVKNiaiaN1epAltyZVlLruuNNTtpu/S40CuU3GrdNmgYLk6CwgnVXhbAaPjpvi0Pv0mhwFCXl9TOMYllb0PRNkUilJMeVhbi+JOHNbxQ3X51VeWfCPiPU0xi4zwo7JH0PGwS4vz4kPFSMEQy58J+960ATOVjJw98Vk9M+DKZ8nORwPWv1nTOMZGD6eZ4m0urlmy2y96i7dPdA4W4sEvQA1tpf0jgt22xce4lBAH5zXTg6HHzWJcXptN1NA6gpupU1NwXdG8TGoq3HPxVR16lyqJtk+qingGXD2LqvSE9qA+TCe7dXmo7ciik8mwNlGpcn5ig1J9SMxt0vuvlZfaPoqEhqQ6tr5KNmFiNBlhxvBBTbbIYhSIWRlABZlWHlWmqS2fWTkTL5W/jEzbBoxqPK2bZsPIlYdZl+2tl7kpF0/65NuV/juUwWq/+lRDxme9qQlPI0KH+IOKK/fmN3zIYhocJQlw9ozmD6OIT05I4tYVoRCVfS0hV4nHMv/hVVTESv+sFrBCsV7L6mBD3hlwAAAAA" />
 
   <style>
     /* =========================================================================
@@ -1444,6 +1445,49 @@
       justify-content: center;
       margin-top: 8px;
     }
+  
+    /* =========================================================================
+       12. v7.0: ОРИГИНАЛЬНЫЙ ЛОГОТИП И КОНТЕКСТНЫЕ КНОПКИ ПОДСКАЗОК «?»
+       ========================================================================= */
+    .brand-logo-img {
+      display: block;
+      object-fit: cover;
+      background: #080E0E;
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      flex-shrink: 0;
+    }
+
+    .info-q {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-2);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      vertical-align: middle;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .info-q:hover, .info-q:active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: scale(1.08);
+    }
+
+    .title-with-q {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
   </style>
 </head>
 <body>
@@ -1478,21 +1522,20 @@
   <script>
     /**
      * =========================================================================
-     * Mycess v6.0 — Telegram Mini App (Phone + PC Atomic CloudStorage Sync)
-     * - Атомарный двуслотовый Telegram CloudStorage (mc_a_* / mc_b_* + mc_meta)
-     * - Защита от гонки данных при старте и полная очистка ключей при сбросе
-     * - Миграция ключей v6 <- v5 / v3 + мобильный экспорт (Web Share / буфер)
-     * - Честные серии weekly_n, учёт createdAt, автозачёт отказа, сдвиг полночи
-     * - Сферы жизни + Колесо баланса, Сезоны целей, Drag-and-drop, звук таймера
+     * Mycess v7.0 — Telegram Mini App
+     * - Фоновая тихая синхронизация с Telegram CloudStorage (без лишнего шума в шапке)
+     * - Чистый минималистичный интерфейс + контекстные кнопки «?» на функциях
+     * - Оригинальный логотип Mycess + мемоизация рендера + делегирование событий
      * =========================================================================
      */
     (function () {
       'use strict';
 
       // =======================================================================
-      // 1. TELEGRAM WEBAPP SDK & ATOMIC CLOUDSTORAGE ENGINE
+      // 1. TELEGRAM WEBAPP SDK & SILENT ATOMIC CLOUDSTORAGE ENGINE
       // =======================================================================
       const APP_SHARE_URL = 'https://t.me/mycess_bot/app';
+      const BRAND_LOGO_URI = 'data:image/webp;base64,UklGRmoGAABXRUJQVlA4IF4GAAAwJgCdASqgAKAAPj0cjEOiIaMU+dU4MAPEsbdur1EZyO0/n5Tlnu1pl7zDlj/c9NHb7+Yr9cP2O9rv1NegX/OP8d1tfoNeWR7K/7j+kAU0D9efSL9T7rMbNb9fr9fr9fr9Oy3FFWmPCWfgywCCnErkaSXrQ+7QUflkRQ68wP/fo5fKxrFALC/VmzMOPVfoG3k5QEV+xWmTRhCiiaD0AfUdsrUmajd3t4IKhfd6H161j6OXicuIVQrrfj9c+eRFNnSMuhqtML50Ytnyie0722TJU9jtjbsmeMKktX69tmhX3ytXWtxrRzrIytejhsJoHbPCZkd4Cm4vXqf5JRmcIGY7MNIFme7M0RPvzLvvyndmdC7wFRosxxwpFMRRJA9qTKDA9mHKlkYjHHGUBiN+wAL2A9gNp177AkxcAAD+/id4cHnBgAAADn+int//NP745zZbE/ibD8DuOTs3vPN/dpUY1ppTIzPfxgtFHp9nNqJZoffufh/+RX4udw3J1135v/ce79ftxqXYrIgxcEHv/AJSpp1uuYZf8eP9/jnoVRBuSaM6p/kwZ+/6oYzoUf+O9lp7Z+sUVvTFUtiIaZznk8mpY9QBeb9UbMFoe+VvHm3BsXn+eVKzrw+od8NFFe5+f+Byl2Oz9PwfKBKMlYhGhxvQPZ/jFhsbfvyDfJiFWzcHCCqDbzk3KTb42h/bsoyYEj/Mmlx/Bn+wP5O6ghvZJMH5V+nuZce8RDyRS1tvFnxWCvQrQN+IN+e+sYNpHoUDRa7HSECFgyBPQyY44NT2vRjVSUxe7b7YX/cz9COeuecXwOvxcnTP4EJIKe9ikNCsrh/SVAZ+RgjDtvldiuIcWUivgZqQ0ikrIJ6JMrdI/9Ny+1/hkcUZGMLfaJ/cp6PwltQR6XL/iiQfBwroQ+h/qdBQaoNG1bkn6uZHucoUVLTi/BnTaY/lGceiGS2z5WRpPDtTL+YRh3wqwNG7HvAE1+YLX/+fj4TXDAwq+F+32kRPkta5vagwUCUGdS9affwt0nys1FwdqTC3/gGwyAkuxe+V7HWpOpsR//8MydoGLwsw4YfU0nadQzW1MPWUcv2IfSbYAdE1ivR+EoFig74DkVvwc2fEE8am3UXuwkpuN/iKcycObG8QaUYBvslteCtlIuvl72wtsD0AaOZhL0vscv8VsnQ+DsQpdz7fxJtj8jvGAR5qTTvqrGrsdBqfD6Zxjd8g6XITLvaSxZNCuHBdjMi7P0oK9JRkAl9aU020S3IaZuaq9g9v6cb4AsBp/bO7NNAkYfZEhf8xRCD4tuG+JKaBeYPfrG4vuMyI/mDw0WZGd5+2RHAVuUPl3HjG8ex+V/n/8M2sZq3KD972E/XH4byLEAIaISsFasrEuIRoBbthQ/v1Nq66kQ77VdO8N0N7UorrbBfVQNvmwL2sGDGQG7bY6iyNO84exCeWgMjq7ezF92akq6cE69IvLOyxjwsaF3c9QVjjzBqGlXlPFH70dgaHSTy+ZepR5P/OuJgzIClOacKatg2N1svT2IbCH6fZ0r4ZH41kVyvfQx4KyZQV5V1EZ3q0R1O+UVAgWZdHwObd9KpB4H4wueVbuM4UGp6208mT0x/86ZEtClkJaDYWX59Gk+FchGY1SLdg5HhuhVKNiaiaN1epAltyZVlLruuNNTtpu/S40CuU3GrdNmgYLk6CwgnVXhbAaPjpvi0Pv0mhwFCXl9TOMYllb0PRNkUilJMeVhbi+JOHNbxQ3X51VeWfCPiPU0xi4zwo7JH0PGwS4vz4kPFSMEQy58J+960ATOVjJw98Vk9M+DKZ8nORwPWv1nTOMZGD6eZ4m0urlmy2y96i7dPdA4W4sEvQA1tpf0jgt22xce4lBAH5zXTg6HHzWJcXptN1NA6gpupU1NwXdG8TGoq3HPxVR16lyqJtk+qingGXD2LqvSE9qA+TCe7dXmo7ciik8mwNlGpcn5ig1J9SMxt0vuvlZfaPoqEhqQ6tr5KNmFiNBlhxvBBTbbIYhSIWRlABZlWHlWmqS2fWTkTL5W/jEzbBoxqPK2bZsPIlYdZl+2tl7kpF0/65NuV/juUwWq/+lRDxme9qQlPI0KH+IOKK/fmN3zIYhocJQlw9ozmD6OIT05I4tYVoRCVfS0hV4nHMv/hVVTESv+sFrBCsV7L6mBD3hlwAAAAA';
 
       const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
       const isTgEnv = Boolean(tg && tg.initData && tg.initData.length > 0);
@@ -1512,7 +1555,7 @@
       const CHUNK_SIZE = 3500;
 
       const syncState = {
-        status: hasCloudStorage ? 'syncing' : 'local', // 'synced' | 'syncing' | 'local' | 'error'
+        status: hasCloudStorage ? 'syncing' : 'local',
         initialSyncDone: !hasCloudStorage,
         lastSyncAt: null,
         chunksUsed: 0,
@@ -1523,10 +1566,7 @@
         return new Promise((resolve) => {
           if (!hasCloudStorage) return resolve(null);
           try {
-            tg.CloudStorage.getItem(key, (err, val) => {
-              if (err) resolve(null);
-              else resolve(val || null);
-            });
+            tg.CloudStorage.getItem(key, (err, val) => resolve(err ? null : (val || null)));
           } catch (_) { resolve(null); }
         });
       }
@@ -1535,10 +1575,7 @@
         return new Promise((resolve) => {
           if (!hasCloudStorage || !keys.length) return resolve({});
           try {
-            tg.CloudStorage.getItems(keys, (err, vals) => {
-              if (err || !vals) resolve({});
-              else resolve(vals);
-            });
+            tg.CloudStorage.getItems(keys, (err, vals) => resolve((err || !vals) ? {} : vals));
           } catch (_) { resolve({}); }
         });
       }
@@ -1581,23 +1618,18 @@
       async function pushToCloudNow(silent = true, forceEmpty = false) {
         if (!hasCloudStorage) {
           syncState.status = 'local';
-          updateSyncBadges();
           return;
         }
         if (!syncState.initialSyncDone && !forceEmpty) return;
 
         syncState.status = 'syncing';
-        updateSyncBadges();
         try {
           const payload = JSON.stringify(state);
           const chunks = [];
           for (let i = 0; i < payload.length; i += CHUNK_SIZE) {
             chunks.push(payload.slice(i, i + CHUNK_SIZE));
           }
-
-          if (chunks.length > 500) {
-            throw new Error('CloudStorage quota exceeded');
-          }
+          if (chunks.length > 500) throw new Error('CloudStorage quota exceeded');
 
           const prevMetaRaw = await cloudGetItem('mc_meta');
           let prevSlot = 'c';
@@ -1610,7 +1642,6 @@
             } catch (_) {}
           }
 
-          // Двойная буферизация слотов (a <-> b) для атомарности записи
           const nextSlot = prevSlot === 'a' ? 'b' : 'a';
           for (let i = 0; i < chunks.length; i++) {
             const ok = await cloudSetItem(`mc_${nextSlot}_${i}`, chunks[i]);
@@ -1618,7 +1649,7 @@
           }
 
           const meta = {
-            v: 6,
+            v: 7,
             slot: nextSlot,
             updatedAt: state.updatedAt || Date.now(),
             chunks: chunks.length,
@@ -1627,7 +1658,6 @@
           const metaOk = await cloudSetItem('mc_meta', JSON.stringify(meta));
           if (!metaOk) throw new Error('Meta write failed');
 
-          // Удаляем старый слот только ПОСЛЕ успешного переключения mc_meta
           if (prevChunks > 0) {
             const obsolete = [];
             for (let i = 0; i < prevChunks; i++) obsolete.push(`mc_${prevSlot}_${i}`);
@@ -1637,13 +1667,11 @@
           syncState.chunksUsed = chunks.length + 1;
           syncState.status = 'synced';
           syncState.lastSyncAt = Date.now();
-          updateSyncBadges();
-          if (!silent) showToast('☁️ Синхронизировано с Telegram');
+          if (!silent) showToast('☁️ Синхронизировано');
         } catch (err) {
           console.error('Cloud push error:', err);
           syncState.status = 'error';
-          updateSyncBadges();
-          if (!silent) showToast('Не удалось синхронизировать');
+          if (!silent) showToast('Ошибка синхронизации с облаком');
         }
       }
 
@@ -1651,12 +1679,10 @@
         if (!hasCloudStorage) {
           syncState.status = 'local';
           syncState.initialSyncDone = true;
-          updateSyncBadges();
-          if (manual) showToast('Локальный режим (откройте в Telegram для облака)');
+          if (manual) showToast('Локальный режим (вне Telegram)');
           return;
         }
         syncState.status = 'syncing';
-        updateSyncBadges();
         try {
           const metaRaw = await cloudGetItem('mc_meta');
           if (!metaRaw) {
@@ -1666,9 +1692,8 @@
             } else {
               syncState.status = 'synced';
               syncState.lastSyncAt = Date.now();
-              updateSyncBadges();
             }
-            if (manual) showToast('☁️ Облако Telegram подключено');
+            if (manual) showToast('☁️ Облако подключено');
             return;
           }
 
@@ -1692,7 +1717,7 @@
               syncState.status = 'synced';
               syncState.lastSyncAt = Date.now();
               render();
-              if (manual) showToast('☁️ Прогресс загружен из Telegram');
+              if (manual) showToast('☁️ Данные загружены');
               return;
             }
           } else if (localUpdated > cloudUpdated && !localIsUntouched) {
@@ -1704,13 +1729,11 @@
           syncState.initialSyncDone = true;
           syncState.status = 'synced';
           syncState.lastSyncAt = Date.now();
-          updateSyncBadges();
           if (manual) showToast('☁️ Данные актуальны');
         } catch (err) {
           console.error('Cloud sync error:', err);
           syncState.initialSyncDone = true;
           syncState.status = 'error';
-          updateSyncBadges();
           if (manual) showToast('Ошибка синхронизации');
         }
       }
@@ -1719,26 +1742,11 @@
         if (!hasCloudStorage) return;
         clearTimeout(syncState.pushTimer);
         syncState.status = 'syncing';
-        updateSyncBadges();
         syncState.pushTimer = setTimeout(() => pushToCloudNow(true), 700);
       }
 
-      function getSyncBadgeHTML() {
-        if (syncState.status === 'synced') return `<span class="sync-badge ok" data-sync-badge>☁️ Синхронизировано</span>`;
-        if (syncState.status === 'syncing') return `<span class="sync-badge syncing" data-sync-badge>↻ Синхронизация...</span>`;
-        if (syncState.status === 'error') return `<span class="sync-badge" data-sync-badge style="color:var(--danger);">! Ошибка облака</span>`;
-        return `<span class="sync-badge" data-sync-badge>📱 Локальный режим</span>`;
-      }
-
-      function updateSyncBadges() {
-        const html = getSyncBadgeHTML();
-        document.querySelectorAll('[data-sync-badge-host]').forEach(el => {
-          el.innerHTML = html;
-        });
-      }
-
       // =======================================================================
-      // 2. КОНСТАНТЫ, СФЕРЫ ЖИЗНИ, ЦВЕТА, ИКОНКИ И 16 ТРОФЕЕВ
+      // 2. КОНСТАНТЫ, СФЕРЫ ЖИЗНИ, ЦВЕТА, ИКОНКИ, ТРОФЕИ И СПРАВКА «?»
       // =======================================================================
       const ACCENT_COLORS = [
         '#34D399', '#38BDF8', '#818CF8', '#FBBF24',
@@ -1782,6 +1790,94 @@
         { id: 'evening', label: 'Вечер' }
       ];
 
+      // Контекстные подсказки по нажатию на «?»
+      const HELP_TOPICS = {
+        today: {
+          title: 'Экран «Сегодня»',
+          items: [
+            'Отмечайте выполнение в 1 касание справа на карточке.',
+            'Нажмите на саму карточку, чтобы оставить заметку или включить «Пропуск ❄️».',
+            'Потяните за значок ⋮⋮ слева, чтобы поменять порядок целей.',
+            'Свайпайте календарь влево/вправо или нажмите на месяц для выбора года.'
+          ]
+        },
+        goal_types: {
+          title: 'Типы целей',
+          items: [
+            '✓ Галочка — простое действие раз в день (зарядка, уборка).',
+            '123 Счётчик — накопление за день (8 стаканов воды, 10 000 шагов).',
+            '⏱ Таймер — обратный отсчёт минут (чтение, медитация, фокус).',
+            '⊘ Отказ — полный отказ от вредной привычки или дневной лимит (≤ N).'
+          ]
+        },
+        spheres: {
+          title: 'Сферы жизни',
+          items: [
+            'Помогают фильтровать цели на главном экране.',
+            'На основе сфер во вкладке «Аналитика» автоматически строится Колесо баланса.'
+          ]
+        },
+        goal_days: {
+          title: 'Цель в днях до Кубка',
+          items: [
+            'Задаёт дистанцию (например, 21 или 30 выполненных дней) до получения главного Кубка 🏆.',
+            'На пути автоматически расставляются промежуточные этапы, к которым можно привязать личные награды.'
+          ]
+        },
+        autopass: {
+          title: 'Автозачёт прошедших дней',
+          items: [
+            'Удобно для полного отказа (например, без сладкого или соцсетей).',
+            'Если день прошёл и вы не нажали «Срыв» в карточке цели, он засчитается автоматически.'
+          ]
+        },
+        reminder: {
+          title: 'Время напоминания',
+          items: [
+            'Отображается на карточке цели как ориентир по времени.',
+            'В «Настройках» можно в 1 клик скопировать готовое расписание для вашего бота-напоминалки.'
+          ]
+        },
+        freeze: {
+          title: 'Пропуск дня ❄️',
+          items: [
+            'Нужен для болезни, перелёта или законного отдыха.',
+            'Замораживает день: серия (streak) и индекс «Сила привычки» не сгорают.'
+          ]
+        },
+        path: {
+          title: 'Путь к кубку и Сезоны',
+          items: [
+            'Показывает сколько дней пройдено и прогнозирует дату финиша.',
+            'Нажмите на любой этап или Кубок, чтобы вписать личное поощрение.',
+            'После получения Кубка можно открыть «Сезон 2» и поднять планку, сохранив первый трофей на полке.'
+          ]
+        },
+        trophies: {
+          title: 'Ранги и Трофеи',
+          items: [
+            '+10 XP за каждый выполненный день и +150 XP за каждый Кубок.',
+            '16 достижений дают бонусный опыт и открывают новые ранги от Новичка до Легенды.',
+            'Заработанный XP не сгорает даже при удалении старых целей.'
+          ]
+        },
+        analytics: {
+          title: 'Индекс «Сила привычки»',
+          items: [
+            'Показывает реальную устойчивость привычки от 0% до 100%.',
+            'В отличие от обычной серии, один пропуск не обнуляет прогресс, а лишь плавно снижает процент.',
+            'Колесо баланса сравнивает силу привычек по всем 6 сферам жизни.'
+          ]
+        },
+        cloud: {
+          title: 'Облачная синхронизация',
+          items: [
+            'Внутри Telegram прогресс автоматически и незаметно синхронизируется между телефоном и ПК.',
+            'Если вы открыли приложение в обычном браузере, данные хранятся локально на устройстве.'
+          ]
+        }
+      };
+
       const WEEKDAYS_MON = [
         { day: 1, short: 'Пн' }, { day: 2, short: 'Вт' }, { day: 3, short: 'Ср' },
         { day: 4, short: 'Чт' }, { day: 5, short: 'Пт' }, { day: 6, short: 'Сб' }, { day: 0, short: 'Вс' }
@@ -1821,7 +1917,7 @@
       ];
 
       // =======================================================================
-      // 3. УТИЛИТЫ ДАТ, ЦВЕТОВ И SVG-ИКОНОК
+      // 3. УТИЛИТЫ ДАТ, ЦВЕТОВ, КНОПКИ «?» И ОРИГИНАЛЬНОГО ЛОГОТИПА
       // =======================================================================
       function formatDateKey(date) {
         const y = date.getFullYear();
@@ -1885,8 +1981,15 @@
         return 'g_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
       }
 
-      function mycessLogoSVG(size = 28) {
-        return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="18" fill="var(--primary-soft)"/><path d="M16 44V20l10 11 10-11v24M44 20h4v24h-4z" stroke="var(--primary)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      // Оригинальный логотип Mycess (встроен из прикреплённого изображения)
+      function mycessLogoHTML(size = 34) {
+        const r = Math.max(9, Math.round(size * 0.27));
+        return `<img src="${BRAND_LOGO_URI}" alt="Mycess" width="${size}" height="${size}" class="brand-logo-img" style="width:${size}px;height:${size}px;border-radius:${r}px;" />`;
+      }
+
+      // Компактная кнопка «?» для объяснения конкретной функции
+      function qBtn(topicKey) {
+        return `<button type="button" class="info-q" data-help-topic="${topicKey}" aria-label="Справка">?</button>`;
       }
 
       function trophyCupSVG(size = 44, unlocked = true) {
@@ -1915,13 +2018,13 @@
       // =======================================================================
       function createCleanState() {
         return {
-          version: 6,
+          version: 7,
           updatedAt: Date.now(),
           onboardingDone: false,
           tutorialChoice: null,
           historicalXp: 0,
           settings: {
-            themeMode: 'auto', // 'auto' | 'dark' | 'light'
+            themeMode: 'auto',
             haptics: true,
             sound: true,
             showMiniHeat: true
@@ -2026,7 +2129,7 @@
           : (s.theme === 'light' ? 'light' : s.theme === 'dark' ? 'dark' : 'auto');
 
         return {
-          version: 6,
+          version: 7,
           updatedAt: Number(parsed.updatedAt) || Date.now(),
           onboardingDone: Boolean(parsed.onboardingDone),
           tutorialChoice: parsed.tutorialChoice || null,
@@ -2070,6 +2173,18 @@
       let state = loadLocalState();
       let tourSandbox = null;
 
+      // Кэш тяжёлых вычислений в рамках одного кадра рендера
+      let frameCache = {
+        totalDone: new Map(),
+        daySummary: new Map(),
+        strength: new Map()
+      };
+      function resetFrameCache() {
+        frameCache.totalDone.clear();
+        frameCache.daySummary.clear();
+        frameCache.strength.clear();
+      }
+
       function createTourSandbox() {
         const today = getTodayKey();
         const hid = '__sandbox_habit__';
@@ -2096,17 +2211,17 @@
 
       const nowInit = new Date();
       const ui = {
-        tab: 'today',              // 'today' | 'path' | 'trophies' | 'analytics' | 'settings'
-        todayListMode: 'cards',    // 'cards' | 'grid'
-        timeFilter: 'all',         // 'all' | 'morning' | 'day' | 'evening'
-        sphereFilter: 'all',       // 'all' | sphere id
+        tab: 'today',
+        todayListMode: 'cards',
+        timeFilter: 'all',
+        sphereFilter: 'all',
         calendarExpanded: false,
         selectedDate: getTodayKey(),
         lastKnownToday: getTodayKey(),
         calYear: nowInit.getFullYear(),
         calMonth: nowInit.getMonth(),
         pathHabitId: null,
-        trophyFilter: 'all',       // 'all' | 'unlocked' | 'locked'
+        trophyFilter: 'all',
         selectedHeatDate: null,
         showArchived: false,
         modalOpen: false,
@@ -2151,20 +2266,14 @@
       if (tg && typeof tg.onEvent === 'function') {
         try {
           tg.onEvent('themeChanged', () => {
-            if (state.settings.themeMode === 'auto') {
-              applyTheme();
-              render();
-            }
+            if (state.settings.themeMode === 'auto') { applyTheme(); render(); }
           });
         } catch (_) {}
       }
       if (window.matchMedia) {
         try {
           window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
-            if (state.settings.themeMode === 'auto') {
-              applyTheme();
-              render();
-            }
+            if (state.settings.themeMode === 'auto') { applyTheme(); render(); }
           });
         } catch (_) {}
       }
@@ -2190,8 +2299,7 @@
           const Ctx = window.AudioContext || window.webkitAudioContext;
           if (!Ctx) return;
           const ctx = new Ctx();
-          const notes = [523.25, 659.25, 783.99];
-          notes.forEach((freq, idx) => {
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = 'sine';
@@ -2374,6 +2482,7 @@
       }
 
       function getDaySummary(dateKey) {
+        if (frameCache.daySummary.has(dateKey)) return frameCache.daySummary.get(dateKey);
         const active = getActiveHabits();
         const scheduled = active.filter(h => isScheduledOn(h, dateKey));
         let done = 0, partial = 0, skipped = 0, failed = 0, eligible = 0, hasNote = false;
@@ -2393,10 +2502,13 @@
         });
         const hasActivity = done > 0 || partial > 0 || skipped > 0 || failed > 0;
         const percent = eligible > 0 ? Math.round((done / eligible) * 100) : 0;
-        return { done, partial, skipped, failed, eligible, percent, hasActivity, hasNote };
+        const res = { done, partial, skipped, failed, eligible, percent, hasActivity, hasNote };
+        frameCache.daySummary.set(dateKey, res);
+        return res;
       }
 
       function getHabitTotalDone(habit) {
+        if (frameCache.totalDone.has(habit.id)) return frameCache.totalDone.get(habit.id);
         let count = 0;
         const today = getTodayKey();
         if (habit.type === 'avoid' && habit.targetValue === 0 && habit.autoPass) {
@@ -2406,12 +2518,14 @@
             const dk = addDays(start, i);
             if (getDayState(habit, dk).state === 'done') count++;
           }
+          frameCache.totalDone.set(habit.id, count);
           return count;
         }
         const sourceLogs = (tourSandbox && habit.id === tourSandbox.habit.id) ? tourSandbox.logs : state.logs;
         Object.keys(sourceLogs).forEach(dk => {
           if (sourceLogs[dk] && sourceLogs[dk][habit.id] && getDayState(habit, dk).state === 'done') count++;
         });
+        frameCache.totalDone.set(habit.id, count);
         return count;
       }
 
@@ -2509,6 +2623,7 @@
       }
 
       function getHabitStrength(habit) {
+        if (frameCache.strength.has(habit.id)) return frameCache.strength.get(habit.id);
         const today = getTodayKey();
         const start = addDays(today, -60);
         const decay = Math.pow(0.5, 1 / 12.0);
@@ -2527,7 +2642,9 @@
           const val = info.state === 'done' ? 1 : (info.state === 'partial' ? info.progress * 0.55 : 0);
           score = score * decay + val * (1 - decay);
         }
-        return anyActivity ? Math.round(Math.max(0, Math.min(1, score)) * 100) : 0;
+        const res = anyActivity ? Math.round(Math.max(0, Math.min(1, score)) * 100) : 0;
+        frameCache.strength.set(habit.id, res);
+        return res;
       }
 
       function computeMilestones(habit) {
@@ -2624,7 +2741,7 @@
         if (newlyUnlocked && announce) {
           haptic('success');
           launchConfetti();
-          showToast(`🏅 Новый трофей: «${newlyUnlocked.title}» (+${newlyUnlocked.xp} XP)`);
+          showToast(`🏅 Трофей: «${newlyUnlocked.title}» (+${newlyUnlocked.xp} XP)`);
         }
         return stats;
       }
@@ -2645,6 +2762,7 @@
       }
 
       function updateLog(habitId, dateKey, mutator) {
+        resetFrameCache();
         if (tourSandbox && habitId === tourSandbox.habit.id) {
           if (!tourSandbox.logs[dateKey]) tourSandbox.logs[dateKey] = {};
           const current = Object.assign({}, tourSandbox.logs[dateKey][habitId] || {});
@@ -2748,7 +2866,6 @@
         }
       }
 
-      // Живой таймер + проверка перехода через полночь
       setInterval(() => {
         checkMidnightRollover();
         const ids = Object.keys(state.activeTimers);
@@ -2777,7 +2894,6 @@
         if (needRender) render();
       }, 1000);
 
-      // Конфетти
       function launchConfetti() {
         try {
           const canvas = document.createElement('canvas');
@@ -2829,7 +2945,7 @@
         if (!host) return;
         clearTimeout(ui.toastTimer);
         host.innerHTML = `<div class="toast-pill">${escapeHTML(msg)}</div>`;
-        ui.toastTimer = setTimeout(() => { host.innerHTML = ''; }, 2600);
+        ui.toastTimer = setTimeout(() => { host.innerHTML = ''; }, 2400);
       }
 
       function shareToTelegram(text) {
@@ -2844,10 +2960,8 @@
           ta.select();
           document.execCommand('copy');
           ta.remove();
-          showToast('Текст скопирован — можно отправить в Telegram');
-        } catch (_) {
-          showToast('Готово к отправке');
-        }
+          showToast('Скопировано для отправки');
+        } catch (_) {}
       }
 
       // =======================================================================
@@ -2879,7 +2993,7 @@
           const initials = (uName[0] || 'M').toUpperCase();
           side.innerHTML = `
             <div class="sidebar-brand">
-              ${mycessLogoSVG(34)}
+              ${mycessLogoHTML(36)}
               <div>
                 <div style="font-size:16px;font-weight:800;letter-spacing:-0.02em;">Mycess</div>
                 <div style="font-size:11px;color:var(--ink-3);">Цели и Привычки</div>
@@ -2894,8 +3008,7 @@
               `).join('')}
             </div>
             <div class="sidebar-footer">
-              <div data-sync-badge-host>${getSyncBadgeHTML()}</div>
-              <div style="display:flex;align-items:center;gap:10px;padding:6px 4px;">
+              <div style="display:flex;align-items:center;gap:10px;padding:4px;">
                 <div style="width:34px;height:34px;border-radius:12px;background:var(--primary-soft);color:var(--primary);font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${escapeHTML(initials)}</div>
                 <div style="min-width:0;">
                   <div class="truncate" style="font-size:13px;font-weight:700;">${escapeHTML(uName)}</div>
@@ -2905,12 +3018,24 @@
             </div>
           `;
         }
+      }
 
-        document.querySelectorAll('[data-tab]').forEach(btn => {
-          btn.addEventListener('click', () => {
+      // Единое делегирование кликов для навигации (инициализируется 1 раз)
+      function initGlobalDelegation() {
+        document.body.addEventListener('click', (e) => {
+          const helpBtn = e.target.closest('[data-help-topic]');
+          if (helpBtn) {
+            e.stopPropagation();
+            e.preventDefault();
             haptic('light');
-            switchTab(btn.dataset.tab);
-          });
+            openTopicHelp(helpBtn.dataset.helpTopic);
+            return;
+          }
+          const tabBtn = e.target.closest('[data-tab]');
+          if (tabBtn) {
+            haptic('light');
+            switchTab(tabBtn.dataset.tab);
+          }
         });
       }
 
@@ -2923,6 +3048,7 @@
       }
 
       function render() {
+        resetFrameCache();
         renderNavigation();
         const viewport = document.getElementById('main-viewport');
         const fab = document.getElementById('fab-btn');
@@ -2941,12 +3067,7 @@
         viewport.innerHTML = `<div class="content-container">${content}</div>`;
         ui.animateTab = false;
 
-        if (ui.tab === 'today') bindTodayTab();
-        else if (ui.tab === 'path') bindPathTab();
-        else if (ui.tab === 'trophies') bindTrophiesTab();
-        else if (ui.tab === 'analytics') bindAnalyticsTab();
-        else bindSettingsTab();
-
+        if (ui.tab === 'today') bindTodaySwipeAndSort();
         if (ui.tourStep >= 0) positionTourHighlight();
       }
 
@@ -3059,12 +3180,11 @@
           <header class="page-header">
             <div style="min-width:0;">
               <h1 class="page-title truncate">${isGrid ? 'Сетка 7 дней' : escapeHTML(formatHeaderDate(ui.selectedDate))}</h1>
-              ${!isGrid && ui.selectedDate !== todayKey ? `<p class="page-subtitle">История · ${escapeHTML(formatFullRussianDate(ui.selectedDate))}</p>` : ''}
+              ${!isGrid && ui.selectedDate !== todayKey ? `<p class="page-subtitle">${escapeHTML(formatFullRussianDate(ui.selectedDate))}</p>` : ''}
             </div>
             <div class="header-actions" id="tour-target-header-help">
-              <div data-sync-badge-host id="tour-target-sync">${getSyncBadgeHTML()}</div>
-              <button type="button" id="quick-help-btn" class="icon-btn" aria-label="Помощь и обучение" title="Помощь и обучение" style="font-weight:800;font-size:15px;">?</button>
-              <button type="button" id="quick-theme-btn" class="icon-btn" aria-label="Сменить тему" title="Сменить тему">${effTheme === 'dark' ? '☀️' : '🌙'}</button>
+              <button type="button" id="quick-help-btn" class="icon-btn" aria-label="Справка и тур" title="Справка и тур" style="font-weight:800;font-size:15px;">?</button>
+              <button type="button" id="quick-theme-btn" class="icon-btn" aria-label="Тема" title="Тема">${effTheme === 'dark' ? '☀️' : '🌙'}</button>
               ${hasGoals ? `<button type="button" id="toggle-grid-btn" class="pill-btn ${isGrid ? 'active' : ''}">${isGrid ? 'Карточки' : 'Сетка'}</button>` : ''}
             </div>
           </header>
@@ -3076,14 +3196,14 @@
         if (!hasGoals) {
           return header + calHTML + `
             <section class="px-page ${animClass}">
-              <div class="card" style="padding:28px 20px;text-align:center;" id="tour-target-create">
-                <div style="display:flex;justify-content:center;margin-bottom:14px;">${mycessLogoSVG(56)}</div>
-                <h2 style="margin:0;font-size:20px;font-weight:800;">Чистый старт</h2>
-                <p style="margin:8px auto 20px;max-width:300px;font-size:13.5px;color:var(--ink-2);">
-                  Создайте свою первую цель, выберите срок в днях и собирайте трофеи на пути к кубку.
+              <div class="card" style="padding:26px 20px;text-align:center;" id="tour-target-create">
+                <div style="display:flex;justify-content:center;margin-bottom:14px;">${mycessLogoHTML(60)}</div>
+                <h2 style="margin:0;font-size:19px;font-weight:800;">Чистый старт</h2>
+                <p style="margin:6px auto 18px;max-width:260px;font-size:13.5px;color:var(--ink-2);">
+                  Добавьте первую цель и начните отсчёт дней.
                 </p>
-                <button type="button" id="empty-create-btn" class="primary-btn" style="max-width:290px;">+ Создать первую цель</button>
-                <div style="margin-top:22px;font-size:12px;font-weight:600;color:var(--ink-3);margin-bottom:10px;">Быстрые идеи (только заполнят форму)</div>
+                <button type="button" id="empty-create-btn" class="primary-btn" style="max-width:270px;">+ Создать цель</button>
+                <div style="margin-top:20px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-3);margin-bottom:9px;">Шаблоны</div>
                 <div class="grid-2" style="max-width:360px;margin:0 auto;">
                   ${QUICK_IDEAS.map((it, idx) => `<button type="button" data-idea-idx="${idx}" class="card" style="padding:11px 10px;font-size:13px;font-weight:600;text-align:left;">${escapeHTML(it.label)}</button>`).join('')}
                 </div>
@@ -3109,7 +3229,7 @@
           <section class="px-page">
             <div class="card" style="padding:13px 15px;margin-bottom:12px;" id="tour-target-focus">
               <div style="display:flex;justify-content:space-between;align-items:baseline;">
-                <span style="font-size:13.5px;font-weight:700;">Выполнено ${sum.done} из ${sum.eligible}${sum.skipped ? ` · ❄️ ${sum.skipped}` : ''}</span>
+                <span style="font-size:13.5px;font-weight:700;">${sum.done} из ${sum.eligible}${sum.skipped ? ` · ❄️ ${sum.skipped}` : ''}</span>
                 <span class="tabular" style="font-size:13.5px;font-weight:800;color:${sum.percent === 100 && sum.eligible > 0 ? 'var(--primary)' : 'var(--ink-2)'};">${sum.percent}%</span>
               </div>
               <div class="bar-track" style="margin-top:8px;"><div class="bar-fill" style="width:${sum.percent}%;"></div></div>
@@ -3129,7 +3249,7 @@
             </div>
 
             ${visible.length === 0
-              ? `<div class="card" style="padding:24px;text-align:center;color:var(--ink-2);font-size:13.5px;">Нет целей в этом фильтре на выбранный день</div>`
+              ? `<div class="card" style="padding:24px;text-align:center;color:var(--ink-2);font-size:13.5px;">Нет целей по выбранному фильтру</div>`
               : `<div class="goals-stack desktop-2col" id="goals-sortable-list">${visible.map((h, i) => renderGoalCard(h, dk, i, canDragSort)).join('')}</div>`
             }
           </section>
@@ -3148,8 +3268,8 @@
         if (info.state === 'skipped') sub = 'Пропуск ❄️';
         else if (habit.type === 'counter') sub = `${(entry && entry.value) || 0} / ${habit.targetValue}${habit.unit ? ' ' + habit.unit : ''}`;
         else if (habit.type === 'timer') sub = `${Math.floor(getLiveSeconds(habit.id, dateKey) / 60)} / ${habit.targetValue} мин`;
-        else if (habit.type === 'avoid') sub = habit.targetValue === 0 ? (info.state === 'done' ? 'Держусь' : info.state === 'failed' ? 'Был срыв' : 'Отказ') : `До ${habit.targetValue}${habit.unit ? ' ' + habit.unit : ''}`;
-        else sub = info.state === 'done' ? 'Выполнено' : 'Запланировано';
+        else if (habit.type === 'avoid') sub = habit.targetValue === 0 ? (info.state === 'done' ? 'Держусь' : info.state === 'failed' ? 'Срыв' : 'Отказ') : `До ${habit.targetValue}${habit.unit ? ' ' + habit.unit : ''}`;
+        else sub = info.state === 'done' ? 'Выполнено' : 'В плане';
 
         if (habit.schedule === 'weekly_n') sub += ` · ${getWeeklyDoneCount(habit, dateKey)}/${habit.weeklyTarget} нед.`;
         if (habit.reminderTime) sub += ` · ⏰ ${habit.reminderTime}`;
@@ -3214,13 +3334,13 @@
           <article class="card goal-card ${ui.animateTab ? 'anim-up' : ''} ${info.state === 'skipped' ? 'is-skipped' : ''}" data-habit-id="${habit.id}" data-open-detail="${habit.id}|${dateKey}" ${idx === 0 ? 'data-tour-card="first"' : ''} style="${animStyle}">
             <div class="goal-row">
               <div class="goal-left">
-                ${canDragSort ? `<span class="drag-handle" data-drag-handle="${habit.id}" title="Перетащить для сортировки">⋮⋮</span>` : ''}
+                ${canDragSort ? `<span class="drag-handle" data-drag-handle="${habit.id}">⋮⋮</span>` : ''}
                 <div class="goal-icon" style="background:${hexToRgba(accent, 0.16)};">${escapeHTML(habit.icon)}</div>
                 <div class="goal-meta">
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                     <h3 class="goal-name truncate">${escapeHTML(habit.name)}</h3>
                     ${habit.season > 1 ? `<span class="season-pill">С${habit.season}</span>` : ''}
-                    ${habit.isSandbox ? `<span class="sandbox-badge">Обучающий пример</span>` : ''}
+                    ${habit.isSandbox ? `<span class="sandbox-badge">Пример</span>` : ''}
                     ${info.hasNote ? `<span style="color:var(--gold);font-size:11px;">✎</span>` : ''}
                   </div>
                   <div class="goal-sub">
@@ -3317,7 +3437,17 @@
         renderPicker();
       }
 
-      function bindGoalDragSort() {
+      function bindTodaySwipeAndSort() {
+        const swipeArea = document.getElementById('cal-swipe-area');
+        if (swipeArea) {
+          let sx = 0, sy = 0;
+          swipeArea.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+          swipeArea.addEventListener('touchend', e => {
+            const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+            if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.2) stepCalendar(dx < 0 ? 1 : -1);
+          }, { passive: true });
+        }
+
         const listEl = document.getElementById('goals-sortable-list');
         if (!listEl) return;
         listEl.querySelectorAll('[data-drag-handle]').forEach(handle => {
@@ -3374,144 +3504,6 @@
         });
       }
 
-      function bindTodayTab() {
-        document.getElementById('quick-help-btn')?.addEventListener('click', () => {
-          haptic('light');
-          openHelpSheet();
-        });
-        document.getElementById('quick-theme-btn')?.addEventListener('click', () => {
-          const next = resolveEffectiveTheme() === 'dark' ? 'light' : 'dark';
-          state.settings.themeMode = next;
-          saveState(); applyTheme(); haptic('light'); render();
-        });
-        document.getElementById('toggle-grid-btn')?.addEventListener('click', () => {
-          ui.todayListMode = ui.todayListMode === 'cards' ? 'grid' : 'cards';
-          render();
-        });
-        document.getElementById('cal-month-title-btn')?.addEventListener('click', () => {
-          if (ui.calendarExpanded) openMonthYearPicker();
-          else {
-            const dt = parseDateKey(ui.selectedDate);
-            ui.calYear = dt.getFullYear(); ui.calMonth = dt.getMonth(); ui.calendarExpanded = true;
-            render();
-          }
-        });
-        document.querySelectorAll('[data-cal-mode]').forEach(b => b.addEventListener('click', () => {
-          ui.calendarExpanded = b.dataset.calMode === 'month';
-          if (ui.calendarExpanded) {
-            const dt = parseDateKey(ui.selectedDate);
-            ui.calYear = dt.getFullYear(); ui.calMonth = dt.getMonth();
-          }
-          render();
-        }));
-        document.getElementById('cal-prev-btn')?.addEventListener('click', () => stepCalendar(-1));
-        document.getElementById('cal-next-btn')?.addEventListener('click', () => stepCalendar(1));
-        document.getElementById('cal-jump-today')?.addEventListener('click', () => {
-          const dt = new Date();
-          ui.selectedDate = getTodayKey(); ui.calYear = dt.getFullYear(); ui.calMonth = dt.getMonth();
-          render();
-        });
-        document.querySelectorAll('[data-pick-date]').forEach(b => b.addEventListener('click', () => {
-          ui.selectedDate = b.dataset.pickDate;
-          const dt = parseDateKey(ui.selectedDate);
-          ui.calYear = dt.getFullYear(); ui.calMonth = dt.getMonth();
-          haptic('light'); render();
-        }));
-        document.querySelectorAll('[data-time-filter]').forEach(b => b.addEventListener('click', () => {
-          ui.timeFilter = b.dataset.timeFilter; render();
-        }));
-        document.querySelectorAll('[data-sphere-filter]').forEach(b => b.addEventListener('click', () => {
-          const sid = b.dataset.sphereFilter;
-          ui.sphereFilter = ui.sphereFilter === sid ? 'all' : sid;
-          render();
-        }));
-
-        const swipeArea = document.getElementById('cal-swipe-area');
-        if (swipeArea) {
-          let sx = 0, sy = 0;
-          swipeArea.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-          swipeArea.addEventListener('touchend', e => {
-            const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-            if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.2) stepCalendar(dx < 0 ? 1 : -1);
-          }, { passive: true });
-        }
-
-        document.getElementById('empty-create-btn')?.addEventListener('click', () => openGoalForm(null));
-        document.querySelectorAll('[data-idea-idx]').forEach(b => b.addEventListener('click', () => {
-          openGoalForm(null, QUICK_IDEAS[Number(b.dataset.ideaIdx)].preset);
-        }));
-        document.querySelectorAll('[data-grid-dot]').forEach(b => b.addEventListener('click', () => {
-          const [hid, dk] = b.dataset.gridDot.split('|');
-          const h = state.habits.find(x => x.id === hid);
-          if (h) { quickToggleOneTap(h, dk); render(); }
-        }));
-
-        const root = document.getElementById('main-viewport');
-        root.querySelectorAll('[data-act-check]').forEach(b => b.addEventListener('click', e => {
-          e.stopPropagation();
-          const [id, dk] = b.dataset.actCheck.split('|');
-          const h = getActiveHabits().find(x => x.id === id);
-          if (!h) return;
-          updateLog(id, dk, ent => { delete ent.skipped; ent.done = getDayState(h, dk).state !== 'done'; });
-          haptic(ui.tourStep === 2 ? 'success' : 'light');
-          render();
-          if (ui.tourStep === 2) showTourStep();
-        }));
-        root.querySelectorAll('[data-act-step]').forEach(b => b.addEventListener('click', e => {
-          e.stopPropagation();
-          const [id, dk] = b.dataset.actStep.split('|');
-          const h = state.habits.find(x => x.id === id);
-          if (!h) return;
-          updateLog(id, dk, ent => {
-            delete ent.skipped;
-            const nv = Math.max(0, (Number(ent.value) || 0) + Number(b.dataset.delta));
-            ent.value = nv; ent.done = nv >= h.targetValue;
-          });
-          haptic('light'); render();
-        }));
-        root.querySelectorAll('[data-act-exact]').forEach(b => b.addEventListener('click', e => {
-          e.stopPropagation();
-          const [id, dk] = b.dataset.actExact.split('|');
-          openExactValueSheet(id, dk);
-        }));
-        root.querySelectorAll('[data-act-timer]').forEach(b => b.addEventListener('click', e => {
-          e.stopPropagation();
-          const [id, dk] = b.dataset.actTimer.split('|');
-          const h = state.habits.find(x => x.id === id);
-          if (!h) return;
-          if (getDayState(h, dk).state === 'done') { openDayDetailSheet(id, dk); return; }
-          if (isTimerRunning(id, dk)) pauseTimer(id); else startTimer(id, dk);
-          render();
-        }));
-        root.querySelectorAll('[data-act-abstain]').forEach(b => b.addEventListener('click', e => {
-          e.stopPropagation();
-          const [id, dk] = b.dataset.actAbstain.split('|');
-          const cur = getLog(id, dk);
-          updateLog(id, dk, ent => { delete ent.skipped; delete ent.failed; ent.done = !(cur && cur.done); });
-          haptic('light'); render();
-        }));
-        root.querySelectorAll('[data-act-lim-step]').forEach(b => b.addEventListener('click', e => {
-          e.stopPropagation();
-          const [id, dk] = b.dataset.actLimStep.split('|');
-          const h = state.habits.find(x => x.id === id);
-          if (!h) return;
-          updateLog(id, dk, ent => {
-            delete ent.skipped;
-            const nv = Math.max(0, (Number(ent.value) || 0) + Number(b.dataset.delta));
-            ent.value = nv;
-            if (nv > h.targetValue) { ent.failed = true; delete ent.done; }
-            else { delete ent.failed; ent.done = true; }
-          });
-          haptic('light'); render();
-        }));
-        root.querySelectorAll('[data-open-detail]').forEach(el => el.addEventListener('click', () => {
-          const [id, dk] = el.dataset.openDetail.split('|');
-          openDayDetailSheet(id, dk);
-        }));
-
-        bindGoalDragSort();
-      }
-
       // =======================================================================
       // 8. ВКЛАДКА 2: «ПУТЬ» (МАРШРУТ ДО КУБКА + НОВЫЙ СЕЗОН)
       // =======================================================================
@@ -3525,16 +3517,16 @@
 
       function renderPathTab() {
         const active = getActiveHabits();
-        const header = `<header class="page-header"><div><h1 class="page-title">Путь к кубку</h1><p class="page-subtitle">Прогресс в днях, сезоны и промежуточные награды</p></div></header>`;
+        const header = `<header class="page-header"><div class="title-with-q"><h1 class="page-title">Путь к кубку</h1>${qBtn('path')}</div></header>`;
 
         if (!active.length) {
           return header + `
             <section class="px-page ${ui.animateTab ? 'anim-up' : ''}">
               <div class="card" style="padding:28px 20px;text-align:center;">
                 <div style="margin-bottom:12px;">${trophyCupSVG(56, true)}</div>
-                <h2 style="margin:0;font-size:19px;font-weight:800;">Ваш путь начинается здесь</h2>
-                <p style="margin:8px auto 20px;max-width:290px;font-size:13.5px;color:var(--ink-2);">Создайте цель и задайте срок в днях — мы построим маршрут с этапами и главным кубком.</p>
-                <button type="button" id="path-create-btn" class="primary-btn" style="max-width:280px;">+ Создать цель</button>
+                <h2 style="margin:0;font-size:19px;font-weight:800;">Маршрут пока пуст</h2>
+                <p style="margin:6px auto 18px;max-width:260px;font-size:13.5px;color:var(--ink-2);">Создайте цель и задайте срок в днях.</p>
+                <button type="button" id="path-create-btn" class="primary-btn" style="max-width:260px;">+ Создать цель</button>
               </div>
             </section>
           `;
@@ -3576,7 +3568,7 @@
             return `
               <div class="roadmap-item">
                 <div class="roadmap-rail"><div class="roadmap-node" style="border-color:${accent};color:${accent};">0</div>${seg}</div>
-                <div style="padding:5px 0 10px;"><div style="font-weight:700;font-size:14px;">Старт · Сезон ${habit.season || 1}</div><div style="font-size:12px;color:var(--ink-2);">Создана ${escapeHTML(formatShortRussianDate(habit.createdAt))}</div></div>
+                <div style="padding:5px 0 10px;"><div style="font-weight:700;font-size:14px;">Старт · Сезон ${habit.season || 1}</div><div style="font-size:12px;color:var(--ink-2);">${escapeHTML(formatShortRussianDate(habit.createdAt))}</div></div>
               </div>
             `;
           }
@@ -3591,9 +3583,9 @@
                     <strong style="font-size:14px;">${stop.icon} ${escapeHTML(stop.defaultTitle)}</strong>
                     <span class="tabular" style="font-size:11.5px;font-weight:700;color:${unlocked ? accent : 'var(--ink-3)'};">${unlocked ? 'Получено ✓' : `ещё ${daysLeft} дн.`}</span>
                   </div>
-                  <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">Этап · День ${stop.day} из ${goalDays}</div>
+                  <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">День ${stop.day} из ${goalDays}</div>
                   <div class="milestone-reward-tag">
-                    <span class="truncate" style="color:${stop.customReward ? 'var(--ink)' : 'var(--ink-3)'};">${stop.customReward ? `🎁 ${escapeHTML(stop.customReward)}` : 'Задать личную награду'}</span>
+                    <span class="truncate" style="color:${stop.customReward ? 'var(--ink)' : 'var(--ink-3)'};">${stop.customReward ? `🎁 ${escapeHTML(stop.customReward)}` : 'Личная награда'}</span>
                     <span style="color:var(--ink-3);">✎</span>
                   </div>
                 </button>
@@ -3607,9 +3599,9 @@
                 <div style="display:flex;align-items:center;gap:12px;">
                   ${trophyCupSVG(44, isAchieved)}
                   <div style="min-width:0;flex:1;">
-                    <div style="font-size:11.5px;font-weight:700;color:var(--gold);">${isAchieved ? `Сезон ${habit.season || 1} пройден!` : `Финиш · День ${goalDays}`}</div>
+                    <div style="font-size:11.5px;font-weight:700;color:var(--gold);">${isAchieved ? `Сезон ${habit.season || 1} пройден!` : `День ${goalDays}`}</div>
                     <div class="truncate" style="font-size:16px;font-weight:800;margin-top:2px;">${escapeHTML(habit.finalReward || 'Главный кубок')}</div>
-                    <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">${isAchieved ? 'Кубок в зале трофеев 🏆' : `Осталось ${leftDays} ${pluralize(leftDays, ['день', 'дня', 'дней'])}`}</div>
+                    <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">${isAchieved ? 'В зале трофеев 🏆' : `Осталось ${leftDays} ${pluralize(leftDays, ['день', 'дня', 'дней'])}`}</div>
                   </div>
                 </div>
               </button>
@@ -3620,10 +3612,9 @@
         return header + `
           <section class="px-page ${ui.animateTab ? 'anim-up' : ''}">
             <div class="card" style="padding:12px 14px;margin-bottom:12px;">
-              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-3);margin-bottom:8px;">Зал наград</div>
               <div class="grid-3" style="text-align:center;">
                 <div style="padding:8px 6px;border-radius:12px;background:var(--surface-2);"><div class="tabular" style="font-size:17px;font-weight:800;color:var(--gold);">🏆 ${totalCups}</div><div style="font-size:11px;color:var(--ink-2);">Кубки</div></div>
-                <div style="padding:8px 6px;border-radius:12px;background:var(--surface-2);"><div class="tabular" style="font-size:17px;font-weight:800;color:var(--primary);">🏅 ${totalMedals}</div><div style="font-size:11px;color:var(--ink-2);">Медали</div></div>
+                <div style="padding:8px 6px;border-radius:12px;background:var(--surface-2);"><div class="tabular" style="font-size:17px;font-weight:800;color:var(--primary);">🏅 ${totalMedals}</div><div style="font-size:11px;color:var(--ink-2);">Этапы</div></div>
                 <div style="padding:8px 6px;border-radius:12px;background:var(--surface-2);"><div class="tabular" style="font-size:17px;font-weight:800;">🎯 ${inProgressCount}</div><div style="font-size:11px;color:var(--ink-2);">В пути</div></div>
               </div>
             </div>
@@ -3644,13 +3635,13 @@
                       <h2 class="truncate" style="margin:0;font-size:17px;font-weight:800;">${escapeHTML(habit.name)}</h2>
                       <span class="season-pill">Сезон ${habit.season || 1}</span>
                     </div>
-                    <div style="font-size:12.5px;color:var(--ink-2);margin-top:2px;">Ориентир финиша: ${escapeHTML(formatShortRussianDate(estDate))}</div>
+                    <div style="font-size:12.5px;color:var(--ink-2);margin-top:2px;">Финиш: ~${escapeHTML(formatShortRussianDate(estDate))}</div>
                   </div>
                 </div>
                 <button type="button" id="path-edit-goal" class="mini-btn">✎</button>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;">
-                <div class="tabular" style="font-size:20px;font-weight:800;">Выполнено <span style="color:${isAchieved ? 'var(--gold)' : accent};">${doneDays}</span> из ${goalDays} дн.</div>
+                <div class="tabular" style="font-size:20px;font-weight:800;"><span style="color:${isAchieved ? 'var(--gold)' : accent};">${doneDays}</span> / ${goalDays} дн.</div>
                 <div class="tabular" style="font-size:15px;font-weight:800;color:var(--ink-2);">${pct}%</div>
               </div>
               <div class="bar-track" style="height:9px;margin-top:9px;"><div class="bar-fill" style="width:${pct}%;background:${isAchieved ? 'var(--gold)' : accent};"></div></div>
@@ -3679,15 +3670,12 @@
           const nextGoalDays = Math.max(curDone + 1, habit.goalDays + addDaysChoice);
           showSheet(`
             <div class="sheet-head">
-              <h2 class="sheet-title">🚀 Сезон ${nextSeasonNum} · Новая планка</h2>
+              <h2 class="sheet-title">🚀 Сезон ${nextSeasonNum}</h2>
               <button type="button" id="ns-close" class="mini-btn">✕</button>
             </div>
-            <p style="margin:0 0 14px;font-size:13px;color:var(--ink-2);">
-              Кубок Сезона ${habit.season || 1} (${habit.goalDays} дн.) сохранится в зале славы, а путь продолжится без сброса прогресса!
-            </p>
             <div class="form-stack">
               <div>
-                <label class="field-label">Добавить дней к текущей цели</label>
+                <label class="field-label">Добавить дней к дистанции</label>
                 <div class="grid-4">
                   ${[14, 21, 30, 60].map(d => `<button type="button" data-ns-add="${d}" class="chip-opt tabular ${addDaysChoice === d ? 'active' : ''}" style="text-align:center;">+${d} дн.</button>`).join('')}
                 </div>
@@ -3697,7 +3685,7 @@
               </div>
               <div>
                 <label class="field-label">Награда за Сезон ${nextSeasonNum}</label>
-                <input id="ns-reward" type="text" maxlength="60" class="field-input" value="${escapeHTML(nextReward)}" placeholder="Чем наградите себя?" />
+                <input id="ns-reward" type="text" maxlength="60" class="field-input" value="${escapeHTML(nextReward)}" placeholder="Личное поощрение" />
               </div>
               <button type="button" id="ns-confirm" class="primary-btn">Начать Сезон ${nextSeasonNum}</button>
             </div>
@@ -3725,7 +3713,7 @@
             saveState();
             haptic('success');
             closeSheet();
-            showToast(`🚀 Старт Сезона ${nextSeasonNum}: цель ${nextGoalDays} дн.!`);
+            showToast(`🚀 Старт Сезона ${nextSeasonNum}`);
             render();
           });
         };
@@ -3743,10 +3731,7 @@
             <button type="button" id="rw-close" class="mini-btn">✕</button>
           </div>
           <form id="rw-form" class="form-stack">
-            <div>
-              <label class="field-label">Личное поощрение</label>
-              <input id="rw-input" type="text" maxlength="60" class="field-input" placeholder="Например: Купить книгу, устроить выходной" value="${escapeHTML(cur)}" autofocus />
-            </div>
+            <input id="rw-input" type="text" maxlength="60" class="field-input" placeholder="Например: Купить книгу" value="${escapeHTML(cur)}" autofocus />
             <button type="submit" class="primary-btn">Сохранить</button>
           </form>
         `);
@@ -3768,25 +3753,6 @@
         });
       }
 
-      function bindPathTab() {
-        document.getElementById('path-create-btn')?.addEventListener('click', () => openGoalForm(null));
-        document.getElementById('path-edit-goal')?.addEventListener('click', () => {
-          const h = getSelectedPathHabit();
-          if (h && !h.isSandbox) openGoalForm(h.id);
-        });
-        document.getElementById('path-next-season')?.addEventListener('click', () => {
-          const h = getSelectedPathHabit();
-          if (h && !h.isSandbox) openNextSeasonSheet(h.id);
-        });
-        document.querySelectorAll('[data-path-habit]').forEach(b => b.addEventListener('click', () => {
-          ui.pathHabitId = b.dataset.pathHabit; render();
-        }));
-        document.querySelectorAll('[data-edit-reward]').forEach(b => b.addEventListener('click', () => {
-          const [hid, rk] = b.dataset.editReward.split('|');
-          openRewardEditSheet(hid, rk);
-        }));
-      }
-
       // =======================================================================
       // 9. ВКЛАДКА 3: «ТРОФЕИ» (ЗАЛ СЛАВЫ, РАНГИ, КУБКИ СЕЗОНОВ, 16 ДОСТИЖЕНИЙ)
       // =======================================================================
@@ -3800,25 +3766,17 @@
           if (Array.isArray(h.seasonsCompleted)) {
             h.seasonsCompleted.forEach(sc => {
               cupEntries.push({
-                id: h.id,
-                icon: h.icon,
-                name: h.name,
-                season: sc.season,
-                goalDays: sc.goalDays,
-                achievedDate: sc.achievedDate,
-                reward: sc.reward
+                id: h.id, icon: h.icon, name: h.name,
+                season: sc.season, goalDays: sc.goalDays,
+                achievedDate: sc.achievedDate, reward: sc.reward
               });
             });
           }
           if (getHabitTotalDone(h) >= h.goalDays) {
             cupEntries.push({
-              id: h.id,
-              icon: h.icon,
-              name: h.name,
-              season: h.season || 1,
-              goalDays: h.goalDays,
-              achievedDate: h.achievedDate,
-              reward: h.finalReward
+              id: h.id, icon: h.icon, name: h.name,
+              season: h.season || 1, goalDays: h.goalDays,
+              achievedDate: h.achievedDate, reward: h.finalReward
             });
           }
         });
@@ -3836,22 +3794,19 @@
 
         return `
           <header class="page-header">
-            <div>
-              <h1 class="page-title">Трофеи</h1>
-              <p class="page-subtitle">Зал славы, ранги и кубки целей</p>
-            </div>
+            <div class="title-with-q"><h1 class="page-title">Трофеи</h1>${qBtn('trophies')}</div>
           </header>
 
           <section class="px-page ${ui.animateTab ? 'anim-up' : ''}">
             <div class="card rank-card" id="tour-target-trophies">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
                 <div>
-                  <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--primary);letter-spacing:0.06em;">Ваш ранг</div>
+                  <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;color:var(--primary);letter-spacing:0.06em;">Ранг</div>
                   <div style="font-size:23px;font-weight:800;letter-spacing:-0.02em;margin-top:2px;">${rank.current.name}</div>
                 </div>
                 <div class="tabular" style="text-align:right;">
                   <div style="font-size:18px;font-weight:800;color:var(--gold);">${rank.xp} XP</div>
-                  <div style="font-size:11.5px;color:var(--ink-2);">${rank.next ? `До «${rank.next.name}»: ${rank.next.minXp - rank.xp} XP` : 'Максимальный ранг'}</div>
+                  <div style="font-size:11.5px;color:var(--ink-2);">${rank.next ? `До «${rank.next.name}»: ${rank.next.minXp - rank.xp}` : 'Максимум'}</div>
                 </div>
               </div>
               <div class="bar-track" style="height:8px;margin-top:12px;"><div class="bar-fill" style="width:${rank.pct}%;background:var(--gold);"></div></div>
@@ -3873,29 +3828,29 @@
                         <div class="truncate" style="font-size:15px;font-weight:800;">${escapeHTML(c.icon)} ${escapeHTML(c.name)}</div>
                         ${c.season > 1 ? `<span class="season-pill">С${c.season}</span>` : ''}
                       </div>
-                      <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">Пройдено ${c.goalDays} дн. · ${c.achievedDate ? escapeHTML(formatShortRussianDate(c.achievedDate)) : 'Достигнуто'}</div>
+                      <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">${c.goalDays} дн. · ${c.achievedDate ? escapeHTML(formatShortRussianDate(c.achievedDate)) : 'Достигнуто'}</div>
                       ${c.reward ? `<div style="font-size:12px;color:var(--gold);font-weight:600;margin-top:3px;">🎁 ${escapeHTML(c.reward)}</div>` : ''}
                     </div>
-                    <button type="button" data-share-cup="${c.id}|${c.goalDays}" class="mini-btn" style="background:var(--gold-soft);color:var(--gold);" title="Поделиться в Telegram">↗</button>
+                    <button type="button" data-share-cup="${c.id}|${c.goalDays}" class="mini-btn" style="background:var(--gold-soft);color:var(--gold);" title="Поделиться">↗</button>
                   </div>
                 `).join('')}
               </div>
             ` : `
-              <div class="card" style="padding:16px;display:flex;align-items:center;gap:14px;">
-                ${trophyCupSVG(44, false)}
+              <div class="card" style="padding:15px;display:flex;align-items:center;gap:14px;">
+                ${trophyCupSVG(42, false)}
                 <div style="min-width:0;flex:1;">
-                  <div style="font-size:14.5px;font-weight:700;">Первый кубок ещё впереди</div>
-                  <div style="font-size:12.5px;color:var(--ink-2);margin-top:2px;">
+                  <div style="font-size:14px;font-weight:700;">Кубков пока нет</div>
+                  <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">
                     ${closestGoal
-                      ? `Ближе всего «${escapeHTML(closestGoal.name)}» — осталось ${closestGoal.goalDays - getHabitTotalDone(closestGoal)} дн.`
-                      : 'Создайте цель на вкладке «Сегодня», чтобы начать путь к первому кубку.'}
+                      ? `«${escapeHTML(closestGoal.name)}» — осталось ${closestGoal.goalDays - getHabitTotalDone(closestGoal)} дн.`
+                      : 'Доведите любую цель до 100% дней.'}
                   </div>
                 </div>
               </div>
             `}
 
             <div style="display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px;">
-              <span class="section-label" style="margin:0;">Коллекция трофеев</span>
+              <span class="section-label" style="margin:0;">Коллекция</span>
               <div style="display:flex;gap:5px;">
                 ${[
                   { id: 'all', label: 'Все' },
@@ -3917,7 +3872,7 @@
                     <div style="font-size:11px;color:var(--ink-2);line-height:1.3;">${escapeHTML(t.cond)}</div>
                     <div style="width:100%;margin-top:auto;padding-top:4px;">
                       <div class="bar-track" style="height:5px;"><div class="bar-fill" style="width:${unl ? 100 : pct}%;background:${unl ? 'var(--gold)' : 'var(--primary)'};"></div></div>
-                      <div class="tabular" style="font-size:10.5px;font-weight:700;color:${unl ? 'var(--gold)' : 'var(--ink-3)'};margin-top:4px;">${unl ? `+${t.xp} XP · Открыт` : `${cur} / ${t.target}`}</div>
+                      <div class="tabular" style="font-size:10.5px;font-weight:700;color:${unl ? 'var(--gold)' : 'var(--ink-3)'};margin-top:4px;">${unl ? `+${t.xp} XP` : `${cur} / ${t.target}`}</div>
                     </div>
                   </button>
                 `;
@@ -3944,34 +3899,20 @@
             <div style="display:inline-flex;padding:16px;border-radius:22px;background:var(--surface-2);margin-bottom:12px;">${medalSVG(t.tier, unl)}</div>
             <div style="font-size:14.5px;font-weight:700;">${escapeHTML(t.cond)}</div>
             <div style="font-size:13px;color:var(--ink-2);margin-top:6px;">
-              Категория: ${t.cat} · Награда: <strong style="color:var(--gold);">+${t.xp} XP</strong>
+              ${t.cat} · <strong style="color:var(--gold);">+${t.xp} XP</strong>
             </div>
             <div style="font-size:12.5px;color:${unl ? 'var(--primary)' : 'var(--ink-3)'};font-weight:600;margin-top:6px;">
-              ${unl ? `Открыт${dateStr ? ' · ' + dateStr : ''}` : `Прогресс: ${cur} из ${t.target}`}
+              ${unl ? `Открыт${dateStr ? ' · ' + dateStr : ''}` : `${cur} из ${t.target}`}
             </div>
           </div>
-          ${unl ? `<button type="button" id="tr-share" class="primary-btn">Поделиться в Telegram</button>` : `<button type="button" id="tr-ok" class="secondary-btn">Понятно</button>`}
+          ${unl ? `<button type="button" id="tr-share" class="primary-btn">Поделиться в Telegram</button>` : `<button type="button" id="tr-ok" class="secondary-btn">Закрыть</button>`}
         `);
         document.getElementById('tr-close')?.addEventListener('click', closeSheet);
         document.getElementById('tr-ok')?.addEventListener('click', closeSheet);
         document.getElementById('tr-share')?.addEventListener('click', () => {
-          shareToTelegram(`🏅 Я открыл трофей «${t.title}» (+${t.xp} XP) в трекере привычек Mycess!`);
+          shareToTelegram(`🏅 Я открыл трофей «${t.title}» (+${t.xp} XP) в Mycess!`);
           closeSheet();
         });
-      }
-
-      function bindTrophiesTab() {
-        document.querySelectorAll('[data-tf]').forEach(b => b.addEventListener('click', () => {
-          ui.trophyFilter = b.dataset.tf; render();
-        }));
-        document.querySelectorAll('[data-open-trophy]').forEach(b => b.addEventListener('click', () => {
-          openTrophyDetail(b.dataset.openTrophy);
-        }));
-        document.querySelectorAll('[data-share-cup]').forEach(b => b.addEventListener('click', () => {
-          const [hid, gdays] = b.dataset.shareCup.split('|');
-          const h = state.habits.find(x => x.id === hid);
-          if (h) shareToTelegram(`🏆 Я получил Кубок за цель «${h.name}» (${gdays} дн.) в Mycess!`);
-        }));
       }
 
       // =======================================================================
@@ -3985,7 +3926,7 @@
           const avg = matching.length
             ? Math.round(matching.reduce((acc, h) => acc + getHabitStrength(h), 0) / matching.length)
             : 0;
-          return { ...sp, score: avg, count: matching.length };
+          return { ...sp, score: avg };
         });
 
         const gridRings = [0.33, 0.66, 1].map(frac => {
@@ -4017,8 +3958,7 @@
         return `
           <div class="card" style="padding:15px;margin-top:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:14.5px;">Колесо баланса (по сферам)</strong>
-              <span style="font-size:11.5px;color:var(--ink-3);">Сила привычек</span>
+              <div class="title-with-q"><strong style="font-size:14.5px;">Колесо баланса</strong>${qBtn('analytics')}</div>
             </div>
             <div class="radar-wrap">
               <svg width="240" height="220" viewBox="0 0 240 220" style="overflow:visible;">
@@ -4037,10 +3977,10 @@
       function renderAnalyticsTab() {
         const active = getActiveHabits();
         const todayKey = getTodayKey();
-        const header = `<header class="page-header"><div><h1 class="page-title">Аналитика</h1><p class="page-subtitle">Индекс силы, ритм недели и тепловая карта</p></div></header>`;
+        const header = `<header class="page-header"><div class="title-with-q"><h1 class="page-title">Аналитика</h1>${qBtn('analytics')}</div></header>`;
 
         if (!active.length) {
-          return header + `<section class="px-page"><div class="card" style="padding:26px;text-align:center;color:var(--ink-2);">Создайте цели и отмечайте дни — здесь появится честная аналитика.</div></section>`;
+          return header + `<section class="px-page"><div class="card" style="padding:26px;text-align:center;color:var(--ink-2);">Статистика появится после создания первых целей.</div></section>`;
         }
 
         const stats = computeGlobalStats();
@@ -4093,7 +4033,7 @@
           <section class="px-page ${ui.animateTab ? 'anim-up' : ''}">
             <div class="kpi-grid-4" id="tour-target-analytics">
               <div class="card kpi-card"><div class="kpi-val tabular">${stats.bestStreak}</div><div class="kpi-lbl">Лучшая серия</div></div>
-              <div class="card kpi-card"><div class="kpi-val tabular">${stats.totalDone}</div><div class="kpi-lbl">Всего выполнено</div></div>
+              <div class="card kpi-card"><div class="kpi-val tabular">${stats.totalDone}</div><div class="kpi-lbl">Выполнено</div></div>
               <div class="card kpi-card"><div class="kpi-val tabular" style="color:var(--gold);">${rate30}%</div><div class="kpi-lbl">За 30 дней</div></div>
               <div class="card kpi-card"><div class="kpi-val tabular" style="color:var(--primary);">${avgStrength}%</div><div class="kpi-lbl">Средняя сила</div></div>
             </div>
@@ -4101,7 +4041,7 @@
             <div class="desktop-2col" style="margin-top:12px;">
               <div class="card" style="padding:15px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <strong style="font-size:14.5px;">Активность (12 недель)</strong>
+                  <strong style="font-size:14.5px;">Активность (12 нед.)</strong>
                   <span style="font-size:11.5px;color:var(--ink-3);">${escapeHTML(formatShortRussianDate(inspectedDate))}: ${inspectedSum.done}</span>
                 </div>
                 <div class="heatmap-wrap">
@@ -4111,7 +4051,7 @@
               </div>
 
               <div class="card" style="padding:15px;">
-                <strong style="font-size:14.5px;">Ритм по дням недели (28 дн.)</strong>
+                <strong style="font-size:14.5px;">Ритм недели (28 дн.)</strong>
                 <div class="wd-chart">
                   ${wdStats.map(w => {
                     const p = w.total > 0 ? Math.round((w.done / w.total) * 100) : 0;
@@ -4143,20 +4083,13 @@
                       <span class="tabular" style="font-size:13px;font-weight:800;color:var(--primary);">${str}%</span>
                     </div>
                     <div class="bar-track" style="height:6px;margin-top:9px;"><div class="bar-fill" style="width:${str}%;background:${h.color};"></div></div>
-                    <div class="tabular" style="font-size:11.5px;color:var(--ink-2);margin-top:7px;">Серия: ${cs} дн. · Всего: ${done}/${h.goalDays} дн.</div>
+                    <div class="tabular" style="font-size:11.5px;color:var(--ink-2);margin-top:7px;">Серия: ${cs} дн. · ${done}/${h.goalDays} дн.</div>
                   </div>
                 `;
               }).join('')}
             </div>
           </section>
         `;
-      }
-
-      function bindAnalyticsTab() {
-        document.querySelectorAll('[data-heat-day]').forEach(b => b.addEventListener('click', () => {
-          ui.selectedHeatDate = b.dataset.heatDay;
-          render();
-        }));
       }
 
       // =======================================================================
@@ -4166,35 +4099,33 @@
         const active = state.habits.filter(h => !h.archived);
         const archived = state.habits.filter(h => h.archived);
         const uName = tgUser ? `${tgUser.first_name || ''} ${tgUser.last_name || ''}`.trim() : 'Пользователь';
-        const uSub = tgUser && tgUser.username ? `@${tgUser.username} · ID ${tgUser.id}` : 'Откройте внутри Telegram для облачной синхронизации';
-        const lastSyncStr = syncState.lastSyncAt ? new Date(syncState.lastSyncAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—';
+        const uSub = tgUser && tgUser.username ? `@${tgUser.username}` : (hasCloudStorage ? 'Telegram Mini App' : 'Локальный режим');
         const remindersList = active.filter(h => h.reminderTime);
 
         return `
-          <header class="page-header"><div><h1 class="page-title">Настройки</h1><p class="page-subtitle">Профиль Telegram, облако и данные</p></div></header>
+          <header class="page-header"><div><h1 class="page-title">Настройки</h1></div></header>
 
           <section class="px-page ${ui.animateTab ? 'anim-up' : ''}">
-            <div class="card" style="padding:16px;">
-              <div style="display:flex;align-items:center;gap:12px;">
-                <div style="width:46px;height:46px;border-radius:15px;background:var(--primary-soft);color:var(--primary);font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${escapeHTML((uName[0] || 'M').toUpperCase())}</div>
-                <div style="min-width:0;flex:1;">
-                  <div class="truncate" style="font-size:16px;font-weight:800;">${escapeHTML(uName)}</div>
-                  <div class="truncate" style="font-size:12px;color:var(--ink-2);">${escapeHTML(uSub)}</div>
+            <div class="card" style="padding:15px 16px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                  ${mycessLogoHTML(44)}
+                  <div style="min-width:0;">
+                    <div class="truncate" style="font-size:15.5px;font-weight:800;">${escapeHTML(uName)}</div>
+                    <div class="truncate" style="font-size:12px;color:var(--ink-2);">${escapeHTML(uSub)}</div>
+                  </div>
                 </div>
-              </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);gap:10px;flex-wrap:wrap;">
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <div data-sync-badge-host>${getSyncBadgeHTML()}</div>
-                  <span style="font-size:11.5px;color:var(--ink-3);">Обновлено: ${lastSyncStr}${hasCloudStorage && syncState.chunksUsed ? ` · ${syncState.chunksUsed}/1024 ключей` : ''}</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  ${qBtn('cloud')}
+                  ${hasCloudStorage ? `<button type="button" id="btn-sync-now" class="pill-btn" style="height:32px;background:var(--primary-soft);color:var(--primary);border:none;">☁️ Синхр.</button>` : ''}
                 </div>
-                <button type="button" id="btn-sync-now" class="pill-btn" style="height:32px;background:var(--primary-soft);color:var(--primary);border:none;">Синхронизировать</button>
               </div>
             </div>
 
-            <div class="section-label">Оформление и отклик</div>
+            <div class="section-label">Интерфейс</div>
             <div class="card" style="padding:4px 16px;">
               <div class="settings-row">
-                <div><div style="font-size:14px;font-weight:700;">Тема интерфейса</div><div style="font-size:12px;color:var(--ink-2);">Авто подстраивается под Telegram</div></div>
+                <div style="font-size:14px;font-weight:700;">Тема</div>
                 <div style="display:flex;gap:4px;">
                   ${[{ id: 'auto', l: 'Авто' }, { id: 'dark', l: 'Тёмн.' }, { id: 'light', l: 'Светл.' }].map(m => `
                     <button type="button" data-theme-mode="${m.id}" class="chip-opt ${state.settings.themeMode === m.id ? 'active' : ''}" style="padding:6px 9px;font-size:12px;">${m.l}</button>
@@ -4202,25 +4133,25 @@
                 </div>
               </div>
               <div class="settings-row">
-                <div><div style="font-size:14px;font-weight:700;">Виброотклик</div><div style="font-size:12px;color:var(--ink-2);">Telegram Haptic Feedback</div></div>
+                <div style="font-size:14px;font-weight:700;">Виброотклик</div>
                 <button type="button" id="set-haptics" class="switch-btn ${state.settings.haptics ? 'on' : ''}"></button>
               </div>
               <div class="settings-row">
-                <div><div style="font-size:14px;font-weight:700;">Звук таймера</div><div style="font-size:12px;color:var(--ink-2);">Мягкий сигнал при завершении отсчёта</div></div>
+                <div style="font-size:14px;font-weight:700;">Звук таймера</div>
                 <button type="button" id="set-sound" class="switch-btn ${state.settings.sound ? 'on' : ''}"></button>
               </div>
               <div class="settings-row">
-                <div><div style="font-size:14px;font-weight:700;">Мини-график на карточках</div><div style="font-size:12px;color:var(--ink-2);">Полоса последних 14 дней</div></div>
+                <div style="font-size:14px;font-weight:700;">Мини-график 14 дней</div>
                 <button type="button" id="set-miniheat" class="switch-btn ${state.settings.showMiniHeat ? 'on' : ''}"></button>
               </div>
               <div class="settings-row">
-                <div><div style="font-size:14px;font-weight:700;">Обучение и шпаргалка</div><div style="font-size:12px;color:var(--ink-2);">Интерактивный тур (7 шагов)</div></div>
-                <button type="button" id="btn-restart-tour" class="pill-btn">Пройти заново</button>
+                <div style="font-size:14px;font-weight:700;">Интерактивный тур</div>
+                <button type="button" id="btn-restart-tour" class="pill-btn">Запустить</button>
               </div>
             </div>
 
             ${remindersList.length > 0 ? `
-              <div class="section-label">Расписание напоминаний (${remindersList.length})</div>
+              <div class="section-label" style="display:flex;align-items:center;gap:6px;"><span>Напоминания (${remindersList.length})</span>${qBtn('reminder')}</div>
               <div class="card" style="padding:12px 16px;">
                 ${remindersList.map(h => `
                   <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px;">
@@ -4228,13 +4159,13 @@
                     <span class="tabular" style="color:var(--primary);font-weight:700;">⏰ ${h.reminderTime}</span>
                   </div>
                 `).join('')}
-                <button type="button" id="btn-copy-reminders" class="secondary-btn" style="height:38px;margin-top:10px;font-size:13px;">Скопировать расписание для бота</button>
+                <button type="button" id="btn-copy-reminders" class="secondary-btn" style="height:38px;margin-top:10px;font-size:13px;">Скопировать для бота</button>
               </div>
             ` : ''}
 
-            <div class="section-label">Мои цели (${active.length})</div>
+            <div class="section-label">Цели (${active.length})</div>
             <div class="card" style="padding:4px 16px;">
-              ${active.length === 0 ? `<div style="padding:14px 0;text-align:center;font-size:13px;color:var(--ink-3);">Целей пока нет</div>` : active.map((h, i) => `
+              ${active.length === 0 ? `<div style="padding:14px 0;text-align:center;font-size:13px;color:var(--ink-3);">Нет активных целей</div>` : active.map((h, i) => `
                 <div class="settings-row">
                   <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
                     <span>${escapeHTML(h.icon)}</span>
@@ -4261,7 +4192,7 @@
               ` : ''}
             </div>
 
-            <div class="section-label">Данные и резервная копия</div>
+            <div class="section-label">Данные</div>
             <div class="card" style="padding:12px;display:flex;flex-direction:column;gap:8px;">
               <button type="button" id="btn-export-json" class="action-row-btn"><span>Экспорт резервной копии</span><span style="font-size:12px;color:var(--ink-3);">JSON</span></button>
               <button type="button" id="btn-import-json" class="action-row-btn"><span>Восстановить из копии</span><span style="font-size:12px;color:var(--primary);">Импорт</span></button>
@@ -4272,116 +4203,87 @@
         `;
       }
 
-      function bindSettingsTab() {
-        document.getElementById('btn-sync-now')?.addEventListener('click', () => syncWithCloud(true));
-        document.querySelectorAll('[data-theme-mode]').forEach(b => b.addEventListener('click', () => {
-          state.settings.themeMode = b.dataset.themeMode;
-          saveState(); applyTheme(); render();
-        }));
-        document.getElementById('set-haptics')?.addEventListener('click', () => {
-          state.settings.haptics = !state.settings.haptics; saveState(); render();
-        });
-        document.getElementById('set-sound')?.addEventListener('click', () => {
-          state.settings.sound = !state.settings.sound;
-          if (state.settings.sound) playTimerDoneSound();
-          saveState(); render();
-        });
-        document.getElementById('set-miniheat')?.addEventListener('click', () => {
-          state.settings.showMiniHeat = !state.settings.showMiniHeat; saveState(); render();
-        });
-        document.getElementById('btn-restart-tour')?.addEventListener('click', startSpotlightTour);
-        document.getElementById('btn-copy-reminders')?.addEventListener('click', async () => {
-          const lines = state.habits.filter(h => !h.archived && h.reminderTime)
-            .map(h => `⏰ ${h.reminderTime} — ${h.icon} ${h.name}`);
-          const text = `Мои напоминания Mycess:\n${lines.join('\n')}`;
-          try { await navigator.clipboard.writeText(text); showToast('Расписание скопировано в буфер'); }
-          catch (_) { showToast('Готово'); }
-        });
-        document.getElementById('toggle-arch')?.addEventListener('click', () => { ui.showArchived = !ui.showArchived; render(); });
-        document.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', () => {
-          const [id, dir] = b.dataset.move.split('|');
-          const act = state.habits.map((h, i) => ({ h, i })).filter(x => !x.h.archived);
-          const pos = act.findIndex(x => x.h.id === id), np = pos + Number(dir);
-          if (pos >= 0 && np >= 0 && np < act.length) {
-            [state.habits[act[pos].i], state.habits[act[np].i]] = [state.habits[act[np].i], state.habits[act[pos].i]];
-            saveState(); render();
-          }
-        }));
-        document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openGoalForm(b.dataset.edit)));
-        document.querySelectorAll('[data-arch]').forEach(b => b.addEventListener('click', () => {
-          const h = state.habits.find(x => x.id === b.dataset.arch);
-          if (h) { h.archived = !h.archived; saveState(); render(); }
-        }));
-        document.getElementById('btn-export-json')?.addEventListener('click', exportJSON);
-        document.getElementById('btn-export-csv')?.addEventListener('click', exportCSV);
-        document.getElementById('btn-import-json')?.addEventListener('click', () => {
-          const inp = document.getElementById('import-json-input');
-          if (inp) { inp.value = ''; inp.click(); }
-        });
-        document.getElementById('btn-reset-all')?.addEventListener('click', openDoubleResetSheet);
+      // =======================================================================
+      // 12. КОНТЕКСТНАЯ СПРАВКА «?», ОНБОРДИНГ И 7-ШАГОВЫЙ SPOTLIGHT-ТУР
+      // =======================================================================
+      function openTopicHelp(topicKey) {
+        const topic = HELP_TOPICS[topicKey] || HELP_TOPICS.today;
+        showSheet(`
+          <div class="sheet-head">
+            <h2 class="sheet-title">${escapeHTML(topic.title)}</h2>
+            <button type="button" id="tp-close" class="mini-btn">✕</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+            ${topic.items.map(line => `
+              <div style="padding:11px 13px;border-radius:14px;background:var(--surface-2);font-size:13.5px;line-height:1.45;color:var(--ink);">
+                ${escapeHTML(line)}
+              </div>
+            `).join('')}
+          </div>
+          <button type="button" id="tp-ok" class="primary-btn" style="height:46px;">Понятно</button>
+        `);
+        document.getElementById('tp-close')?.addEventListener('click', closeSheet);
+        document.getElementById('tp-ok')?.addEventListener('click', closeSheet);
       }
 
-      // =======================================================================
-      // 12. ПРИВЕТСТВЕННЫЙ ВЫБОР ОБУЧЕНИЯ, ШПАРГАЛКА И 7-ШАГОВЫЙ SVG-SPOTLIGHT ТУР
-      // =======================================================================
       const TOUR_STEPS = [
         {
           tab: 'today',
           icon: '📅',
           targetSelector: '#tour-target-cal',
           title: 'Живой календарь',
-          text: 'Листайте дни свайпом, переключайте «Неделя / Месяц» и выбирайте любой год. Кольца на датах показывают реальный прогресс дня.',
-          tip: '💡 Нажмите на название месяца, чтобы быстро открыть весь календарь.'
+          text: 'Свайпайте недели и месяцы или нажмите на название месяца для выбора года.',
+          tip: '💡 Кольца вокруг дат показывают прогресс дня.'
         },
         {
           tab: 'today',
           icon: '➕',
           targetSelector: '#fab-btn',
           fallbackSelector: '#tour-target-create',
-          title: 'Создай свою цель',
-          text: 'Кнопка «+» открывает конструктор: Галочка, Счётчик, живой Таймер или Отказ/Лимит — со сферой жизни, расписанием и сроком в днях.',
-          tip: '🎯 Срок в днях (7, 21, 30 или свой) задаёт длину пути до Кубка.'
+          title: 'Создайте цель',
+          text: 'Галочка, Счётчик, Таймер или Отказ — с выбором сферы жизни и дистанции в днях.',
+          tip: '🎯 Срок в днях задаёт длину пути до Кубка.'
         },
         {
           tab: 'today',
           icon: '✓',
           interactive: true,
           targetSelector: '[data-tour-card="first"]',
-          title: 'Отметка в одно касание',
-          text: 'Нажмите на кружок справа, чтобы отметить день. А нажатие на саму карточку открывает заметку и «Пропуск ❄️», который не ломает серию.',
-          tip: '👆 Попробуйте прямо сейчас нажать на кружок в подсвеченной карточке!'
+          title: 'Отметка в 1 касание',
+          text: 'Нажмите на кружок справа, чтобы закрыть день. Нажатие на карточку открывает заметку и «Пропуск ❄️».',
+          tip: '👆 Нажмите на кружок в подсвеченной карточке!'
         },
         {
           tab: 'path',
           icon: '🏆',
           targetSelector: '#tour-target-path',
-          title: 'Путь к главному кубку',
-          text: 'Здесь виден точный прогресс в днях, ориентир даты финиша, промежуточные медали 🏅 и финальный Кубок 🏆 с переходом в новые сезоны.',
-          tip: '🎁 Нажмите на любой этап или Кубок, чтобы вписать личную награду.'
+          title: 'Путь к кубку',
+          text: 'Прогресс в днях, этапы с личными наградами и переход в новые сезоны после финиша.',
+          tip: '🎁 Нажмите на любой этап, чтобы задать свою награду.'
         },
         {
           tab: 'trophies',
           icon: '🏅',
           targetSelector: '#tour-target-trophies',
           title: 'Ранги и трофеи',
-          text: 'Зарабатывайте XP за отметки и кубки, растите от Новичка до Легенды и открывайте 16 достижений с кнопкой «Поделиться в Telegram».',
-          tip: '✨ Открытые трофеи и кубки можно отправить друзьям в 1 клик.'
+          text: 'Копите XP, открывайте 16 трофеев и делитесь кубками в Telegram.',
+          tip: '✨ Заработанный опыт сохраняется навсегда.'
         },
         {
           tab: 'analytics',
           icon: '📈',
           targetSelector: '#tour-target-analytics',
-          title: 'Честная статистика и баланс',
-          text: 'Тепловая карта за 12 недель, ритм недели (Пн–Вс), Колесо баланса по сферам жизни и мягкий индекс «Сила привычки».',
-          tip: '📊 Нажмите на любой квадрат тепловой карты, чтобы увидеть сводку дня.'
+          title: 'Аналитика и баланс',
+          text: 'Тепловая карта, ритм недели, Колесо баланса по сферам и индекс «Сила привычки».',
+          tip: '📊 Нажмите на любую кнопку «?» рядом с заголовком для деталей.'
         },
         {
           tab: 'today',
-          icon: '☁️',
+          icon: '💡',
           targetSelector: '#tour-target-header-help',
-          title: 'Облако Telegram и помощь',
-          text: 'Весь прогресс атомарно синхронизируется в облаке Telegram между телефоном и ПК. А кнопка «?» всегда откроет шпаргалку и тур.',
-          tip: '🚀 Готовы начать? Обучающий пример исчезнет автоматически.'
+          title: 'Подсказки всегда под рукой',
+          text: 'Синхронизация в Telegram работает незаметно в фоне. Нажимайте «?» в любом разделе, если нужна справка.',
+          tip: '🚀 Готовы начать!'
         }
       ];
 
@@ -4389,19 +4291,14 @@
         const firstName = tgUser && tgUser.first_name ? `, ${tgUser.first_name}` : '';
         showSheet(`
           <div style="text-align:center;padding:8px 4px 6px;">
-            <div style="display:flex;justify-content:center;margin-bottom:14px;">${mycessLogoSVG(64)}</div>
+            <div style="display:flex;justify-content:center;margin-bottom:14px;">${mycessLogoHTML(68)}</div>
             <h2 style="margin:0;font-size:21px;font-weight:800;letter-spacing:-0.02em;">Добро пожаловать в Mycess${escapeHTML(firstName)}!</h2>
-            <p style="margin:8px auto 0;max-width:320px;font-size:13.5px;color:var(--ink-2);">
-              Минималистичный трекер целей и привычек с чистым стартом — без чужих данных и лишнего шума.
+            <p style="margin:8px auto 18px;max-width:300px;font-size:13.5px;color:var(--ink-2);">
+              Минималистичный трекер целей и привычек с чистым стартом.
             </p>
-            <div class="welcome-badges">
-              <span class="welcome-badge">🎯 4 типа целей</span>
-              <span class="welcome-badge">🏆 Сезоны и трофеи</span>
-              <span class="welcome-badge">☁️ Облако в Telegram</span>
-            </div>
             <div style="display:flex;flex-direction:column;gap:9px;">
-              <button type="button" id="onb-yes" class="primary-btn">Да, пройти обучение (40 сек)</button>
-              <button type="button" id="onb-no" class="secondary-btn">Нет, разберусь сам</button>
+              <button type="button" id="onb-yes" class="primary-btn">Пройти короткий тур</button>
+              <button type="button" id="onb-no" class="secondary-btn">Начать сразу</button>
             </div>
           </div>
         `, false);
@@ -4419,23 +4316,21 @@
           saveState();
           closeSheet();
           haptic('light');
-          showToast('Обучение всегда доступно по кнопке «?» сверху или в Настройках');
         });
       }
 
       function openHelpSheet() {
         showSheet(`
           <div class="sheet-head">
-            <h2 class="sheet-title">Помощь и обучение</h2>
+            <h2 class="sheet-title">Справка</h2>
             <button type="button" id="help-close" class="mini-btn">✕</button>
           </div>
-          <button type="button" id="help-start-tour" class="primary-btn" style="margin-bottom:14px;">Пройти интерактивный тур (7 шагов)</button>
-          <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-3);margin-bottom:6px;">Быстрая шпаргалка</div>
+          <button type="button" id="help-start-tour" class="primary-btn" style="margin-bottom:14px;">Пройти интерактивный тур</button>
           <div class="cheat-grid">
-            <div class="cheat-item"><strong>✓ 4 типа целей</strong><span>Галочка, Счётчик, живой Таймер и Отказ / Лимит.</span></div>
-            <div class="cheat-item"><strong>❄️ Пропуск дня</strong><span>Нажмите на карточку цели → Пропуск. Серия не сгорит.</span></div>
-            <div class="cheat-item"><strong>⋮⋮ Сортировка</strong><span>Потяните за значок ⋮⋮ слева на карточке, чтобы менять порядок.</span></div>
-            <div class="cheat-item"><strong>☁️ Облако Telegram</strong><span>Прогресс атомарно синхронизируется между телефоном и ПК.</span></div>
+            <div class="cheat-item"><strong>✓ 4 типа целей</strong><span>Галочка, Счётчик, Таймер и Отказ.</span></div>
+            <div class="cheat-item"><strong>❄️ Пропуск дня</strong><span>Откройте карточку → Пропуск. Серия не сгорит.</span></div>
+            <div class="cheat-item"><strong>⋮⋮ Порядок целей</strong><span>Потяните карточку за значок ⋮⋮ слева.</span></div>
+            <div class="cheat-item"><strong>? Подсказки</strong><span>Нажимайте «?» рядом с разделами для объяснений.</span></div>
           </div>
         `);
         document.getElementById('help-close')?.addEventListener('click', closeSheet);
@@ -4510,21 +4405,21 @@
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
               <span style="font-size:11.5px;font-weight:800;color:var(--primary);text-transform:uppercase;letter-spacing:0.05em;">Шаг ${ui.tourStep + 1} из ${TOUR_STEPS.length}</span>
-              <button type="button" id="tour-skip" style="font-size:12px;font-weight:600;color:var(--ink-3);">Пропустить</button>
+              <button type="button" id="tour-skip" style="font-size:12px;font-weight:600;color:var(--ink-3);">Закрыть</button>
             </div>
             <h3 style="margin:0 0 6px;font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:7px;">
               <span>${step.icon}</span><span>${escapeHTML(step.title)}</span>
             </h3>
             <p style="margin:0 0 12px;font-size:13.5px;color:var(--ink-2);line-height:1.45;">${escapeHTML(step.text)}</p>
             <div class="tour-tip-box ${isStep3Done ? 'success' : ''}">
-              <span>${isStep3Done ? 'Отлично! Вот так отмечается день ✓' : escapeHTML(step.tip)}</span>
+              <span>${isStep3Done ? 'Отлично! День отмечен ✓' : escapeHTML(step.tip)}</span>
             </div>
             ${isLast ? `
               <div style="display:flex;flex-direction:column;gap:8px;">
                 <button type="button" id="tour-finish-create" class="primary-btn" style="height:46px;">+ Создать первую цель</button>
                 <div class="grid-2">
                   <button type="button" id="tour-prev" class="secondary-btn" style="height:42px;">← Назад</button>
-                  <button type="button" id="tour-finish-clean" class="secondary-btn" style="height:42px;">Начать с чистого листа</button>
+                  <button type="button" id="tour-finish-clean" class="secondary-btn" style="height:42px;">Готово</button>
                 </div>
               </div>
             ` : `
@@ -4544,12 +4439,8 @@
           if (ui.tourStep < TOUR_STEPS.length - 1) { ui.tourStep++; showTourStep(); }
           else finishTour(false);
         });
-        document.getElementById('tour-finish-create')?.addEventListener('click', () => {
-          finishTour(false, true);
-        });
-        document.getElementById('tour-finish-clean')?.addEventListener('click', () => {
-          finishTour(false, false);
-        });
+        document.getElementById('tour-finish-create')?.addEventListener('click', () => finishTour(false, true));
+        document.getElementById('tour-finish-clean')?.addEventListener('click', () => finishTour(false, false));
 
         const target = findTourTarget(step);
         if (target) {
@@ -4573,7 +4464,7 @@
         const vh = window.innerHeight;
         const cardRect = card.getBoundingClientRect();
         const cardW = Math.min(396, vw - 24);
-        const cardH = cardRect.height || 230;
+        const cardH = cardRect.height || 220;
 
         const target = findTourTarget(step);
         if (target) {
@@ -4669,7 +4560,6 @@
           openGoalForm(null);
         } else if (!skipped) {
           haptic('success');
-          showToast('Обучение завершено! Создайте свою первую цель 🎯');
         }
       }
 
@@ -4770,16 +4660,16 @@
           } else if (draft.type === 'avoid') {
             extra = `
               <div>
-                <label class="field-label">Формат отказа</label>
+                <label class="field-label">Формат</label>
                 <div style="display:flex;gap:8px;">
                   <button type="button" data-lm="zero" class="chip-opt ${draft.limitMode === 'zero' ? 'active' : ''}">Полный отказ</button>
                   <button type="button" data-lm="cap" class="chip-opt ${draft.limitMode === 'cap' ? 'active' : ''}">Лимит (≤ N)</button>
                 </div>
                 ${draft.limitMode === 'zero' ? `
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);">
-                    <div>
-                      <div style="font-size:13px;font-weight:700;">Автозачёт прошедших дней</div>
-                      <div style="font-size:11.5px;color:var(--ink-2);">День засчитается, если не отмечен срыв</div>
+                    <div class="title-with-q">
+                      <span style="font-size:13px;font-weight:700;">Автозачёт дней</span>
+                      ${qBtn('autopass')}
                     </div>
                     <button type="button" id="gf-autopass" class="switch-btn ${draft.autoPass ? 'on' : ''}"></button>
                   </div>
@@ -4790,29 +4680,32 @@
 
           showSheet(`
             <div class="sheet-head">
-              <h2 class="sheet-title">${existing ? 'Редактировать цель' : 'Новая цель'}</h2>
+              <h2 class="sheet-title">${existing ? 'Редактировать' : 'Новая цель'}</h2>
               <button type="button" id="gf-close" class="mini-btn">✕</button>
             </div>
             <form id="goal-form" class="form-stack">
-              <div><label class="field-label">Название</label><input id="gf-name" type="text" maxlength="50" class="field-input" placeholder="Например: Пробежка, Чтение" value="${escapeHTML(draft.name)}" required /></div>
+              <div><label class="field-label">Название</label><input id="gf-name" type="text" maxlength="50" class="field-input" placeholder="Например: Пробежка" value="${escapeHTML(draft.name)}" required /></div>
               <div>
-                <label class="field-label">Тип</label>
+                <div class="title-with-q" style="margin-bottom:6px;"><label class="field-label" style="margin:0;">Тип</label>${qBtn('goal_types')}</div>
                 <div class="grid-4">${GOAL_TYPES.map(t => `<button type="button" data-pt="${t.id}" class="seg-btn ${draft.type === t.id ? 'active' : ''}"><span>${t.icon}</span><span>${t.label}</span></button>`).join('')}</div>
               </div>
               ${extra}
               <div>
-                <label class="field-label">Сфера жизни</label>
+                <div class="title-with-q" style="margin-bottom:6px;"><label class="field-label" style="margin:0;">Сфера жизни</label>${qBtn('spheres')}</div>
                 <div class="grid-3">
                   ${LIFE_SPHERES.map(sp => `<button type="button" data-sp="${sp.id}" class="chip-opt ${draft.sphere === sp.id ? 'active' : ''}" style="text-align:center;">${sp.icon} ${sp.label}</button>`).join('')}
                 </div>
               </div>
               <div style="padding:12px;border-radius:15px;background:var(--bg);border:1px solid var(--border);display:flex;flex-direction:column;gap:10px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;"><label class="field-label" style="margin:0;">Цель в днях до Кубка 🏆</label><strong class="tabular" style="color:var(--gold);">${draft.goalDays} дн.</strong></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <div class="title-with-q"><label class="field-label" style="margin:0;">Дней до Кубка 🏆</label>${qBtn('goal_days')}</div>
+                  <strong class="tabular" style="color:var(--gold);">${draft.goalDays} дн.</strong>
+                </div>
                 <div style="display:flex;gap:6px;overflow-x:auto;" class="no-scrollbar">
                   ${GOAL_DAY_PRESETS.map(d => `<button type="button" data-gd="${d}" class="preset-day-btn tabular ${Number(draft.goalDays) === d ? 'active' : ''}">${d}</button>`).join('')}
                   <input id="gf-gd" type="number" min="1" max="3650" value="${draft.goalDays}" class="field-input tabular" style="width:72px;height:35px;padding:4px 8px;text-align:center;flex-shrink:0;" />
                 </div>
-                <div><label class="field-label">Финальная награда (необязательно)</label><input id="gf-fr" type="text" maxlength="60" class="field-input" placeholder="Чем порадуете себя в финале?" value="${escapeHTML(draft.finalReward)}" /></div>
+                <div><label class="field-label">Финальная награда</label><input id="gf-fr" type="text" maxlength="60" class="field-input" placeholder="Необязательно" value="${escapeHTML(draft.finalReward)}" /></div>
               </div>
               <div class="grid-2">
                 <div>
@@ -4820,7 +4713,7 @@
                   <div class="grid-2">${TIME_GROUPS.map(g => `<button type="button" data-tod="${g.id}" class="chip-opt ${draft.timeOfDay === g.id ? 'active' : ''}" style="text-align:center;padding:7px 4px;">${g.label}</button>`).join('')}</div>
                 </div>
                 <div>
-                  <label class="field-label">Напоминание (время)</label>
+                  <div class="title-with-q" style="margin-bottom:6px;"><label class="field-label" style="margin:0;">Напоминание</label>${qBtn('reminder')}</div>
                   <input id="gf-rem" type="time" value="${escapeHTML(draft.reminderTime)}" class="field-input tabular" style="height:40px;padding:6px 10px;" />
                 </div>
               </div>
@@ -4841,7 +4734,7 @@
                 <label class="field-label">Цвет</label>
                 <div style="display:flex;justify-content:space-between;padding:2px 2px;">${ACCENT_COLORS.map(hex => `<button type="button" data-cl="${hex}" class="color-dot" style="background:${hex};${draft.color === hex ? 'box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px var(--ink);' : ''}">${draft.color === hex ? '✓' : ''}</button>`).join('')}</div>
               </div>
-              <button type="submit" class="primary-btn">${existing ? 'Сохранить изменения' : 'Создать цель'}</button>
+              <button type="submit" class="primary-btn">${existing ? 'Сохранить' : 'Создать цель'}</button>
             </form>
           `);
 
@@ -4894,7 +4787,7 @@
             };
             if (existing) {
               Object.assign(existing, payload);
-              showToast('Цель обновлена');
+              showToast('Обновлено');
             } else {
               const created = Object.assign({ id: genId(), season: 1, seasonsCompleted: [], rewards: {}, achievedDate: null, createdAt: getTodayKey(), archived: false }, payload);
               state.habits.push(created);
@@ -4917,7 +4810,7 @@
         const curMins = Math.floor(getLiveSeconds(habitId, dateKey) / 60);
         showSheet(`
           <div class="sheet-head">
-            <h2 class="sheet-title">⏱ Время: ${escapeHTML(habit.name)}</h2>
+            <h2 class="sheet-title">⏱ ${escapeHTML(habit.name)}</h2>
             <button type="button" id="tm-close" class="mini-btn">✕</button>
           </div>
           <form id="tm-form" class="form-stack">
@@ -4925,10 +4818,10 @@
               ${[5, 10, 15, 30].map(m => `<button type="button" data-tm-add="${m}" class="chip-opt tabular" style="text-align:center;">+${m}м</button>`).join('')}
             </div>
             <div>
-              <label class="field-label">Минут за день (цель: ${habit.targetValue} мин)</label>
+              <label class="field-label">Минут (цель: ${habit.targetValue} мин)</label>
               <input id="tm-in" type="number" min="0" max="1440" value="${curMins}" class="field-input tabular" style="font-size:22px;font-weight:800;text-align:center;" autofocus />
             </div>
-            <button type="submit" class="primary-btn">Сохранить время</button>
+            <button type="submit" class="primary-btn">Сохранить</button>
           </form>
         `);
         document.getElementById('tm-close')?.addEventListener('click', closeSheet);
@@ -4957,7 +4850,7 @@
         if (!habit) return;
         confirmAction(
           'Удалить цель?',
-          `Цель «${habit.name}» и её история будут удалены. Заработанный XP и открытые трофеи сохранятся.`,
+          `Цель «${habit.name}» будет удалена. Заработанный XP и трофеи сохранятся.`,
           () => {
             const done = getHabitTotalDone(habit);
             const cups = (Array.isArray(habit.seasonsCompleted) ? habit.seasonsCompleted.length : 0) + (done >= habit.goalDays ? 1 : 0);
@@ -4969,7 +4862,7 @@
             });
             saveState();
             closeSheet();
-            showToast('Цель удалена (XP сохранён)');
+            showToast('Цель удалена');
             render();
           }
         );
@@ -4992,18 +4885,21 @@
             <button type="button" id="dd-close" class="mini-btn">✕</button>
           </div>
           <div class="form-stack" style="gap:10px;">
-            <button type="button" id="dd-skip" class="secondary-btn ${isSkipped ? 'frost' : ''}">${isSkipped ? 'Снять пропуск ❄️' : 'Пропуск ❄️ (сохраняет серию)'}</button>
-            ${habit.type === 'timer' && !habit.isSandbox ? `<button type="button" id="dd-timer-manual" class="secondary-btn">⏱ Ввести минуты вручную</button>` : ''}
-            ${habit.type === 'avoid' && habit.targetValue === 0 ? `<button type="button" id="dd-fail" class="secondary-btn ${isFailed ? '' : 'danger'}">${isFailed ? 'Отменить отметку срыва' : 'Отметить срыв за этот день'}</button>` : ''}
-            <button type="button" id="dd-path" class="secondary-btn gold">Открыть «Путь к кубку» 🏆</button>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="button" id="dd-skip" class="secondary-btn ${isSkipped ? 'frost' : ''}" style="flex:1;">${isSkipped ? 'Снять пропуск ❄️' : 'Пропуск ❄️'}</button>
+              ${qBtn('freeze')}
+            </div>
+            ${habit.type === 'timer' && !habit.isSandbox ? `<button type="button" id="dd-timer-manual" class="secondary-btn">⏱ Ввести минуты</button>` : ''}
+            ${habit.type === 'avoid' && habit.targetValue === 0 ? `<button type="button" id="dd-fail" class="secondary-btn ${isFailed ? '' : 'danger'}">${isFailed ? 'Отменить срыв' : 'Отметить срыв'}</button>` : ''}
+            <button type="button" id="dd-path" class="secondary-btn gold">Путь к кубку 🏆</button>
             <div>
-              <label class="field-label">Заметка к дню</label>
-              <textarea id="dd-note" rows="3" maxlength="240" class="field-textarea" placeholder="Короткая мысль или результат...">${escapeHTML((entry && entry.note) || '')}</textarea>
+              <label class="field-label">Заметка</label>
+              <textarea id="dd-note" rows="2" maxlength="240" class="field-textarea" placeholder="Короткая мысль...">${escapeHTML((entry && entry.note) || '')}</textarea>
             </div>
             <button type="button" id="dd-save-note" class="primary-btn" style="height:46px;">Сохранить заметку</button>
             ${!habit.isSandbox ? `
               <div class="grid-2">
-                <button type="button" id="dd-edit" class="secondary-btn">Редактировать</button>
+                <button type="button" id="dd-edit" class="secondary-btn">Изменить</button>
                 <button type="button" id="dd-del" class="secondary-btn danger">Удалить</button>
               </div>
             ` : ''}
@@ -5028,7 +4924,7 @@
         document.getElementById('dd-path')?.addEventListener('click', () => { closeSheet(); switchTab('path', { pathHabitId: habitId }); });
         document.getElementById('dd-save-note')?.addEventListener('click', () => {
           updateLog(habitId, dateKey, e => { e.note = (document.getElementById('dd-note')?.value || '').trim(); });
-          closeSheet(); showToast('Заметка сохранена'); render();
+          closeSheet(); showToast('Сохранено'); render();
         });
         document.getElementById('dd-edit')?.addEventListener('click', () => openGoalForm(habitId));
         document.getElementById('dd-del')?.addEventListener('click', () => deleteHabitSafely(habitId));
@@ -5058,8 +4954,8 @@
         let step = 1;
         const draw = () => {
           showSheet(`
-            <div class="sheet-head"><h2 class="sheet-title">${step === 1 ? 'Сбросить все данные?' : 'Точно очистить всё?'}</h2><button type="button" id="rs-c" class="mini-btn">✕</button></div>
-            <p style="margin:0 0 18px;font-size:13.5px;color:var(--ink-2);">${step === 1 ? 'Все цели, трофеи, локальные и облачные данные будут удалены.' : 'Последнее подтверждение: действие необратимо.'}</p>
+            <div class="sheet-head"><h2 class="sheet-title">${step === 1 ? 'Сбросить данные?' : 'Точно очистить всё?'}</h2><button type="button" id="rs-c" class="mini-btn">✕</button></div>
+            <p style="margin:0 0 18px;font-size:13.5px;color:var(--ink-2);">${step === 1 ? 'Цели, трофеи и история будут удалены.' : 'Действие необратимо.'}</p>
             <div class="grid-2">
               <button type="button" id="rs-no" class="secondary-btn">Отмена</button>
               <button type="button" id="rs-yes" class="secondary-btn danger">${step === 1 ? 'Продолжить' : 'Очистить'}</button>
@@ -5078,7 +4974,7 @@
               try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
               await pushToCloudNow(true, true);
               closeSheet();
-              showToast('Все данные и облако очищены');
+              showToast('Очищено');
               switchTab('today');
             }
           });
@@ -5087,7 +4983,7 @@
       }
 
       // =======================================================================
-      // 14. ЭКСПОРТ / ИМПОРТ JSON И CSV (МОБИЛЬНЫЙ + ДЕСКТОП)
+      // 14. ЭКСПОРТ / ИМПОРТ JSON И CSV
       // =======================================================================
       async function downloadFile(content, filename, mime) {
         try {
@@ -5105,25 +5001,24 @@
           a.href = url; a.download = filename;
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
-          showToast(`Файл ${filename} сохранён`);
+          showToast(`Сохранено: ${filename}`);
           return;
         }
 
         showSheet(`
           <div class="sheet-head">
-            <h2 class="sheet-title">Экспорт: ${escapeHTML(filename)}</h2>
+            <h2 class="sheet-title">${escapeHTML(filename)}</h2>
             <button type="button" id="exp-x" class="mini-btn">✕</button>
           </div>
-          <p style="margin:0 0 10px;font-size:12.5px;color:var(--ink-2);">В мобильном Telegram скачивание файлов ограничено — скопируйте резервную копию в «Избранное».</p>
           <textarea id="exp-ta" rows="6" readonly class="field-textarea" style="font-size:12px;font-family:monospace;">${escapeHTML(content)}</textarea>
-          <button type="button" id="exp-copy" class="primary-btn" style="margin-top:12px;">Скопировать в буфер</button>
+          <button type="button" id="exp-copy" class="primary-btn" style="margin-top:12px;">Скопировать</button>
         `);
         document.getElementById('exp-x')?.addEventListener('click', closeSheet);
         document.getElementById('exp-copy')?.addEventListener('click', async () => {
           try { await navigator.clipboard.writeText(content); } catch (_) {
             const ta = document.getElementById('exp-ta'); ta?.select(); document.execCommand('copy');
           }
-          showToast('Скопировано в буфер обмена');
+          showToast('Скопировано');
           closeSheet();
         });
       }
@@ -5156,15 +5051,247 @@
           try {
             state = normalizeFullState(JSON.parse(String(reader.result)));
             saveState(); applyTheme(); render();
-            showToast('Данные восстановлены из JSON');
-          } catch (_) { showToast('Ошибка чтения JSON'); }
+            showToast('Данные восстановлены');
+          } catch (_) { showToast('Ошибка файла JSON'); }
         };
         reader.readAsText(file);
       });
 
       // =======================================================================
-      // 15. ЗАПУСК И СОБЫТИЯ СИНХРОНИЗАЦИИ (PHONE <-> PC)
+      // 15. ЕДИНОЕ ДЕЛЕГИРОВАНИЕ СОБЫТИЙ VIEWPORT + ЗАПУСК ПРИЛОЖЕНИЯ
       // =======================================================================
+      document.getElementById('main-viewport')?.addEventListener('click', (e) => {
+        const t = e.target;
+
+        // Вкладка «Сегодня»
+        if (t.closest('#quick-help-btn')) { haptic('light'); openHelpSheet(); return; }
+        if (t.closest('#quick-theme-btn')) {
+          state.settings.themeMode = resolveEffectiveTheme() === 'dark' ? 'light' : 'dark';
+          saveState(); applyTheme(); haptic('light'); render(); return;
+        }
+        if (t.closest('#toggle-grid-btn')) {
+          ui.todayListMode = ui.todayListMode === 'cards' ? 'grid' : 'cards';
+          render(); return;
+        }
+        if (t.closest('#cal-month-title-btn')) {
+          if (ui.calendarExpanded) openMonthYearPicker();
+          else {
+            const dt = parseDateKey(ui.selectedDate);
+            ui.calYear = dt.getFullYear(); ui.calMonth = dt.getMonth(); ui.calendarExpanded = true;
+            render();
+          }
+          return;
+        }
+        const calModeBtn = t.closest('[data-cal-mode]');
+        if (calModeBtn) {
+          ui.calendarExpanded = calModeBtn.dataset.calMode === 'month';
+          if (ui.calendarExpanded) {
+            const dt = parseDateKey(ui.selectedDate);
+            ui.calYear = dt.getFullYear(); ui.calMonth = dt.getMonth();
+          }
+          render(); return;
+        }
+        if (t.closest('#cal-prev-btn')) { stepCalendar(-1); return; }
+        if (t.closest('#cal-next-btn')) { stepCalendar(1); return; }
+        if (t.closest('#cal-jump-today')) {
+          const dt = new Date();
+          ui.selectedDate = getTodayKey(); ui.calYear = dt.getFullYear(); ui.calMonth = dt.getMonth();
+          render(); return;
+        }
+        const pickDateBtn = t.closest('[data-pick-date]');
+        if (pickDateBtn) {
+          ui.selectedDate = pickDateBtn.dataset.pickDate;
+          const dt = parseDateKey(ui.selectedDate);
+          ui.calYear = dt.getFullYear(); ui.calMonth = dt.getMonth();
+          haptic('light'); render(); return;
+        }
+        const timeFilterBtn = t.closest('[data-time-filter]');
+        if (timeFilterBtn) { ui.timeFilter = timeFilterBtn.dataset.timeFilter; render(); return; }
+
+        const sphereFilterBtn = t.closest('[data-sphere-filter]');
+        if (sphereFilterBtn) {
+          const sid = sphereFilterBtn.dataset.sphereFilter;
+          ui.sphereFilter = ui.sphereFilter === sid ? 'all' : sid;
+          render(); return;
+        }
+        if (t.closest('#empty-create-btn') || t.closest('#path-create-btn')) { openGoalForm(null); return; }
+
+        const ideaBtn = t.closest('[data-idea-idx]');
+        if (ideaBtn) { openGoalForm(null, QUICK_IDEAS[Number(ideaBtn.dataset.ideaIdx)].preset); return; }
+
+        const gridDot = t.closest('[data-grid-dot]');
+        if (gridDot) {
+          const [hid, dk] = gridDot.dataset.gridDot.split('|');
+          const h = state.habits.find(x => x.id === hid);
+          if (h) { quickToggleOneTap(h, dk); render(); }
+          return;
+        }
+
+        const actCheck = t.closest('[data-act-check]');
+        if (actCheck) {
+          e.stopPropagation();
+          const [id, dk] = actCheck.dataset.actCheck.split('|');
+          const h = getActiveHabits().find(x => x.id === id);
+          if (!h) return;
+          updateLog(id, dk, ent => { delete ent.skipped; ent.done = getDayState(h, dk).state !== 'done'; });
+          haptic(ui.tourStep === 2 ? 'success' : 'light');
+          render();
+          if (ui.tourStep === 2) showTourStep();
+          return;
+        }
+
+        const actStep = t.closest('[data-act-step]');
+        if (actStep) {
+          e.stopPropagation();
+          const [id, dk] = actStep.dataset.actStep.split('|');
+          const h = state.habits.find(x => x.id === id);
+          if (!h) return;
+          updateLog(id, dk, ent => {
+            delete ent.skipped;
+            const nv = Math.max(0, (Number(ent.value) || 0) + Number(actStep.dataset.delta));
+            ent.value = nv; ent.done = nv >= h.targetValue;
+          });
+          haptic('light'); render(); return;
+        }
+
+        const actExact = t.closest('[data-act-exact]');
+        if (actExact) {
+          e.stopPropagation();
+          const [id, dk] = actExact.dataset.actExact.split('|');
+          openExactValueSheet(id, dk); return;
+        }
+
+        const actTimer = t.closest('[data-act-timer]');
+        if (actTimer) {
+          e.stopPropagation();
+          const [id, dk] = actTimer.dataset.actTimer.split('|');
+          const h = state.habits.find(x => x.id === id);
+          if (!h) return;
+          if (getDayState(h, dk).state === 'done') { openDayDetailSheet(id, dk); return; }
+          if (isTimerRunning(id, dk)) pauseTimer(id); else startTimer(id, dk);
+          render(); return;
+        }
+
+        const actAbstain = t.closest('[data-act-abstain]');
+        if (actAbstain) {
+          e.stopPropagation();
+          const [id, dk] = actAbstain.dataset.actAbstain.split('|');
+          const cur = getLog(id, dk);
+          updateLog(id, dk, ent => { delete ent.skipped; delete ent.failed; ent.done = !(cur && cur.done); });
+          haptic('light'); render(); return;
+        }
+
+        const actLimStep = t.closest('[data-act-lim-step]');
+        if (actLimStep) {
+          e.stopPropagation();
+          const [id, dk] = actLimStep.dataset.actLimStep.split('|');
+          const h = state.habits.find(x => x.id === id);
+          if (!h) return;
+          updateLog(id, dk, ent => {
+            delete ent.skipped;
+            const nv = Math.max(0, (Number(ent.value) || 0) + Number(actLimStep.dataset.delta));
+            ent.value = nv;
+            if (nv > h.targetValue) { ent.failed = true; delete ent.done; }
+            else { delete ent.failed; ent.done = true; }
+          });
+          haptic('light'); render(); return;
+        }
+
+        const openDetail = t.closest('[data-open-detail]');
+        if (openDetail) {
+          const [id, dk] = openDetail.dataset.openDetail.split('|');
+          openDayDetailSheet(id, dk); return;
+        }
+
+        // Вкладка «Путь»
+        if (t.closest('#path-edit-goal')) {
+          const h = getSelectedPathHabit();
+          if (h && !h.isSandbox) openGoalForm(h.id);
+          return;
+        }
+        if (t.closest('#path-next-season')) {
+          const h = getSelectedPathHabit();
+          if (h && !h.isSandbox) openNextSeasonSheet(h.id);
+          return;
+        }
+        const pathHabitBtn = t.closest('[data-path-habit]');
+        if (pathHabitBtn) { ui.pathHabitId = pathHabitBtn.dataset.pathHabit; render(); return; }
+
+        const editRewardBtn = t.closest('[data-edit-reward]');
+        if (editRewardBtn) {
+          const [hid, rk] = editRewardBtn.dataset.editReward.split('|');
+          openRewardEditSheet(hid, rk); return;
+        }
+
+        // Вкладка «Трофеи»
+        const tfBtn = t.closest('[data-tf]');
+        if (tfBtn) { ui.trophyFilter = tfBtn.dataset.tf; render(); return; }
+
+        const openTrophyBtn = t.closest('[data-open-trophy]');
+        if (openTrophyBtn) { openTrophyDetail(openTrophyBtn.dataset.openTrophy); return; }
+
+        const shareCupBtn = t.closest('[data-share-cup]');
+        if (shareCupBtn) {
+          const [hid, gdays] = shareCupBtn.dataset.shareCup.split('|');
+          const h = state.habits.find(x => x.id === hid);
+          if (h) shareToTelegram(`🏆 Я получил Кубок за цель «${h.name}» (${gdays} дн.) в Mycess!`);
+          return;
+        }
+
+        // Вкладка «Аналитика»
+        const heatDayBtn = t.closest('[data-heat-day]');
+        if (heatDayBtn) { ui.selectedHeatDate = heatDayBtn.dataset.heatDay; render(); return; }
+
+        // Вкладка «Настройки»
+        if (t.closest('#btn-sync-now')) { syncWithCloud(true); return; }
+        const themeModeBtn = t.closest('[data-theme-mode]');
+        if (themeModeBtn) {
+          state.settings.themeMode = themeModeBtn.dataset.themeMode;
+          saveState(); applyTheme(); render(); return;
+        }
+        if (t.closest('#set-haptics')) { state.settings.haptics = !state.settings.haptics; saveState(); render(); return; }
+        if (t.closest('#set-sound')) {
+          state.settings.sound = !state.settings.sound;
+          if (state.settings.sound) playTimerDoneSound();
+          saveState(); render(); return;
+        }
+        if (t.closest('#set-miniheat')) { state.settings.showMiniHeat = !state.settings.showMiniHeat; saveState(); render(); return; }
+        if (t.closest('#btn-restart-tour')) { startSpotlightTour(); return; }
+        if (t.closest('#btn-copy-reminders')) {
+          const lines = state.habits.filter(h => !h.archived && h.reminderTime).map(h => `⏰ ${h.reminderTime} — ${h.icon} ${h.name}`);
+          navigator.clipboard?.writeText(`Напоминания Mycess:\n${lines.join('\n')}`).catch(() => {});
+          showToast('Скопировано'); return;
+        }
+        if (t.closest('#toggle-arch')) { ui.showArchived = !ui.showArchived; render(); return; }
+        const moveBtn = t.closest('[data-move]');
+        if (moveBtn) {
+          const [id, dir] = moveBtn.dataset.move.split('|');
+          const act = state.habits.map((h, i) => ({ h, i })).filter(x => !x.h.archived);
+          const pos = act.findIndex(x => x.h.id === id), np = pos + Number(dir);
+          if (pos >= 0 && np >= 0 && np < act.length) {
+            [state.habits[act[pos].i], state.habits[act[np].i]] = [state.habits[act[np].i], state.habits[act[pos].i]];
+            saveState(); render();
+          }
+          return;
+        }
+        const editBtn = t.closest('[data-edit]');
+        if (editBtn) { openGoalForm(editBtn.dataset.edit); return; }
+        const archBtn = t.closest('[data-arch]');
+        if (archBtn) {
+          const h = state.habits.find(x => x.id === archBtn.dataset.arch);
+          if (h) { h.archived = !h.archived; saveState(); render(); }
+          return;
+        }
+        if (t.closest('#btn-export-json')) { exportJSON(); return; }
+        if (t.closest('#btn-export-csv')) { exportCSV(); return; }
+        if (t.closest('#btn-import-json')) {
+          const inp = document.getElementById('import-json-input');
+          if (inp) { inp.value = ''; inp.click(); }
+          return;
+        }
+        if (t.closest('#btn-reset-all')) { openDoubleResetSheet(); return; }
+      });
+
       document.getElementById('fab-btn')?.addEventListener('click', () => {
         haptic('light'); openGoalForm(null);
       });
@@ -5199,6 +5326,7 @@
         }
       });
 
+      initGlobalDelegation();
       applyTheme();
       render();
       syncWithCloud(false).then(() => {
