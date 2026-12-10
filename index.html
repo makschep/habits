@@ -1613,6 +1613,38 @@
       gap: 10px;
       animation: slideUp 0.22s ease;
     }
+
+    /* Независимый верхний слой для подсказок «?» (не закрывает открытые формы) */
+    .help-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(6, 8, 14, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 0.14s ease;
+    }
+    .help-dialog {
+      width: 100%;
+      max-width: 390px;
+      max-height: 84dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 16px 18px 18px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+      animation: sheetUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes gentlePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(0.97); }
+    }
+    .boot-logo-pulse {
+      animation: gentlePulse 1.5s ease-in-out infinite;
+    }
   </style>
 </head>
 <body>
@@ -1641,6 +1673,7 @@
 
   <!-- Модальные шторки, Spotlight-тур и Toast -->
   <div id="modal-root" class="hidden"></div>
+  <div id="help-root" class="hidden"></div>
   <div id="tour-root" class="hidden"></div>
   <div id="toast-root" class="toast-host"></div>
 
@@ -1659,25 +1692,41 @@
       // =======================================================================
       // 1. TELEGRAM WEBAPP SDK & SILENT ATOMIC CLOUDSTORAGE ENGINE
       // =======================================================================
-      const APP_SHARE_URL = 'https://t.me/mycess_bot/app';
+      // Укажите прямую ссылку на ваше Mini App (например: 'https://t.me/YourBot/app')
+      const BOT_MINI_APP_URL = '';
       const BRAND_LOGO_URI = 'data:image/webp;base64,UklGRmoGAABXRUJQVlA4IF4GAAAwJgCdASqgAKAAPj0cjEOiIaMU+dU4MAPEsbdur1EZyO0/n5Tlnu1pl7zDlj/c9NHb7+Yr9cP2O9rv1NegX/OP8d1tfoNeWR7K/7j+kAU0D9efSL9T7rMbNb9fr9fr9fr9Oy3FFWmPCWfgywCCnErkaSXrQ+7QUflkRQ68wP/fo5fKxrFALC/VmzMOPVfoG3k5QEV+xWmTRhCiiaD0AfUdsrUmajd3t4IKhfd6H161j6OXicuIVQrrfj9c+eRFNnSMuhqtML50Ytnyie0722TJU9jtjbsmeMKktX69tmhX3ytXWtxrRzrIytejhsJoHbPCZkd4Cm4vXqf5JRmcIGY7MNIFme7M0RPvzLvvyndmdC7wFRosxxwpFMRRJA9qTKDA9mHKlkYjHHGUBiN+wAL2A9gNp177AkxcAAD+/id4cHnBgAAADn+int//NP745zZbE/ibD8DuOTs3vPN/dpUY1ppTIzPfxgtFHp9nNqJZoffufh/+RX4udw3J1135v/ce79ftxqXYrIgxcEHv/AJSpp1uuYZf8eP9/jnoVRBuSaM6p/kwZ+/6oYzoUf+O9lp7Z+sUVvTFUtiIaZznk8mpY9QBeb9UbMFoe+VvHm3BsXn+eVKzrw+od8NFFe5+f+Byl2Oz9PwfKBKMlYhGhxvQPZ/jFhsbfvyDfJiFWzcHCCqDbzk3KTb42h/bsoyYEj/Mmlx/Bn+wP5O6ghvZJMH5V+nuZce8RDyRS1tvFnxWCvQrQN+IN+e+sYNpHoUDRa7HSECFgyBPQyY44NT2vRjVSUxe7b7YX/cz9COeuecXwOvxcnTP4EJIKe9ikNCsrh/SVAZ+RgjDtvldiuIcWUivgZqQ0ikrIJ6JMrdI/9Ny+1/hkcUZGMLfaJ/cp6PwltQR6XL/iiQfBwroQ+h/qdBQaoNG1bkn6uZHucoUVLTi/BnTaY/lGceiGS2z5WRpPDtTL+YRh3wqwNG7HvAE1+YLX/+fj4TXDAwq+F+32kRPkta5vagwUCUGdS9affwt0nys1FwdqTC3/gGwyAkuxe+V7HWpOpsR//8MydoGLwsw4YfU0nadQzW1MPWUcv2IfSbYAdE1ivR+EoFig74DkVvwc2fEE8am3UXuwkpuN/iKcycObG8QaUYBvslteCtlIuvl72wtsD0AaOZhL0vscv8VsnQ+DsQpdz7fxJtj8jvGAR5qTTvqrGrsdBqfD6Zxjd8g6XITLvaSxZNCuHBdjMi7P0oK9JRkAl9aU020S3IaZuaq9g9v6cb4AsBp/bO7NNAkYfZEhf8xRCD4tuG+JKaBeYPfrG4vuMyI/mDw0WZGd5+2RHAVuUPl3HjG8ex+V/n/8M2sZq3KD972E/XH4byLEAIaISsFasrEuIRoBbthQ/v1Nq66kQ77VdO8N0N7UorrbBfVQNvmwL2sGDGQG7bY6iyNO84exCeWgMjq7ezF92akq6cE69IvLOyxjwsaF3c9QVjjzBqGlXlPFH70dgaHSTy+ZepR5P/OuJgzIClOacKatg2N1svT2IbCH6fZ0r4ZH41kVyvfQx4KyZQV5V1EZ3q0R1O+UVAgWZdHwObd9KpB4H4wueVbuM4UGp6208mT0x/86ZEtClkJaDYWX59Gk+FchGY1SLdg5HhuhVKNiaiaN1epAltyZVlLruuNNTtpu/S40CuU3GrdNmgYLk6CwgnVXhbAaPjpvi0Pv0mhwFCXl9TOMYllb0PRNkUilJMeVhbi+JOHNbxQ3X51VeWfCPiPU0xi4zwo7JH0PGwS4vz4kPFSMEQy58J+960ATOVjJw98Vk9M+DKZ8nORwPWv1nTOMZGD6eZ4m0urlmy2y96i7dPdA4W4sEvQA1tpf0jgt22xce4lBAH5zXTg6HHzWJcXptN1NA6gpupU1NwXdG8TGoq3HPxVR16lyqJtk+qingGXD2LqvSE9qA+TCe7dXmo7ciik8mwNlGpcn5ig1J9SMxt0vuvlZfaPoqEhqQ6tr5KNmFiNBlhxvBBTbbIYhSIWRlABZlWHlWmqS2fWTkTL5W/jEzbBoxqPK2bZsPIlYdZl+2tl7kpF0/65NuV/juUwWq/+lRDxme9qQlPI0KH+IOKK/fmN3zIYhocJQlw9ozmD6OIT05I4tYVoRCVfS0hV4nHMv/hVVTESv+sFrBCsV7L6mBD3hlwAAAAA';
 
       const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-      const isTgEnv = Boolean(tg && tg.initData && tg.initData.length > 0);
-      const hasCloudStorage = Boolean(tg && tg.CloudStorage && typeof tg.CloudStorage.getItem === 'function' && isTgEnv);
+      function isTgVersion(minVer) {
+        if (!tg || typeof tg.isVersionAtLeast !== 'function') return false;
+        try { return Boolean(tg.isVersionAtLeast(minVer)); } catch (_) { return false; }
+      }
+
+      const isTgEnv = Boolean(tg && ((tg.initData && tg.initData.length > 0) || (tg.platform && tg.platform !== 'unknown')));
+      const hasCloudStorage = Boolean(
+        tg &&
+        tg.initData &&
+        tg.initData.length > 0 &&
+        isTgVersion('6.9') &&
+        tg.CloudStorage &&
+        typeof tg.CloudStorage.getItem === 'function'
+      );
       const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
 
       if (tg) {
         try {
           tg.ready();
           tg.expand();
-          if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
+          if (isTgVersion('7.7') && typeof tg.disableVerticalSwipes === 'function') {
+            tg.disableVerticalSwipes();
+          }
         } catch (_) {}
       }
 
       const STORAGE_KEY = 'mycess_tma_v6_data';
       const LEGACY_KEYS = ['mycess_tma_v5_data', 'pure_habits_v3_data'];
       const CHUNK_SIZE = 3500;
+      const CLOUD_TIMEOUT_MS = 3500;
 
       const syncState = {
         status: hasCloudStorage ? 'syncing' : 'local',
@@ -1687,49 +1736,56 @@
         pushTimer: null
       };
 
-      function cloudGetItem(key) {
+      function withCloudTimeout(executor, fallbackVal) {
         return new Promise((resolve) => {
-          if (!hasCloudStorage) return resolve(null);
+          if (!hasCloudStorage) return resolve(fallbackVal);
+          let settled = false;
+          const finish = (val) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            resolve(val);
+          };
+          const timer = setTimeout(() => finish(fallbackVal), CLOUD_TIMEOUT_MS);
           try {
-            tg.CloudStorage.getItem(key, (err, val) => resolve(err ? null : (val || null)));
-          } catch (_) { resolve(null); }
+            executor(finish);
+          } catch (_) {
+            finish(fallbackVal);
+          }
         });
+      }
+
+      function cloudGetItem(key) {
+        return withCloudTimeout((done) => {
+          tg.CloudStorage.getItem(key, (err, val) => done(err ? null : (val || null)));
+        }, null);
       }
 
       function cloudGetItems(keys) {
-        return new Promise((resolve) => {
-          if (!hasCloudStorage || !keys.length) return resolve({});
-          try {
-            tg.CloudStorage.getItems(keys, (err, vals) => resolve((err || !vals) ? {} : vals));
-          } catch (_) { resolve({}); }
-        });
+        if (!keys.length) return Promise.resolve({});
+        return withCloudTimeout((done) => {
+          tg.CloudStorage.getItems(keys, (err, vals) => done((err || !vals) ? ({}) : vals));
+        }, {});
       }
 
       function cloudSetItem(key, value) {
-        return new Promise((resolve) => {
-          if (!hasCloudStorage) return resolve(false);
-          try {
-            tg.CloudStorage.setItem(key, value, (err) => resolve(!err));
-          } catch (_) { resolve(false); }
-        });
+        return withCloudTimeout((done) => {
+          tg.CloudStorage.setItem(key, value, (err) => done(!err));
+        }, false);
       }
 
       function cloudRemoveItems(keys) {
-        return new Promise((resolve) => {
-          if (!hasCloudStorage || !keys.length) return resolve(true);
-          try {
-            tg.CloudStorage.removeItems(keys, () => resolve(true));
-          } catch (_) { resolve(false); }
-        });
+        if (!keys.length) return Promise.resolve(true);
+        return withCloudTimeout((done) => {
+          tg.CloudStorage.removeItems(keys, () => done(true));
+        }, false);
       }
 
       function cloudGetKeys() {
-        return new Promise((resolve) => {
-          if (!hasCloudStorage || typeof tg.CloudStorage.getKeys !== 'function') return resolve([]);
-          try {
-            tg.CloudStorage.getKeys((err, keys) => resolve(err || !Array.isArray(keys) ? [] : keys));
-          } catch (_) { resolve([]); }
-        });
+        if (!hasCloudStorage || typeof tg.CloudStorage.getKeys !== 'function') return Promise.resolve([]);
+        return withCloudTimeout((done) => {
+          tg.CloudStorage.getKeys((err, keys) => done(err || !Array.isArray(keys) ? [] : keys));
+        }, []);
       }
 
       async function clearCloudStorageNow() {
@@ -1774,7 +1830,7 @@
           }
 
           const meta = {
-            v: 7,
+            v: 8,
             slot: nextSlot,
             updatedAt: state.updatedAt || Date.now(),
             chunks: chunks.length,
@@ -1809,6 +1865,7 @@
         }
         syncState.status = 'syncing';
         try {
+          const wasBootWaiting = !syncState.initialSyncDone && state.habits.length === 0 && !state.onboardingDone;
           const metaRaw = await cloudGetItem('mc_meta');
           if (!metaRaw) {
             syncState.initialSyncDone = true;
@@ -1818,6 +1875,7 @@
               syncState.status = 'synced';
               syncState.lastSyncAt = Date.now();
             }
+            if (wasBootWaiting) render();
             if (manual) showToast('☁️ Облако подключено');
             return;
           }
@@ -1833,17 +1891,19 @@
             const keys = Array.from({ length: meta.chunks }, (_, i) => `mc_${slot}_${i}`);
             const map = await cloudGetItems(keys);
             const joined = keys.map(k => map[k] || '').join('');
-            const parsed = JSON.parse(joined);
-            if (parsed && Array.isArray(parsed.habits)) {
-              state = normalizeFullState(parsed);
-              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-              applyTheme();
-              syncState.initialSyncDone = true;
-              syncState.status = 'synced';
-              syncState.lastSyncAt = Date.now();
-              render();
-              if (manual) showToast('☁️ Данные загружены');
-              return;
+            if (joined) {
+              const parsed = JSON.parse(joined);
+              if (parsed && Array.isArray(parsed.habits)) {
+                state = normalizeFullState(parsed);
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+                applyTheme();
+                syncState.initialSyncDone = true;
+                syncState.status = 'synced';
+                syncState.lastSyncAt = Date.now();
+                render();
+                if (manual) showToast('☁️ Данные загружены');
+                return;
+              }
             }
           } else if (localUpdated > cloudUpdated && !localIsUntouched) {
             syncState.initialSyncDone = true;
@@ -1854,11 +1914,13 @@
           syncState.initialSyncDone = true;
           syncState.status = 'synced';
           syncState.lastSyncAt = Date.now();
+          if (wasBootWaiting) render();
           if (manual) showToast('☁️ Данные актуальны');
         } catch (err) {
           console.error('Cloud sync error:', err);
           syncState.initialSyncDone = true;
           syncState.status = 'error';
+          render();
           if (manual) showToast('Ошибка синхронизации');
         }
       }
@@ -2144,7 +2206,7 @@
       function createCleanState() {
         return {
           version: 8,
-          updatedAt: Date.now(),
+          updatedAt: 0,
           onboardingDone: false,
           tutorialChoice: null,
           historicalXp: 0,
@@ -2254,8 +2316,8 @@
           : (s.theme === 'light' ? 'light' : s.theme === 'dark' ? 'dark' : 'auto');
 
         return {
-          version: 7,
-          updatedAt: Number(parsed.updatedAt) || Date.now(),
+          version: 8,
+          updatedAt: Number(parsed.updatedAt) || 0,
           onboardingDone: Boolean(parsed.onboardingDone),
           tutorialChoice: parsed.tutorialChoice || null,
           historicalXp: Math.max(0, Number(parsed.historicalXp) || 0),
@@ -2350,6 +2412,7 @@
         selectedHeatDate: null,
         showArchived: false,
         modalOpen: false,
+        helpOpen: false,
         animateTab: true,
         firstActionHintId: null,
         justDraggedUntil: 0,
@@ -2382,7 +2445,7 @@
         const bgHex = theme === 'light' ? '#F5F6F8' : '#0B0C10';
         const meta = document.getElementById('meta-theme-color');
         if (meta) meta.setAttribute('content', bgHex);
-        if (tg) {
+        if (tg && isTgVersion('6.1')) {
           try {
             if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor(bgHex);
             if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor(bgHex);
@@ -2408,7 +2471,7 @@
       function haptic(kind = 'light') {
         if (!state.settings.haptics) return;
         try {
-          if (tg && tg.HapticFeedback) {
+          if (tg && isTgVersion('6.1') && tg.HapticFeedback) {
             if (kind === 'success') tg.HapticFeedback.notificationOccurred('success');
             else if (kind === 'medium') tg.HapticFeedback.impactOccurred('medium');
             else tg.HapticFeedback.impactOccurred('light');
@@ -2420,12 +2483,29 @@
         } catch (_) {}
       }
 
+      let sharedAudioCtx = null;
+      function ensureAudioUnlocked() {
+        if (!state.settings.sound) return null;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+            sharedAudioCtx = new Ctx();
+          }
+          if (sharedAudioCtx.state === 'suspended') {
+            sharedAudioCtx.resume().catch(() => {});
+          }
+          return sharedAudioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
+
       function playTimerDoneSound() {
         if (!state.settings.sound) return;
         try {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          const ctx = new Ctx();
+          const ctx = ensureAudioUnlocked();
+          if (!ctx) return;
           [523.25, 659.25, 783.99].forEach((freq, idx) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
@@ -2443,25 +2523,36 @@
         } catch (_) {}
       }
 
+      function closeHelpPopover() {
+        const hr = document.getElementById('help-root');
+        if (hr) {
+          hr.classList.add('hidden');
+          hr.innerHTML = '';
+        }
+        ui.helpOpen = false;
+        updateTelegramBackButton();
+      }
+
       function updateTelegramBackButton() {
-        if (!tg || !tg.BackButton) return;
+        if (!tg || !isTgVersion('6.1') || !tg.BackButton) return;
         try {
-          if (ui.modalOpen || ui.tourStep >= 0) tg.BackButton.show();
+          if (ui.helpOpen || ui.modalOpen || ui.tourStep >= 0) tg.BackButton.show();
           else tg.BackButton.hide();
         } catch (_) {}
       }
 
-      if (tg && tg.BackButton) {
+      if (tg && isTgVersion('6.1') && tg.BackButton) {
         try {
           tg.BackButton.onClick(() => {
-            if (ui.tourStep >= 0) finishTour(true);
+            if (ui.helpOpen) closeHelpPopover();
+            else if (ui.tourStep >= 0) finishTour(true);
             else if (ui.modalOpen) closeSheet();
           });
         } catch (_) {}
       }
 
       function confirmAction(title, message, onConfirm) {
-        if (tg && typeof tg.showConfirm === 'function' && isTgEnv) {
+        if (tg && isTgVersion('6.2') && typeof tg.showConfirm === 'function' && isTgEnv) {
           try {
             tg.showConfirm(`${title}\n\n${message}`, (ok) => { if (ok) onConfirm(); });
             return;
@@ -2520,6 +2611,7 @@
       }
 
       function startTimer(habitId, dateKey) {
+        ensureAudioUnlocked();
         if (state.activeTimers[habitId]) pauseTimer(habitId);
         const entry = getLog(habitId, dateKey);
         if (entry && entry.skipped) updateLog(habitId, dateKey, e => { delete e.skipped; });
@@ -3079,13 +3171,14 @@
       }
 
       function shareToTelegram(text) {
-        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(APP_SHARE_URL)}&text=${encodeURIComponent(text)}`;
+        const targetLink = BOT_MINI_APP_URL || ((/^https?:\/\//i.test(window.location.href)) ? window.location.href : 'https://t.me');
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(targetLink)}&text=${encodeURIComponent(text)}`;
         if (tg && typeof tg.openTelegramLink === 'function') {
           try { tg.openTelegramLink(shareUrl); return; } catch (_) {}
         }
         try {
           const ta = document.createElement('textarea');
-          ta.value = `${text}\n${APP_SHARE_URL}`;
+          ta.value = BOT_MINI_APP_URL ? `${text}\n${BOT_MINI_APP_URL}` : text;
           document.body.appendChild(ta);
           ta.select();
           document.execCommand('copy');
@@ -3324,6 +3417,16 @@
         if (isGrid) return header + renderWeekQuickGrid(todayKey, active);
 
         const calHTML = renderCalendar(todayKey);
+        if (!hasGoals && !syncState.initialSyncDone && !state.onboardingDone) {
+          return header + calHTML + `
+            <section class="px-page">
+              <div class="card" style="padding:36px 20px;text-align:center;">
+                <div class="boot-logo-pulse" style="display:flex;justify-content:center;margin-bottom:12px;">${mycessLogoHTML(56)}</div>
+                <div style="font-size:13px;font-weight:600;color:var(--ink-2);">Загрузка профиля…</div>
+              </div>
+            </section>
+          `;
+        }
         if (!hasGoals) {
           return header + calHTML + `
             <section class="px-page ${animClass}">
@@ -4380,22 +4483,34 @@
       // =======================================================================
       function openTopicHelp(topicKey) {
         const topic = HELP_TOPICS[topicKey] || HELP_TOPICS.today;
-        showSheet(`
-          <div class="sheet-head">
-            <h2 class="sheet-title">${escapeHTML(topic.title)}</h2>
-            <button type="button" id="tp-close" class="mini-btn">✕</button>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
-            ${topic.items.map(line => `
-              <div style="padding:11px 13px;border-radius:14px;background:var(--surface-2);font-size:13.5px;line-height:1.45;color:var(--ink);">
-                ${escapeHTML(line)}
+        const hr = document.getElementById('help-root');
+        if (!hr) return;
+        ui.helpOpen = true;
+        updateTelegramBackButton();
+        hr.classList.remove('hidden');
+        hr.innerHTML = `
+          <div class="help-backdrop" id="help-backdrop">
+            <div class="help-dialog" role="dialog" aria-modal="true">
+              <div class="sheet-head" style="margin-bottom:12px;">
+                <h2 class="sheet-title" style="font-size:17px;">${escapeHTML(topic.title)}</h2>
+                <button type="button" id="tp-close" class="mini-btn">✕</button>
               </div>
-            `).join('')}
+              <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px;">
+                ${topic.items.map(line => `
+                  <div style="padding:10px 12px;border-radius:13px;background:var(--surface-2);font-size:13.5px;line-height:1.45;color:var(--ink);">
+                    ${escapeHTML(line)}
+                  </div>
+                `).join('')}
+              </div>
+              <button type="button" id="tp-ok" class="primary-btn" style="height:44px;">Понятно</button>
+            </div>
           </div>
-          <button type="button" id="tp-ok" class="primary-btn" style="height:46px;">Понятно</button>
-        `);
-        document.getElementById('tp-close')?.addEventListener('click', closeSheet);
-        document.getElementById('tp-ok')?.addEventListener('click', closeSheet);
+        `;
+        document.getElementById('help-backdrop')?.addEventListener('click', (ev) => {
+          if (ev.target && ev.target.id === 'help-backdrop') closeHelpPopover();
+        });
+        document.getElementById('tp-close')?.addEventListener('click', closeHelpPopover);
+        document.getElementById('tp-ok')?.addEventListener('click', closeHelpPopover);
       }
 
       const TOUR_STEPS = [
@@ -5312,9 +5427,13 @@
               const keepTheme = state.settings.themeMode;
               await clearCloudStorageNow();
               state = createCleanState();
+              state.updatedAt = Date.now();
               state.onboardingDone = true;
               state.settings.themeMode = keepTheme;
-              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+              try {
+                LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              } catch (_) {}
               await pushToCloudNow(true, true);
               closeSheet();
               showToast('Очищено');
@@ -5667,6 +5786,8 @@
       }, { passive: true });
 
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && ui.helpOpen) { e.preventDefault(); closeHelpPopover(); return; }
+        if (e.key === 'Escape' && ui.modalOpen && ui.tourStep < 0) { e.preventDefault(); closeSheet(); return; }
         if (ui.tourStep < 0) return;
         if (e.key === 'Escape') { e.preventDefault(); finishTour(true); }
         else if (e.key === 'ArrowRight' || e.key === 'Enter') {
