@@ -49,7 +49,7 @@
       --gold-soft: rgba(251, 191, 36, 0.15);
       --gold-glow: rgba(251, 191, 36, 0.25);
 
-      --nav-bg: rgba(11, 13, 18, 0.88);
+      --nav-bg: #11141C;
       --shadow-card: 0 2px 16px rgba(0, 0, 0, 0.24);
       --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.5);
 
@@ -87,7 +87,7 @@
       --gold-soft: rgba(245, 158, 11, 0.14);
       --gold-glow: rgba(245, 158, 11, 0.2);
 
-      --nav-bg: rgba(245, 247, 250, 0.9);
+      --nav-bg: #FFFFFF;
       --shadow-card: 0 2px 14px rgba(15, 23, 42, 0.05);
       --shadow-float: 0 14px 34px rgba(15, 23, 42, 0.15);
 
@@ -194,8 +194,6 @@
       bottom: 0;
       z-index: 40;
       background: var(--nav-bg);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
       border-top: 1px solid var(--border);
       padding: 7px 4px calc(9px + var(--safe-bottom));
       display: grid;
@@ -1795,6 +1793,161 @@
       letter-spacing: -0.03em;
       line-height: 1;
     }
+
+    /* =========================================================================
+       15. TICKTICK BEST-IN-CLASS ADAPTATIONS (MINIMALIST & INTUITIVE)
+       ========================================================================= */
+    /* 1) Группировка по времени суток (Утро / День / Вечер) и сворачивание выполненных */
+    .tod-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 3px 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-3);
+    }
+    .tod-group-head:first-child { margin-top: 2px; }
+
+    .completed-collapse-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 9px 13px;
+      border-radius: 13px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.15s ease;
+    }
+    .completed-collapse-btn:active { transform: scale(0.99); }
+
+    /* 2) Журнал настроения в 1 тап (TickTick Habit Log: 5 эмодзи состояния) */
+    .mood-picker-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+    .mood-btn {
+      height: 44px;
+      border-radius: 13px;
+      background: var(--surface-2);
+      border: 1.5px solid transparent;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .mood-btn:active { transform: scale(0.92); }
+    .mood-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      transform: scale(1.04);
+    }
+
+    /* 3) Фоновый звук концентрации (Белый шум / Дождь / Костёр) в Фокус-таймере */
+    .ambient-strip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 18px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .ambient-chip {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .ambient-chip.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* 4) Мини-галерея готовых привычек (TickTick Habit Gallery) */
+    .gallery-trigger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 13px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .gallery-item-btn {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 15px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .gallery-item-btn:active {
+      transform: scale(0.98);
+      border-color: var(--primary);
+    }
+
+    /* =========================================================================
+       16. INLINE WELCOME (БЕЗ ПЕРЕКРЫТИЯ И БЛЮРА), NLP-ПОДСКАЗКА И КАРТОЧКА ШЕРИНГА
+       ========================================================================= */
+    .smart-nlp-pill {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      animation: fadeIn 0.15s ease;
+    }
+    .smart-nlp-apply {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .share-preview-img {
+      width: 100%;
+      max-width: 320px;
+      border-radius: 18px;
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-float);
+      display: block;
+      margin: 0 auto 14px;
+    }
   </style>
 </head>
 <body>
@@ -2114,6 +2267,40 @@
         { label: '🍬 Без сладкого', preset: { name: 'Без сладкого', type: 'avoid', targetValue: 0, step: 1, unit: '', icon: '🌿', color: '#FB7185', goalDays: 14, timeOfDay: 'any', sphere: 'health', autoPass: true } }
       ];
 
+      // Каталог проверенных привычек по категориям (адаптация TickTick Habit Gallery)
+      const HABIT_GALLERY = [
+        { cat: 'health', label: '🌿 Тело', items: [
+          { name: 'Пить воду', sub: '8 стаканов в день', preset: { name: 'Пить воду', type: 'counter', targetValue: 8, step: 1, unit: 'стаканов', icon: '💧', color: '#38BDF8', goalDays: 30, timeOfDay: 'any', sphere: 'health' } },
+          { name: 'Сон до 23:30', sub: 'Здоровый режим сна', preset: { name: 'Лечь до 23:30', type: 'check', targetValue: 1, step: 1, unit: '', icon: '😴', color: '#818CF8', goalDays: 21, timeOfDay: 'evening', sphere: 'health' } },
+          { name: 'Без сладкого', sub: 'Автозачёт дней без срыва', preset: { name: 'Без сладкого', type: 'avoid', targetValue: 0, step: 1, unit: '', icon: '🌿', color: '#FB7185', goalDays: 14, timeOfDay: 'any', sphere: 'health', autoPass: true } },
+          { name: 'Овощи и зелень', sub: 'Порция витаминов', preset: { name: 'Овощи и зелень', type: 'check', targetValue: 1, step: 1, unit: '', icon: '🥗', color: '#34D399', goalDays: 30, timeOfDay: 'day', sphere: 'health' } }
+        ]},
+        { cat: 'sport', label: '💪 Движение', items: [
+          { name: 'Утренняя зарядка', sub: 'Разминка 10 минут', preset: { name: 'Утренняя зарядка', type: 'timer', targetValue: 10, step: 1, unit: 'мин', icon: '🏃', color: '#34D399', goalDays: 30, timeOfDay: 'morning', sphere: 'sport' } },
+          { name: 'Прогулка пешком', sub: '8 000 шагов или 30 мин', preset: { name: 'Прогулка', type: 'timer', targetValue: 30, step: 1, unit: 'мин', icon: '🚶', color: '#2DD4BF', goalDays: 30, timeOfDay: 'evening', sphere: 'sport' } },
+          { name: 'Силовая тренировка', sub: '3 раза в неделю', preset: { name: 'Тренировка', type: 'check', targetValue: 1, step: 1, unit: '', icon: '💪', color: '#FBBF24', goalDays: 30, timeOfDay: 'day', sphere: 'sport', schedule: 'weekly_n', weeklyTarget: 3 } }
+        ]},
+        { cat: 'focus', label: '🧠 Фокус', items: [
+          { name: 'Чтение книги', sub: 'Таймер 20 минут', preset: { name: 'Чтение', type: 'timer', targetValue: 20, step: 1, unit: 'мин', icon: '📖', color: '#818CF8', goalDays: 21, timeOfDay: 'evening', sphere: 'growth' } },
+          { name: 'Глубокая работа', sub: 'Помодоро-сессия 25 мин', preset: { name: 'Глубокий фокус', type: 'timer', targetValue: 25, step: 1, unit: 'мин', icon: '💻', color: '#38BDF8', goalDays: 30, timeOfDay: 'morning', sphere: 'work' } },
+          { name: 'Иностранный язык', sub: '15 минут практики', preset: { name: 'Английский', type: 'timer', targetValue: 15, step: 1, unit: 'мин', icon: '🇬🇧', color: '#FB923C', goalDays: 30, timeOfDay: 'day', sphere: 'growth' } }
+        ]},
+        { cat: 'mind', label: '🧘 Баланс', items: [
+          { name: 'Медитация и дыхание', sub: '10 минут тишины', preset: { name: 'Медитация', type: 'timer', targetValue: 10, step: 1, unit: 'мин', icon: '🧘', color: '#A78BFA', goalDays: 21, timeOfDay: 'morning', sphere: 'mind' } },
+          { name: 'Вечер без соцсетей', sub: 'Отдых для глаз и мозга', preset: { name: 'Без соцсетей вечером', type: 'avoid', targetValue: 0, step: 1, unit: '', icon: '📵', color: '#2DD4BF', goalDays: 14, timeOfDay: 'evening', sphere: 'mind', autoPass: true } },
+          { name: 'Итоги и благодарность', sub: 'Пара строк вечером', preset: { name: 'Итоги дня', type: 'check', targetValue: 1, step: 1, unit: '', icon: '✨', color: '#FBBF24', goalDays: 21, timeOfDay: 'evening', sphere: 'mind' } }
+        ]}
+      ];
+
+      // 5 уровней ощущения/настроения при выполнении (TickTick Habit Check-in Log)
+      const MOOD_LEVELS = [
+        { val: 1, icon: '😫', label: 'Тяжело' },
+        { val: 2, icon: '😕', label: 'Через силу' },
+        { val: 3, icon: '🙂', label: 'Нормально' },
+        { val: 4, icon: '😊', label: 'Хорошо' },
+        { val: 5, icon: '🤩', label: 'Супер!' }
+      ];
+
       const GOAL_TYPES = [
         { id: 'check',   label: 'Галочка', icon: '✓' },
         { id: 'counter', label: 'Счётчик', icon: '123' },
@@ -2205,6 +2392,20 @@
             'Показывает реальную устойчивость привычки от 0% до 100%.',
             'В отличие от обычной серии, один пропуск не обнуляет прогресс, а лишь плавно снижает процент.',
             'Колесо баланса сравнивает силу привычек по всем 6 сферам жизни.'
+          ]
+        },
+        ambient: {
+          title: 'Звуки фокуса (Pomo)',
+          items: [
+            'Синтезируются прямо в приложении без интернета и трафика.',
+            'Мягкий шум дождя, леса или белого шума маскирует внешние разговоры и помогает быстрее войти в поток.'
+          ]
+        },
+        checkin: {
+          title: 'Журнал ощущений',
+          items: [
+            'Как в TickTick, вы можете в 1 касание отметить эмодзи состояния или короткую мысль при выполнении.',
+            'В настройках это поведение включается переключателем «Спрашивать ощущение при отметке» — или всегда доступно по нажатию на карточку.'
           ]
         },
         cloud: {
@@ -2365,7 +2566,9 @@
             themeMode: 'auto',
             haptics: true,
             sound: true,
-            showMiniHeat: false
+            showMiniHeat: false,
+            promptCheckin: false,
+            collapseDone: false
           },
           habits: [],
           logs: {},
@@ -2444,6 +2647,7 @@
         if (entry.failed === true || entry.status === 'failed') out.failed = true;
         if (Number(entry.value) > 0) out.value = Number(entry.value);
         if (Number(entry.seconds) > 0) out.seconds = Number(entry.seconds);
+        if (Number(entry.mood) >= 1 && Number(entry.mood) <= 5) out.mood = Math.round(Number(entry.mood));
         if (typeof entry.note === 'string' && entry.note.trim()) out.note = entry.note.trim();
         return Object.keys(out).length ? out : null;
       }
@@ -2476,7 +2680,9 @@
             themeMode,
             haptics: s.haptics !== false,
             sound: s.sound !== false,
-            showMiniHeat: Boolean(s.showMiniHeat)
+            showMiniHeat: Boolean(s.showMiniHeat),
+            promptCheckin: Boolean(s.promptCheckin),
+            collapseDone: Boolean(s.collapseDone)
           },
           habits: Array.isArray(parsed.habits) ? parsed.habits.map(normalizeHabit) : [],
           logs: normalizedLogs,
@@ -2553,6 +2759,8 @@
         progressSub: 'overview', // 'overview' | 'path' | 'trophies'
         swipedCardId: null,
         focusTimer: null,        // { habitId, dateKey }
+        ambientMode: 'off',      // 'off' | 'rain' | 'soft' | 'fire'
+        showDoneList: false,
         todayListMode: 'cards',
         timeFilter: 'all',
         sphereFilter: 'all',
@@ -2688,7 +2896,96 @@
         updateTelegramBackButton();
       }
 
+      let ambientNodes = null;
+      function stopAmbientNoise() {
+        if (!ambientNodes) return;
+        try {
+          ambientNodes.gain.gain.setTargetAtTime(0.0001, ambientNodes.ctx.currentTime, 0.08);
+          const src = ambientNodes.source;
+          const lfo = ambientNodes.lfo;
+          setTimeout(() => {
+            try { src.stop(); } catch (_) {}
+            try { if (lfo) lfo.stop(); } catch (_) {}
+          }, 120);
+        } catch (_) {}
+        ambientNodes = null;
+      }
+
+      function startAmbientNoise(mode) {
+        stopAmbientNoise();
+        ui.ambientMode = mode;
+        if (!mode || mode === 'off') return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') sharedAudioCtx = new Ctx();
+          if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+          const ctx = sharedAudioCtx;
+
+          // Генерируем 3-секундный бесшовный буфер мягкого броуновского/розового шума
+          const bufLen = ctx.sampleRate * 3;
+          const buffer = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let lastOut = 0.0;
+          for (let i = 0; i < bufLen; i++) {
+            const white = Math.random() * 2 - 1;
+            if (mode === 'soft') {
+              // Глубокий успокаивающий Brown Noise
+              data[i] = (lastOut + (0.02 * white)) / 1.02;
+              lastOut = data[i];
+              data[i] *= 3.2;
+            } else {
+              // Мягкий Pink-подобный шум для дождя и костра
+              data[i] = (lastOut + (0.08 * white)) / 1.08;
+              lastOut = data[i];
+              data[i] *= 2.1;
+            }
+          }
+
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          if (mode === 'rain') {
+            filter.type = 'bandpass';
+            filter.frequency.value = 1150;
+            filter.Q.value = 0.55;
+          } else if (mode === 'fire') {
+            filter.type = 'lowpass';
+            filter.frequency.value = 420;
+          } else {
+            filter.type = 'lowpass';
+            filter.frequency.value = 640;
+          }
+
+          const gain = ctx.createGain();
+          const targetVol = mode === 'rain' ? 0.085 : mode === 'fire' ? 0.11 : 0.095;
+          gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(targetVol, ctx.currentTime + 0.35);
+
+          let lfo = null;
+          if (mode === 'fire') {
+            // Лёгкое «дыхание» пламени через медленную модуляцию громкости
+            lfo = ctx.createOscillator();
+            const lfoGain = ctx.createGain();
+            lfo.frequency.value = 0.28;
+            lfoGain.gain.value = 0.025;
+            lfo.connect(lfoGain);
+            lfoGain.connect(gain.gain);
+            lfo.start();
+          }
+
+          source.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          source.start();
+          ambientNodes = { ctx, source, gain, lfo };
+        } catch (_) {}
+      }
+
       function closeFocusTimer() {
+        stopAmbientNoise();
         const fr = document.getElementById('focus-root');
         if (fr) {
           fr.classList.add('hidden');
@@ -2803,7 +3100,8 @@
 
       function getDayState(habit, dateKey) {
         const entry = getLog(habit.id, dateKey);
-        const hasNote = Boolean(entry && entry.note && entry.note.trim());
+        const hasNote = Boolean(entry && ((entry.note && entry.note.trim()) || entry.mood));
+        const mood = (entry && entry.mood) ? entry.mood : 0;
         if (entry && entry.skipped) return { state: 'skipped', progress: 0, hasNote };
         if (habit.type === 'check') {
           const done = Boolean(entry && entry.done);
@@ -3176,6 +3474,8 @@
 
         if (!next.note || !String(next.note).trim()) delete next.note;
         else next.note = String(next.note).trim();
+        if (!next.mood || Number(next.mood) < 1 || Number(next.mood) > 5) delete next.mood;
+        else next.mood = Math.round(Number(next.mood));
         if (!next.value || Number(next.value) <= 0) delete next.value;
         if (!next.seconds || Number(next.seconds) <= 0) delete next.seconds;
         if (!next.done) delete next.done;
@@ -3276,6 +3576,7 @@
             haptic('success');
             playTimerDoneSound();
             if (ui.focusTimer && ui.focusTimer.habitId === hid) {
+              stopAmbientNoise();
               const fr = document.getElementById('focus-root');
               if (fr) { fr.classList.add('hidden'); fr.innerHTML = ''; }
               ui.focusTimer = null;
@@ -3416,21 +3717,25 @@
           const running = isTimerRunning(habitId, dateKey);
           const circ = 2 * Math.PI * 108;
           const pct = Math.min(1, elapsed / targetSec);
+          const amb = ui.ambientMode || 'off';
 
           fr.classList.remove('hidden');
           fr.innerHTML = `
             <div class="focus-overlay">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
                 <button type="button" id="fc-minimize" class="pill-btn">↓ Свернуть</button>
-                <span style="font-size:12px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.06em;">Режим фокуса</span>
+                <div class="title-with-q">
+                  <span style="font-size:12px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.06em;">Фокус-сессия</span>
+                  ${qBtn('ambient')}
+                </div>
                 <button type="button" id="fc-manual" class="mini-btn" title="Ввести минуты вручную">✎</button>
               </div>
 
               <div style="text-align:center;margin:auto 0;">
-                <div style="display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:18px;background:${hexToRgba(accent, 0.16)};font-size:26px;margin-bottom:12px;">
+                <div style="display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:18px;background:${hexToRgba(accent, 0.16)};font-size:25px;margin-bottom:10px;">
                   ${escapeHTML(habit.icon)}
                 </div>
-                <h2 style="margin:0 0 26px;font-size:21px;font-weight:800;letter-spacing:-0.02em;">${escapeHTML(habit.name)}</h2>
+                <h2 style="margin:0 0 22px;font-size:20px;font-weight:800;letter-spacing:-0.02em;">${escapeHTML(habit.name)}</h2>
 
                 <div class="focus-ring-box">
                   <svg class="focus-ring-svg" viewBox="0 0 244 244">
@@ -3441,6 +3746,18 @@
                   <div id="focus-clock-digits" class="focus-time-digits tabular">${formatMMSS(remaining)}</div>
                   <div style="margin-top:8px;font-size:12.5px;font-weight:600;color:var(--ink-2);">
                     ${running ? 'Идёт отсчёт…' : 'На паузе'} · цель ${habit.targetValue} мин
+                  </div>
+                </div>
+
+                <!-- Фоновые звуки концентрации в духе TickTick Pomo -->
+                <div>
+                  <div class="ambient-strip">
+                    ${[
+                      { id: 'off',  label: '🔇 Тишина' },
+                      { id: 'rain', label: '🌧 Дождь' },
+                      { id: 'soft', label: '🌊 Поток' },
+                      { id: 'fire', label: '🔥 Костёр' }
+                    ].map(a => `<button type="button" data-amb="${a.id}" class="ambient-chip ${amb === a.id ? 'active' : ''}">${a.label}</button>`).join('')}
                   </div>
                 </div>
               </div>
@@ -3462,9 +3779,24 @@
             closeFocusTimer();
             openTimerManualSheet(habitId, dateKey);
           });
+          document.querySelectorAll('[data-amb]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              haptic('light');
+              const nextMode = btn.dataset.amb;
+              if (nextMode === 'off') stopAmbientNoise();
+              if (running || nextMode === 'off') startAmbientNoise(nextMode);
+              else ui.ambientMode = nextMode;
+              drawFocus();
+            });
+          });
           document.getElementById('fc-toggle')?.addEventListener('click', () => {
-            if (isTimerRunning(habitId, dateKey)) pauseTimer(habitId);
-            else startTimer(habitId, dateKey);
+            if (isTimerRunning(habitId, dateKey)) {
+              pauseTimer(habitId);
+              stopAmbientNoise();
+            } else {
+              startTimer(habitId, dateKey);
+              if (ui.ambientMode && ui.ambientMode !== 'off') startAmbientNoise(ui.ambientMode);
+            }
             drawFocus();
           });
           document.getElementById('fc-finish')?.addEventListener('click', () => {
@@ -3477,11 +3809,177 @@
             });
             haptic('success');
             closeFocusTimer();
-            showToast(`✓ Завершено: ${habit.name}`, snap ? () => restoreDaySnapshot(snap) : null);
+            if (state.settings.promptCheckin) {
+              openQuickCheckinSheet(habitId, dateKey);
+            } else {
+              showToast(`✓ Завершено: ${habit.name}`, snap ? () => restoreDaySnapshot(snap) : null);
+            }
           });
         };
 
         drawFocus();
+      }
+
+      function generateAchievementCardDataURL(opts) {
+        try {
+          const canvas = document.createElement('canvas');
+          const W = 720, H = 900;
+          canvas.width = W;
+          canvas.height = H;
+          const ctx = canvas.getContext('2d');
+
+          // Глубокий тёмный фон в фирменном стиле Mycess
+          const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+          bgGrad.addColorStop(0, '#0B0D13');
+          bgGrad.addColorStop(0.55, '#121824');
+          bgGrad.addColorStop(1, '#0A1312');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Мягкое изумрудно-золотое свечение в центре
+          const accent = opts.accent || '#34D399';
+          const glow = ctx.createRadialGradient(W / 2, 310, 20, W / 2, 310, 320);
+          glow.addColorStop(0, hexToRgba(accent, 0.26));
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, W, H);
+
+          // Внутренняя карточка-рамка
+          const rRect = (x, y, w, h, r) => {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+          };
+
+          rRect(44, 44, W - 88, H - 88, 38);
+          ctx.fillStyle = 'rgba(21, 25, 35, 0.78)';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+          ctx.stroke();
+
+          // Верхний бейдж бренда
+          ctx.fillStyle = '#34D399';
+          ctx.font = '800 22px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('MYCESS · ЦЕЛИ И ПРИВЫЧКИ', W / 2, 118);
+
+          // Крупная иконка достижения
+          ctx.beginPath();
+          ctx.arc(W / 2, 290, 96, 0, Math.PI * 2);
+          ctx.fillStyle = hexToRgba(accent, 0.16);
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = hexToRgba(accent, 0.5);
+          ctx.stroke();
+
+          ctx.font = '92px -apple-system, BlinkMacSystemFont, "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(opts.badgeIcon || '🏆', W / 2, 294);
+          ctx.textBaseline = 'alphabetic';
+
+          // Подзаголовок-тип (КУБОК ЦЕЛИ / ТРОФЕЙ)
+          ctx.fillStyle = '#FBBF24';
+          ctx.font = '800 20px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.fillText(String(opts.kicker || 'ДОСТИЖЕНИЕ').toUpperCase(), W / 2, 448);
+
+          // Главное название
+          ctx.fillStyle = '#F5F7FA';
+          ctx.font = '800 42px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          const title = String(opts.title || 'Моя цель').slice(0, 28);
+          ctx.fillText(title, W / 2, 506);
+
+          // Пояснение
+          ctx.fillStyle = '#98A3B8';
+          ctx.font = '600 24px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.fillText(String(opts.subtitle || ''), W / 2, 554);
+
+          // Нижние 2 плашки статистики (Ранг и Опыт)
+          const stats = computeGlobalStats();
+          const rank = getRankInfo(stats);
+
+          rRect(92, 626, 250, 122, 24);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+          ctx.fill();
+
+          rRect(378, 626, 250, 122, 24);
+          ctx.fill();
+
+          ctx.fillStyle = '#34D399';
+          ctx.font = '800 34px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.fillText(rank.current.name, 217, 684);
+          ctx.fillStyle = '#98A3B8';
+          ctx.font = '600 18px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.fillText('Текущий ранг', 217, 720);
+
+          ctx.fillStyle = '#FBBF24';
+          ctx.font = '800 34px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.fillText(`${rank.xp} XP`, 503, 684);
+          ctx.fillStyle = '#98A3B8';
+          ctx.font = '600 18px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.fillText(`Лучшая серия: ${stats.bestStreak} дн.`, 503, 720);
+
+          ctx.fillStyle = '#647087';
+          ctx.font = '600 18px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.fillText(formatFullRussianDate(getTodayKey()), W / 2, 812);
+
+          return canvas.toDataURL('image/png');
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function openVisualShareSheet(opts) {
+        const dataUrl = generateAchievementCardDataURL(opts);
+        if (!dataUrl) {
+          shareToTelegram(opts.shareText);
+          return;
+        }
+        showSheet(`
+          <div class="sheet-head">
+            <h2 class="sheet-title">Поделиться успехом</h2>
+            <button type="button" id="vs-close" class="mini-btn">✕</button>
+          </div>
+          <img src="${dataUrl}" alt="Карточка достижения" class="share-preview-img" />
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button type="button" id="vs-share-img" class="primary-btn">📤 Отправить карточку</button>
+            <button type="button" id="vs-share-tg" class="secondary-btn">Отправить текстом в чат Telegram</button>
+          </div>
+        `);
+        document.getElementById('vs-close')?.addEventListener('click', closeSheet);
+        document.getElementById('vs-share-tg')?.addEventListener('click', () => {
+          closeSheet();
+          shareToTelegram(opts.shareText);
+        });
+        document.getElementById('vs-share-img')?.addEventListener('click', async () => {
+          try {
+            const res = await fetch(dataUrl);
+            const blob = await res.blob();
+            const file = new File([blob], `mycess-${getTodayKey()}.png`, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], text: opts.shareText });
+              closeSheet();
+              return;
+            }
+            if (!isTgEnv) {
+              const a = document.createElement('a');
+              a.href = dataUrl;
+              a.download = `mycess-${getTodayKey()}.png`;
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              showToast('Карточка сохранена');
+              closeSheet();
+              return;
+            }
+          } catch (_) {}
+          closeSheet();
+          shareToTelegram(opts.shareText);
+        });
       }
 
       function shareToTelegram(text) {
@@ -3767,18 +4265,38 @@
           `;
         }
         if (!hasGoals) {
+          const firstName = tgUser && tgUser.first_name ? `, ${tgUser.first_name}` : '';
+          const starterSubtitles = ['8 стаканов в день', 'Каждый день · 30 дн.', 'Таймер 20 мин', 'Полный отказ · 14 дн.'];
+          const isFirstVisit = !state.onboardingDone;
           return header + calHTML + `
             <section class="px-page ${animClass}">
-              <div class="card" style="padding:26px 20px;text-align:center;" id="tour-target-create">
-                <div style="display:flex;justify-content:center;margin-bottom:14px;">${mycessLogoHTML(60)}</div>
-                <h2 style="margin:0;font-size:19px;font-weight:800;">Чистый лист</h2>
-                <p style="margin:6px auto 18px;max-width:260px;font-size:13.5px;color:var(--ink-2);">
-                  Создайте свою цель или начните с готового шаблона в 1 касание.
+              <div class="card" style="padding:22px 18px;text-align:center;" id="tour-target-create">
+                <div style="display:flex;justify-content:center;margin-bottom:12px;">${mycessLogoHTML(56)}</div>
+                <h2 style="margin:0;font-size:19px;font-weight:800;letter-spacing:-0.02em;">
+                  ${isFirstVisit ? `С чего начнём${escapeHTML(firstName)}?` : 'Чистый лист'}
+                </h2>
+                <p style="margin:5px auto 14px;max-width:290px;font-size:13.5px;color:var(--ink-2);">
+                  Выберите привычку в 1 касание или создайте свою цель.
                 </p>
-                <button type="button" id="empty-create-btn" class="primary-btn" style="max-width:270px;">+ Создать цель</button>
-                <div style="margin-top:20px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-3);margin-bottom:9px;">Быстрый старт</div>
-                <div class="grid-2" style="max-width:360px;margin:0 auto;">
-                  ${QUICK_IDEAS.map((it, idx) => `<button type="button" data-idea-idx="${idx}" class="card" style="padding:11px 10px;font-size:13px;font-weight:600;text-align:left;">${escapeHTML(it.label)}</button>`).join('')}
+
+                <div class="starter-grid" style="max-width:420px;margin:0 auto 12px;">
+                  ${QUICK_IDEAS.map((it, idx) => `
+                    <button type="button" class="starter-card-btn" data-instant-starter="${idx}">
+                      <span style="font-size:21px;flex-shrink:0;">${escapeHTML(it.preset.icon)}</span>
+                      <div style="min-width:0;">
+                        <div class="truncate" style="font-size:13.5px;font-weight:700;color:var(--ink);">${escapeHTML(it.preset.name)}</div>
+                        <div class="truncate" style="font-size:11px;color:var(--ink-2);">${escapeHTML(starterSubtitles[idx] || '30 дней')}</div>
+                      </div>
+                    </button>
+                  `).join('')}
+                </div>
+
+                <div style="max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:8px;">
+                  <button type="button" id="empty-create-btn" class="primary-btn" style="height:48px;">+ Своя цель с нуля</button>
+                  <div class="grid-2">
+                    <button type="button" id="empty-gallery-btn" class="secondary-btn" style="height:42px;font-size:13px;">✨ Каталог (13)</button>
+                    <button type="button" id="empty-tour-btn" class="secondary-btn" style="height:42px;font-size:13px;">Обзорный тур</button>
+                  </div>
                 </div>
               </div>
             </section>
@@ -3832,12 +4350,73 @@
               </div>
             ` : ''}
 
-            ${visible.length === 0
-              ? `<div class="card" style="padding:24px;text-align:center;color:var(--ink-2);font-size:13.5px;">Нет целей по выбранному фильтру</div>`
-              : `<div class="goals-stack desktop-2col" id="goals-sortable-list" data-can-sort="${canDragSort ? '1' : '0'}">${visible.map((h, i) => renderGoalCard(h, dk, i)).join('')}</div>`
-            }
+            ${renderSmartTodayGoalsList(visible, dk, canDragSort)}
           </section>
         `;
+      }
+
+      function renderSmartTodayGoalsList(visible, dk, canDragSort) {
+        if (visible.length === 0) {
+          return `<div class="card" style="padding:24px;text-align:center;color:var(--ink-2);font-size:13.5px;">Нет целей по выбранному фильтру</div>`;
+        }
+
+        // Как в TickTick: если включено сворачивание выполненных, убираем закрытые задачи вниз под аккуратный спойлер
+        let activeItems = visible;
+        let doneItems = [];
+        if (state.settings.collapseDone && ui.tourStep < 0) {
+          activeItems = [];
+          visible.forEach(h => {
+            const st = getDayState(h, dk).state;
+            if (st === 'done' || st === 'skipped') doneItems.push(h);
+            else activeItems.push(h);
+          });
+        }
+
+        // Автоматическая группировка по времени суток (Утро / День / Вечер), если пользователь задал время хотя бы одной цели и выбраны «Все»
+        const hasTimeBuckets = ui.timeFilter === 'all' && activeItems.length >= 3 && activeItems.some(h => h.timeOfDay && h.timeOfDay !== 'any');
+        let mainHTML = '';
+
+        if (activeItems.length === 0 && doneItems.length > 0) {
+          mainHTML = `
+            <div class="card" style="padding:18px;text-align:center;">
+              <div style="font-size:22px;margin-bottom:4px;">🎉</div>
+              <div style="font-size:14.5px;font-weight:800;">Все цели на этот день закрыты!</div>
+            </div>
+          `;
+        } else if (hasTimeBuckets) {
+          const groups = [
+            { id: 'morning', label: '🌅 Утро' },
+            { id: 'day',     label: '☀️ День' },
+            { id: 'evening', label: '🌙 Вечер' },
+            { id: 'any',     label: '🎯 В течение дня' }
+          ];
+          let runIdx = 0;
+          mainHTML = `<div id="goals-sortable-list" data-can-sort="0">` + groups.map(g => {
+            const bucket = activeItems.filter(h => (h.timeOfDay || 'any') === g.id);
+            if (!bucket.length) return '';
+            return `
+              <div class="tod-group-head"><span>${g.label}</span><span>${bucket.length}</span></div>
+              <div class="goals-stack desktop-2col" style="margin-bottom:8px;">
+                ${bucket.map(h => renderGoalCard(h, dk, runIdx++)).join('')}
+              </div>
+            `;
+          }).join('') + `</div>`;
+        } else {
+          mainHTML = `<div class="goals-stack desktop-2col" id="goals-sortable-list" data-can-sort="${canDragSort ? '1' : '0'}">${activeItems.map((h, i) => renderGoalCard(h, dk, i)).join('')}</div>`;
+        }
+
+        let doneSectionHTML = '';
+        if (doneItems.length > 0) {
+          doneSectionHTML = `
+            <button type="button" id="toggle-done-collapse" class="completed-collapse-btn">
+              <span>✓ Выполнено (${doneItems.length})</span>
+              <span style="color:var(--ink-3);">${ui.showDoneList ? '▲' : '▼'}</span>
+            </button>
+            ${ui.showDoneList ? `<div class="goals-stack desktop-2col" style="margin-top:8px;opacity:0.86;">${doneItems.map((h, i) => renderGoalCard(h, dk, i)).join('')}</div>` : ''}
+          `;
+        }
+
+        return mainHTML + doneSectionHTML;
       }
 
       function renderGoalCard(habit, dateKey, idx) {
@@ -3941,7 +4520,7 @@
                       <h3 class="goal-name truncate" style="${done ? 'color:var(--ink);' : ''}">${escapeHTML(habit.name)}</h3>
                       ${reached ? `<span style="font-size:12px;" title="Кубок получен">🏆</span>` : ''}
                       ${habit.isSandbox ? `<span class="sandbox-badge">Пример</span>` : ''}
-                      ${info.hasNote ? `<span style="color:var(--gold);font-size:11px;">✎</span>` : ''}
+                      ${(entry && entry.mood) ? `<span style="font-size:12.5px;" title="Ощущение дня">${MOOD_LEVELS.find(m => m.val === entry.mood)?.icon || ''}</span>` : (entry && entry.note ? `<span style="color:var(--gold);font-size:11px;">✎</span>` : '')}
                     </div>
                     <div class="goal-sub">
                       <span class="truncate tabular" style="${done ? `color:${accent};font-weight:600;` : ''}">${escapeHTML(sub)}</span>
@@ -4591,8 +5170,14 @@
         document.getElementById('tr-close')?.addEventListener('click', closeSheet);
         document.getElementById('tr-ok')?.addEventListener('click', closeSheet);
         document.getElementById('tr-share')?.addEventListener('click', () => {
-          shareToTelegram(`🏅 Я открыл трофей «${t.title}» (+${t.xp} XP) в Mycess!`);
-          closeSheet();
+          openVisualShareSheet({
+            badgeIcon: '🏅',
+            kicker: `Трофей · +${t.xp} XP`,
+            title: t.title,
+            subtitle: t.cond,
+            accent: '#FBBF24',
+            shareText: `🏅 Я открыл трофей «${t.title}» (+${t.xp} XP) в Mycess!`
+          });
         });
       }
 
@@ -4674,6 +5259,14 @@
           elig30 += s30.eligible;
         }
         const rate30 = elig30 > 0 ? Math.round((done30 / elig30) * 100) : 0;
+        let prevDone30 = 0, prevElig30 = 0;
+        for (let i = 30; i < 60; i++) {
+          const sp = getDaySummary(addDays(todayKey, -i));
+          prevDone30 += sp.done;
+          prevElig30 += sp.eligible;
+        }
+        const prevRate30 = prevElig30 > 0 ? Math.round((prevDone30 / prevElig30) * 100) : 0;
+        const rateDelta = rate30 - prevRate30;
 
         const start12 = addDays(getMondayOfWeek(todayKey), -11 * 7);
         const inspectedDate = ui.selectedHeatDate || todayKey;
@@ -4715,7 +5308,13 @@
             <div class="kpi-grid-4" id="tour-target-analytics">
               <div class="card kpi-card"><div class="kpi-val tabular">${stats.bestStreak}</div><div class="kpi-lbl">Лучшая серия</div></div>
               <div class="card kpi-card"><div class="kpi-val tabular">${stats.totalDone}</div><div class="kpi-lbl">Выполнено</div></div>
-              <div class="card kpi-card"><div class="kpi-val tabular" style="color:var(--gold);">${rate30}%</div><div class="kpi-lbl">За 30 дней</div></div>
+              <div class="card kpi-card">
+                <div style="display:flex;align-items:baseline;gap:6px;">
+                  <div class="kpi-val tabular" style="color:var(--gold);">${rate30}%</div>
+                  ${prevElig30 >= 3 ? `<span class="tabular" style="font-size:11px;font-weight:700;color:${rateDelta >= 0 ? 'var(--primary)' : 'var(--danger)'};">${rateDelta >= 0 ? '+' : ''}${rateDelta}%</span>` : ''}
+                </div>
+                <div class="kpi-lbl">За 30 дней</div>
+              </div>
               <div class="card kpi-card"><div class="kpi-val tabular" style="color:var(--primary);">${avgStrength}%</div><div class="kpi-lbl">Средняя сила</div></div>
             </div>
 
@@ -4820,6 +5419,14 @@
               <div class="settings-row">
                 <div style="font-size:14px;font-weight:700;">Звук таймера</div>
                 <button type="button" id="set-sound" class="switch-btn ${state.settings.sound ? 'on' : ''}"></button>
+              </div>
+              <div class="settings-row">
+                <div style="font-size:14px;font-weight:700;">Сворачивать выполненные</div>
+                <button type="button" id="set-collapsedone" class="switch-btn ${state.settings.collapseDone ? 'on' : ''}"></button>
+              </div>
+              <div class="settings-row">
+                <div class="title-with-q"><span style="font-size:14px;font-weight:700;">Спрашивать ощущение</span>${qBtn('checkin')}</div>
+                <button type="button" id="set-promptcheckin" class="switch-btn ${state.settings.promptCheckin ? 'on' : ''}"></button>
               </div>
               <div class="settings-row">
                 <div style="font-size:14px;font-weight:700;">Мини-график 14 дней</div>
@@ -5386,6 +5993,90 @@
         [/рисов|творч|музык|дизайн|писат/i, '🎨']
       ];
 
+      // Умное распознавание параметров прямо из названия (как Smart Recognition в TickTick)
+      function parseSmartGoalInput(rawText) {
+        const text = String(rawText || '').trim();
+        if (text.length < 3) return null;
+        const patch = {};
+        const labels = [];
+
+        // 1. Таймер: "20 мин", "15 минут", "1 час"
+        const mMin = text.match(/(?:^|\s)(\d{1,3})\s*(?:мин(?:ут[аы]?)?|м)(?:\s|$|[.,])/i);
+        const mHour = text.match(/(?:^|\s)(\d{1,2})\s*час(?:а|ов)?(?:\s|$|[.,])/i);
+        if (mMin) {
+          const mins = Math.max(1, Math.min(600, Number(mMin[1])));
+          patch.type = 'timer';
+          patch.targetValue = mins;
+          labels.push(`⏱ ${mins} мин`);
+        } else if (mHour) {
+          const mins = Math.max(1, Math.min(600, Number(mHour[1]) * 60));
+          patch.type = 'timer';
+          patch.targetValue = mins;
+          labels.push(`⏱ ${mins} мин`);
+        }
+
+        // 2. Счётчик: "8 стаканов", "10 страниц", "10000 шагов", "20 отжиманий", "2 литра"
+        if (!patch.type) {
+          const mCnt = text.match(/(?:^|\s)(\d{1,5})\s*(стакан(?:а|ов)?|страниц[аы]?|стр\.?|шаг(?:а|ов)?|раз(?:а)?(?!\s*в\s*нед)|отжимани[йя]|приседани[йя]|литр(?:а|ов)?|л|км|порци[ийя])(?:\s|$|[.,])/i);
+          if (mCnt) {
+            const val = Math.max(1, Number(mCnt[1]));
+            const unit = mCnt[2].toLowerCase();
+            patch.type = 'counter';
+            patch.targetValue = val;
+            patch.unit = unit;
+            patch.step = val >= 1000 ? 500 : 1;
+            labels.push(`123 ${val} ${unit}`);
+          }
+        }
+
+        // 3. Полный отказ: начинается с "Без ..." или "Не курить / Не есть..."
+        if (!patch.type && /^(?:без\s+\S+|отказ\s+от\s+\S+|не\s+(?:курить|пить|есть|скроллить|сидеть))/i.test(text)) {
+          patch.type = 'avoid';
+          patch.limitMode = 'zero';
+          patch.targetValue = 0;
+          patch.autoPass = true;
+          labels.push('⊘ Полный отказ');
+        }
+
+        // 4. Расписание: "3 раза в неделю" / "через день"
+        const mWk = text.match(/([1-7])\s*раз(?:а)?\s*в\s*нед(?:елю|\.)?/i);
+        if (mWk) {
+          patch.schedule = 'weekly_n';
+          patch.weeklyTarget = Number(mWk[1]);
+          labels.push(`${patch.weeklyTarget} раз/нед.`);
+        } else if (/через\s+день/i.test(text)) {
+          patch.schedule = 'every_n';
+          patch.intervalDays = 2;
+          labels.push('Каждые 2 дн.');
+        } else if (/по\s+будням|в\s+будни/i.test(text)) {
+          patch.schedule = 'weekdays';
+          patch.weekdays = [1, 2, 3, 4, 5];
+          labels.push('Пн–Пт');
+        }
+
+        // 5. Время суток: "утром" / "днём" / "вечером"
+        if (/(?:^|\s)(?:утром|с\s+утра)(?:\s|$)/i.test(text)) {
+          patch.timeOfDay = 'morning';
+          labels.push('🌅 Утро');
+        } else if (/(?:^|\s)(?:вечером|перед\s+сном|на\s+ночь)(?:\s|$)/i.test(text)) {
+          patch.timeOfDay = 'evening';
+          labels.push('🌙 Вечер');
+        } else if (/(?:^|\s)дн[её]м(?:\s|$)/i.test(text)) {
+          patch.timeOfDay = 'day';
+          labels.push('☀️ День');
+        }
+
+        // 6. Напоминание: "в 08:30" или "в 9:00"
+        const mTime = text.match(/(?:^|\s)в\s*([01]?\d|2[0-3]):([0-5]\d)(?:\s|$)/i);
+        if (mTime) {
+          patch.reminderTime = `${String(mTime[1]).padStart(2, '0')}:${mTime[2]}`;
+          labels.push(`⏰ ${patch.reminderTime}`);
+        }
+
+        if (!labels.length) return null;
+        return { patch, summary: labels.join(' · ') };
+      }
+
       function openGoalForm(habitId, preset = null) {
         const existing = habitId ? state.habits.find(h => h.id === habitId) : null;
         const hasNonDefaultAdv = existing ? (
@@ -5474,6 +6165,12 @@
               <button type="button" id="gf-close" class="mini-btn">✕</button>
             </div>
             <form id="goal-form" class="form-stack">
+              ${!existing ? `
+                <button type="button" id="gf-open-gallery" class="gallery-trigger-row">
+                  <span>✨ Выбрать из каталога привычек</span>
+                  <span>→</span>
+                </button>
+              ` : ''}
               <div>
                 <label class="field-label">Иконка и название</label>
                 <div class="name-icon-row">
@@ -5481,8 +6178,9 @@
                     <span id="gf-icon-preview">${escapeHTML(draft.icon)}</span>
                     <span class="quick-color-pip" style="background:${draft.color};"></span>
                   </button>
-                  <input id="gf-name" type="text" maxlength="50" class="field-input" placeholder="Например: Пить воду, Чтение" value="${escapeHTML(draft.name)}" required />
+                  <input id="gf-name" type="text" maxlength="50" class="field-input" placeholder="Напр.: Чтение 20 мин вечером" value="${escapeHTML(draft.name)}" required />
                 </div>
+                <div id="gf-nlp-host"></div>
               </div>
 
               ${draft.showStyleTray ? `
@@ -5570,9 +6268,33 @@
             if (rem) draft.reminderTime = rem.value || '';
           };
 
-          // Умный автоподбор иконки по названию (без потери фокуса ввода)
+          // Умный автоподбор иконки + NLP-распознавание параметров из текста (в духе TickTick)
+          let currentNlp = null;
+          const updateNlpBanner = () => {
+            const host = document.getElementById('gf-nlp-host');
+            if (!host) return;
+            const parsed = (!existing && !draft.nlpApplied) ? parseSmartGoalInput(draft.name) : null;
+            currentNlp = parsed;
+            if (!parsed) { host.innerHTML = ''; return; }
+            host.innerHTML = `
+              <div class="smart-nlp-pill">
+                <span class="truncate">✨ Распознано: <strong>${escapeHTML(parsed.summary)}</strong></span>
+                <button type="button" id="gf-nlp-apply" class="smart-nlp-apply">Применить</button>
+              </div>
+            `;
+            document.getElementById('gf-nlp-apply')?.addEventListener('click', () => {
+              if (!currentNlp) return;
+              sync();
+              Object.assign(draft, currentNlp.patch);
+              draft.nlpApplied = true;
+              haptic('medium');
+              renderForm();
+            });
+          };
+
           document.getElementById('gf-name')?.addEventListener('input', (ev) => {
             draft.name = ev.target.value;
+            draft.nlpApplied = false;
             if (!draft.iconManual) {
               for (const [rx, em] of AUTO_EMOJI_RULES) {
                 if (rx.test(draft.name)) {
@@ -5583,9 +6305,12 @@
                 }
               }
             }
+            updateNlpBanner();
           });
+          updateNlpBanner();
 
           document.getElementById('gf-close')?.addEventListener('click', closeSheet);
+          document.getElementById('gf-open-gallery')?.addEventListener('click', () => { haptic('light'); openHabitGallerySheet(); });
           document.getElementById('gf-style-btn')?.addEventListener('click', () => {
             sync();
             draft.showStyleTray = !draft.showStyleTray;
@@ -5722,6 +6447,100 @@
         );
       }
 
+      function openHabitGallerySheet() {
+        let activeCat = HABIT_GALLERY[0].cat;
+        const drawGallery = () => {
+          const group = HABIT_GALLERY.find(g => g.cat === activeCat) || HABIT_GALLERY[0];
+          showSheet(`
+            <div class="sheet-head">
+              <h2 class="sheet-title">Каталог привычек</h2>
+              <button type="button" id="gal-close" class="mini-btn">✕</button>
+            </div>
+            <div class="filter-strip no-scrollbar" style="margin-bottom:12px;">
+              ${HABIT_GALLERY.map(g => `<button type="button" data-gal-cat="${g.cat}" class="pill-btn ${g.cat === activeCat ? 'active' : ''}">${g.label}</button>`).join('')}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+              ${group.items.map((it, idx) => `
+                <button type="button" class="gallery-item-btn" data-gal-pick="${idx}">
+                  <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+                    <span style="width:38px;height:38px;border-radius:12px;background:${hexToRgba(it.preset.color, 0.16)};display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">${escapeHTML(it.preset.icon)}</span>
+                    <div style="min-width:0;">
+                      <div class="truncate" style="font-size:14px;font-weight:700;color:var(--ink);">${escapeHTML(it.name)}</div>
+                      <div class="truncate" style="font-size:12px;color:var(--ink-2);">${escapeHTML(it.sub)}</div>
+                    </div>
+                  </div>
+                  <span style="font-size:12px;font-weight:700;color:var(--primary);flex-shrink:0;">Выбрать</span>
+                </button>
+              `).join('')}
+            </div>
+            <button type="button" id="gal-custom" class="secondary-btn">← Своя цель с нуля</button>
+          `);
+          document.getElementById('gal-close')?.addEventListener('click', closeSheet);
+          document.getElementById('gal-custom')?.addEventListener('click', () => openGoalForm(null));
+          document.querySelectorAll('[data-gal-cat]').forEach(b => b.addEventListener('click', () => {
+            haptic('light');
+            activeCat = b.dataset.galCat;
+            drawGallery();
+          }));
+          document.querySelectorAll('[data-gal-pick]').forEach(b => b.addEventListener('click', () => {
+            haptic('light');
+            const picked = group.items[Number(b.dataset.galPick)];
+            if (picked) openGoalForm(null, picked.preset);
+          }));
+        };
+        drawGallery();
+      }
+
+      // Лёгкий журнал отметки в духе TickTick Habit Log (5 эмодзи + короткая мысль)
+      function openQuickCheckinSheet(habitId, dateKey) {
+        const habit = getActiveHabits().find(h => h.id === habitId);
+        if (!habit) return;
+        const entry = getLog(habitId, dateKey);
+        let pickedMood = (entry && entry.mood) ? entry.mood : 0;
+
+        const drawCheckin = () => {
+          const curNote = document.getElementById('qc-note') ? document.getElementById('qc-note').value : ((entry && entry.note) || '');
+          showSheet(`
+            <div class="sheet-head">
+              <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                <span style="font-size:20px;">${escapeHTML(habit.icon)}</span>
+                <h2 class="sheet-title truncate">Как всё прошло?</h2>
+              </div>
+              <button type="button" id="qc-skip" class="mini-btn">✕</button>
+            </div>
+            <div class="form-stack" style="gap:12px;">
+              <div class="mood-picker-row">
+                ${MOOD_LEVELS.map(m => `
+                  <button type="button" class="mood-btn ${pickedMood === m.val ? 'active' : ''}" data-qc-mood="${m.val}" title="${escapeHTML(m.label)}">
+                    ${m.icon}
+                  </button>
+                `).join('')}
+              </div>
+              <input id="qc-note" type="text" maxlength="160" class="field-input" placeholder="Короткая мысль или итог (необязательно)" value="${escapeHTML(curNote)}" />
+              <button type="button" id="qc-save" class="primary-btn" style="height:46px;">Сохранить</button>
+            </div>
+          `);
+          document.getElementById('qc-skip')?.addEventListener('click', closeSheet);
+          document.querySelectorAll('[data-qc-mood]').forEach(b => b.addEventListener('click', () => {
+            haptic('light');
+            const v = Number(b.dataset.qcMood);
+            pickedMood = pickedMood === v ? 0 : v;
+            drawCheckin();
+          }));
+          document.getElementById('qc-save')?.addEventListener('click', () => {
+            const noteVal = (document.getElementById('qc-note')?.value || '').trim();
+            updateLog(habitId, dateKey, e => {
+              e.mood = pickedMood;
+              e.note = noteVal;
+            });
+            haptic('light');
+            closeSheet();
+            render();
+          });
+        };
+        drawCheckin();
+      }
+
       function openDayDetailSheet(habitId, dateKey) {
         const habit = getActiveHabits().find(h => h.id === habitId);
         if (!habit) return;
@@ -5729,59 +6548,94 @@
         const entry = getLog(habitId, dateKey);
         const isSkipped = info.state === 'skipped';
         const isFailed = info.state === 'failed';
+        let pickedMood = (entry && entry.mood) ? entry.mood : 0;
 
-        showSheet(`
-          <div class="sheet-head">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <div class="goal-icon" style="background:${hexToRgba(habit.color, 0.16)};">${escapeHTML(habit.icon)}</div>
-              <div style="min-width:0;"><h2 class="sheet-title truncate">${escapeHTML(habit.name)}</h2><div style="font-size:12px;color:var(--ink-2);">${escapeHTML(formatHeaderDate(dateKey))}</div></div>
-            </div>
-            <button type="button" id="dd-close" class="mini-btn">✕</button>
-          </div>
-          <div class="form-stack" style="gap:10px;">
-            <div style="display:flex;gap:8px;align-items:center;">
-              <button type="button" id="dd-skip" class="secondary-btn ${isSkipped ? 'frost' : ''}" style="flex:1;">${isSkipped ? 'Снять пропуск ❄️' : 'Пропуск ❄️'}</button>
-              ${qBtn('freeze')}
-            </div>
-            ${habit.type === 'timer' && !habit.isSandbox ? `<button type="button" id="dd-timer-manual" class="secondary-btn">⏱ Ввести минуты</button>` : ''}
-            ${habit.type === 'avoid' && habit.targetValue === 0 ? `<button type="button" id="dd-fail" class="secondary-btn ${isFailed ? '' : 'danger'}">${isFailed ? 'Отменить срыв' : 'Отметить срыв'}</button>` : ''}
-            <button type="button" id="dd-path" class="secondary-btn gold">Путь к кубку 🏆</button>
-            <div>
-              <label class="field-label">Заметка</label>
-              <textarea id="dd-note" rows="2" maxlength="240" class="field-textarea" placeholder="Короткая мысль...">${escapeHTML((entry && entry.note) || '')}</textarea>
-            </div>
-            <button type="button" id="dd-save-note" class="primary-btn" style="height:46px;">Сохранить заметку</button>
-            ${!habit.isSandbox ? `
-              <div class="grid-2">
-                <button type="button" id="dd-edit" class="secondary-btn">Изменить</button>
-                <button type="button" id="dd-del" class="secondary-btn danger">Удалить</button>
+        const drawDetail = () => {
+          const curNote = document.getElementById('dd-note') ? document.getElementById('dd-note').value : ((entry && entry.note) || '');
+          showSheet(`
+            <div class="sheet-head">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <div class="goal-icon" style="background:${hexToRgba(habit.color, 0.16)};">${escapeHTML(habit.icon)}</div>
+                <div style="min-width:0;"><h2 class="sheet-title truncate">${escapeHTML(habit.name)}</h2><div style="font-size:12px;color:var(--ink-2);">${escapeHTML(formatHeaderDate(dateKey))}</div></div>
               </div>
-            ` : ''}
-          </div>
-        `);
+              <button type="button" id="dd-close" class="mini-btn">✕</button>
+            </div>
+            <div class="form-stack" style="gap:11px;">
+              <div>
+                <div class="title-with-q" style="margin-bottom:6px;"><label class="field-label" style="margin:0;">Ощущение и заметка</label>${qBtn('checkin')}</div>
+                <div class="mood-picker-row" style="margin-bottom:8px;">
+                  ${MOOD_LEVELS.map(m => `
+                    <button type="button" class="mood-btn ${pickedMood === m.val ? 'active' : ''}" data-dd-mood="${m.val}" title="${escapeHTML(m.label)}">
+                      ${m.icon}
+                    </button>
+                  `).join('')}
+                </div>
+                <textarea id="dd-note" rows="2" maxlength="240" class="field-textarea" placeholder="Короткая мысль или результат дня...">${escapeHTML(curNote)}</textarea>
+              </div>
+              <button type="button" id="dd-save-note" class="primary-btn" style="height:46px;">Сохранить запись</button>
 
-        document.getElementById('dd-close')?.addEventListener('click', closeSheet);
-        document.getElementById('dd-skip')?.addEventListener('click', () => {
-          if (isTimerRunning(habitId, dateKey)) pauseTimer(habitId);
-          updateLog(habitId, dateKey, e => { if (isSkipped) delete e.skipped; else { e.skipped = true; delete e.done; delete e.failed; } });
-          closeSheet(); render();
-        });
-        document.getElementById('dd-timer-manual')?.addEventListener('click', () => openTimerManualSheet(habitId, dateKey));
-        document.getElementById('dd-fail')?.addEventListener('click', () => {
-          updateLog(habitId, dateKey, e => {
-            delete e.skipped;
-            if (isFailed) delete e.failed;
-            else { e.failed = true; delete e.done; }
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" id="dd-skip" class="secondary-btn ${isSkipped ? 'frost' : ''}" style="flex:1;">${isSkipped ? 'Снять пропуск ❄️' : 'Пропуск ❄️'}</button>
+                ${qBtn('freeze')}
+              </div>
+              ${habit.type === 'timer' && !habit.isSandbox ? `
+                <div class="grid-2">
+                  <button type="button" id="dd-open-focus" class="secondary-btn">▶ Фокус-таймер</button>
+                  <button type="button" id="dd-timer-manual" class="secondary-btn">⏱ Ввести мин.</button>
+                </div>
+              ` : ''}
+              ${habit.type === 'avoid' && habit.targetValue === 0 ? `<button type="button" id="dd-fail" class="secondary-btn ${isFailed ? '' : 'danger'}">${isFailed ? 'Отменить срыв' : 'Отметить срыв'}</button>` : ''}
+              <button type="button" id="dd-path" class="secondary-btn gold">Маршрут к кубку 🏆</button>
+              ${!habit.isSandbox ? `
+                <div class="grid-2">
+                  <button type="button" id="dd-edit" class="secondary-btn">Изменить</button>
+                  <button type="button" id="dd-del" class="secondary-btn danger">Удалить</button>
+                </div>
+              ` : ''}
+            </div>
+          `);
+
+          document.getElementById('dd-close')?.addEventListener('click', closeSheet);
+          document.querySelectorAll('[data-dd-mood]').forEach(b => b.addEventListener('click', () => {
+            haptic('light');
+            const v = Number(b.dataset.ddMood);
+            pickedMood = pickedMood === v ? 0 : v;
+            drawDetail();
+          }));
+          document.getElementById('dd-save-note')?.addEventListener('click', () => {
+            const noteVal = (document.getElementById('dd-note')?.value || '').trim();
+            updateLog(habitId, dateKey, e => {
+              e.mood = pickedMood;
+              e.note = noteVal;
+            });
+            closeSheet();
+            showToast('Сохранено');
+            render();
           });
-          closeSheet(); render();
-        });
-        document.getElementById('dd-path')?.addEventListener('click', () => { closeSheet(); switchTab('path', { pathHabitId: habitId }); });
-        document.getElementById('dd-save-note')?.addEventListener('click', () => {
-          updateLog(habitId, dateKey, e => { e.note = (document.getElementById('dd-note')?.value || '').trim(); });
-          closeSheet(); showToast('Сохранено'); render();
-        });
-        document.getElementById('dd-edit')?.addEventListener('click', () => openGoalForm(habitId));
-        document.getElementById('dd-del')?.addEventListener('click', () => deleteHabitSafely(habitId));
+          document.getElementById('dd-skip')?.addEventListener('click', () => {
+            if (isTimerRunning(habitId, dateKey)) pauseTimer(habitId);
+            updateLog(habitId, dateKey, e => { if (isSkipped) delete e.skipped; else { e.skipped = true; delete e.done; delete e.failed; } });
+            closeSheet(); render();
+          });
+          document.getElementById('dd-open-focus')?.addEventListener('click', () => {
+            closeSheet();
+            openFocusTimer(habitId, dateKey);
+          });
+          document.getElementById('dd-timer-manual')?.addEventListener('click', () => openTimerManualSheet(habitId, dateKey));
+          document.getElementById('dd-fail')?.addEventListener('click', () => {
+            updateLog(habitId, dateKey, e => {
+              delete e.skipped;
+              if (isFailed) delete e.failed;
+              else { e.failed = true; delete e.done; }
+            });
+            closeSheet(); render();
+          });
+          document.getElementById('dd-path')?.addEventListener('click', () => { closeSheet(); switchTab('path', { pathHabitId: habitId }); });
+          document.getElementById('dd-edit')?.addEventListener('click', () => openGoalForm(habitId));
+          document.getElementById('dd-del')?.addEventListener('click', () => deleteHabitSafely(habitId));
+        };
+
+        drawDetail();
       }
 
       function openExactValueSheet(habitId, dateKey) {
@@ -5886,7 +6740,7 @@
       }
 
       function exportCSV() {
-        const rows = [['Дата', 'Цель', 'Сфера', 'Статус', 'Значение', 'Заметка']];
+        const rows = [['Дата', 'Цель', 'Сфера', 'Статус', 'Значение', 'Ощущение', 'Заметка']];
         Object.keys(state.logs).sort().forEach(dk => {
           Object.entries(state.logs[dk]).forEach(([hid, ent]) => {
             const h = state.habits.find(x => x.id === hid);
@@ -5895,7 +6749,8 @@
             const valCell = h.type === 'timer'
               ? (ent.seconds ? `${Math.round(ent.seconds / 60)} мин (${ent.seconds}с)` : '')
               : (ent.value || '');
-            rows.push([dk, h.name, sp ? sp.label : '', getDayState(h, dk).state, valCell, ent.note || '']);
+            const moodObj = ent.mood ? MOOD_LEVELS.find(m => m.val === ent.mood) : null;
+            rows.push([dk, h.name, sp ? sp.label : '', getDayState(h, dk).state, valCell, moodObj ? `${moodObj.icon} ${moodObj.label}` : '', ent.note || '']);
           });
         });
         downloadFile('\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n'), `mycess-export-${getTodayKey()}.csv`, 'text/csv;charset=utf-8');
@@ -5986,6 +6841,7 @@
           state.settings.themeMode = resolveEffectiveTheme() === 'dark' ? 'light' : 'dark';
           saveState(); applyTheme(); haptic('light'); render(); return;
         }
+        if (t.closest('#toggle-done-collapse')) { haptic('light'); ui.showDoneList = !ui.showDoneList; render(); return; }
         if (t.closest('#toggle-grid-btn')) {
           ui.todayListMode = ui.todayListMode === 'cards' ? 'grid' : 'cards';
           render(); return;
@@ -6031,10 +6887,31 @@
           ui.sphereFilter = ui.sphereFilter === sid ? 'all' : sid;
           render(); return;
         }
-        if (t.closest('#empty-create-btn') || t.closest('#path-create-btn')) { openGoalForm(null); return; }
-
-        const ideaBtn = t.closest('[data-idea-idx]');
-        if (ideaBtn) { openGoalForm(null, QUICK_IDEAS[Number(ideaBtn.dataset.ideaIdx)].preset); return; }
+        const instantStarterBtn = t.closest('[data-instant-starter]');
+        if (instantStarterBtn) {
+          createInstantStarterGoal(Number(instantStarterBtn.dataset.instantStarter));
+          return;
+        }
+        if (t.closest('#empty-gallery-btn')) {
+          state.onboardingDone = true;
+          saveState();
+          haptic('light');
+          openHabitGallerySheet();
+          return;
+        }
+        if (t.closest('#empty-tour-btn')) {
+          state.onboardingDone = true;
+          state.tutorialChoice = 'accepted';
+          saveState();
+          haptic('light');
+          startSpotlightTour();
+          return;
+        }
+        if (t.closest('#empty-create-btn') || t.closest('#path-create-btn')) {
+          if (!state.onboardingDone) { state.onboardingDone = true; saveState(); }
+          openGoalForm(null);
+          return;
+        }
 
         const gridDot = t.closest('[data-grid-dot]');
         if (gridDot) {
@@ -6061,6 +6938,10 @@
           haptic(ui.tourStep === 2 || nextDone ? 'success' : 'light');
           render();
           if (ui.tourStep === 2) { showTourStep(); return; }
+          if (nextDone && state.settings.promptCheckin && !h.isSandbox) {
+            openQuickCheckinSheet(id, dk);
+            return;
+          }
           if (snap && !ui.celebratedJustNow) {
             showToast(nextDone ? `✓ Выполнено: ${h.name}` : `Отметка снята: ${h.name}`, () => restoreDaySnapshot(snap));
           }
@@ -6084,6 +6965,10 @@
           });
           haptic(reachedJustNow ? 'success' : 'light');
           render();
+          if (reachedJustNow && state.settings.promptCheckin) {
+            openQuickCheckinSheet(id, dk);
+            return;
+          }
           if (reachedJustNow && snap && !ui.celebratedJustNow) {
             showToast(`✓ Дневная цель закрыта: ${h.name}`, () => restoreDaySnapshot(snap));
           }
@@ -6180,7 +7065,16 @@
         if (shareCupBtn) {
           const [hid, gdays] = shareCupBtn.dataset.shareCup.split('|');
           const h = state.habits.find(x => x.id === hid);
-          if (h) shareToTelegram(`🏆 Я получил Кубок за цель «${h.name}» (${gdays} дн.) в Mycess!`);
+          if (h) {
+            openVisualShareSheet({
+              badgeIcon: h.icon || '🏆',
+              kicker: 'Кубок цели получен',
+              title: h.name,
+              subtitle: `Пройдена дистанция ${gdays} дн.`,
+              accent: h.color || '#34D399',
+              shareText: `🏆 Я получил Кубок за цель «${h.name}» (${gdays} дн.) в Mycess!`
+            });
+          }
           return;
         }
 
@@ -6201,6 +7095,8 @@
           if (state.settings.sound) playTimerDoneSound();
           saveState(); render(); return;
         }
+        if (t.closest('#set-collapsedone')) { state.settings.collapseDone = !state.settings.collapseDone; saveState(); render(); return; }
+        if (t.closest('#set-promptcheckin')) { state.settings.promptCheckin = !state.settings.promptCheckin; saveState(); render(); return; }
         if (t.closest('#set-miniheat')) { state.settings.showMiniHeat = !state.settings.showMiniHeat; saveState(); render(); return; }
         if (t.closest('#btn-add-home')) { try { tg.addToHomeScreen(); } catch (_) {} return; }
         if (t.closest('#btn-restart-tour')) { startSpotlightTour(); return; }
@@ -6280,8 +7176,9 @@
       applyTheme();
       render();
       syncWithCloud(false).then(() => {
-        if (!state.onboardingDone) {
-          openWelcomeOnboardingModal();
+        if (!state.onboardingDone && state.habits.length > 0) {
+          state.onboardingDone = true;
+          saveState();
         }
       });
     })();
