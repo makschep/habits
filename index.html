@@ -199,7 +199,7 @@
       border-top: 1px solid var(--border);
       padding: 7px 4px calc(9px + var(--safe-bottom));
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(3, 1fr);
     }
 
     .nav-btn {
@@ -1251,7 +1251,7 @@
     .tour-arrow.bottom { bottom: -8px; transform: rotate(225deg); }
     .tour-progress-bar {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 4px;
       margin-bottom: 12px;
     }
@@ -1645,6 +1645,156 @@
     .boot-logo-pulse {
       animation: gentlePulse 1.5s ease-in-out infinite;
     }
+
+    /* =========================================================================
+       14. OPTIMAL INTUITIVE UX: 3 ВКЛАДКИ, СВАЙП КАРТОЧЕК, UNDO И ФОКУС-ТАЙМЕР
+       ========================================================================= */
+    .progress-seg-wrap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 15px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+    .progress-seg-btn {
+      height: 36px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+    .progress-seg-btn:active { transform: scale(0.97); }
+    .progress-seg-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Свайп карточки влево (быстрые действия как в Telegram) */
+    .goal-swipe-wrap {
+      position: relative;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+    .goal-swipe-actions {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 136px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px 4px 4px 8px;
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+    }
+    .goal-swipe-wrap.swiped .goal-swipe-actions,
+    .goal-swipe-wrap.swiping .goal-swipe-actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .swipe-act-btn {
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      transition: transform 0.12s ease;
+    }
+    .swipe-act-btn:active { transform: scale(0.93); }
+    .swipe-act-btn.frost {
+      background: var(--frost-soft);
+      color: var(--frost);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .swipe-act-btn.edit {
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+    }
+    .goal-swipe-wrap > .goal-card {
+      position: relative;
+      z-index: 2;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, opacity 0.18s ease;
+    }
+    .goal-swipe-wrap.swiping > .goal-card {
+      transition: none !important;
+    }
+    .goal-swipe-wrap.swiped > .goal-card {
+      transform: translateX(-136px);
+    }
+
+    /* Toast с кнопкой «Отменить» */
+    .toast-pill.with-undo {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px 10px 16px;
+    }
+    .toast-undo-btn {
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: var(--primary-ink);
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: transform 0.12s ease;
+    }
+    .toast-undo-btn:active { transform: scale(0.93); }
+
+    /* Чистый полноэкранный Фокус-таймер */
+    .focus-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 88;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(18px + var(--safe-top)) 22px calc(26px + var(--safe-bottom));
+      animation: fadeIn 0.18s ease;
+    }
+    .focus-ring-box {
+      position: relative;
+      width: 244px;
+      height: 244px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .focus-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+    .focus-time-digits {
+      font-size: 48px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
   </style>
 </head>
 <body>
@@ -1673,6 +1823,7 @@
 
   <!-- Модальные шторки, Spotlight-тур и Toast -->
   <div id="modal-root" class="hidden"></div>
+  <div id="focus-root" class="hidden"></div>
   <div id="help-root" class="hidden"></div>
   <div id="tour-root" class="hidden"></div>
   <div id="toast-root" class="toast-host"></div>
@@ -1983,7 +2134,7 @@
           title: 'Экран «Сегодня»',
           items: [
             'Отмечайте выполнение в 1 касание справа на карточке.',
-            'Нажмите на саму карточку, чтобы оставить заметку или включить «Пропуск ❄️».',
+            'Смахните карточку влево для быстрого «Пропуска ❄️» или редактирования, либо нажмите на неё для заметки.',
             'Удерживайте карточку пальцем (долгое нажатие), чтобы поменять порядок целей.',
             'Свайпайте календарь влево/вправо или нажмите на месяц для выбора года.'
           ]
@@ -2399,6 +2550,9 @@
       const nowInit = new Date();
       const ui = {
         tab: 'today',
+        progressSub: 'overview', // 'overview' | 'path' | 'trophies'
+        swipedCardId: null,
+        focusTimer: null,        // { habitId, dateKey }
         todayListMode: 'cards',
         timeFilter: 'all',
         sphereFilter: 'all',
@@ -2418,6 +2572,7 @@
         justDraggedUntil: 0,
         tourStep: -1,
         tourStep3Done: false,
+        celebratedJustNow: false,
         toastTimer: null
       };
 
@@ -2533,10 +2688,21 @@
         updateTelegramBackButton();
       }
 
+      function closeFocusTimer() {
+        const fr = document.getElementById('focus-root');
+        if (fr) {
+          fr.classList.add('hidden');
+          fr.innerHTML = '';
+        }
+        ui.focusTimer = null;
+        updateTelegramBackButton();
+        render();
+      }
+
       function updateTelegramBackButton() {
         if (!tg || !isTgVersion('6.1') || !tg.BackButton) return;
         try {
-          if (ui.helpOpen || ui.modalOpen || ui.tourStep >= 0) tg.BackButton.show();
+          if (ui.helpOpen || ui.modalOpen || ui.focusTimer || ui.tourStep >= 0) tg.BackButton.show();
           else tg.BackButton.hide();
         } catch (_) {}
       }
@@ -2547,6 +2713,7 @@
             if (ui.helpOpen) closeHelpPopover();
             else if (ui.tourStep >= 0) finishTour(true);
             else if (ui.modalOpen) closeSheet();
+            else if (ui.focusTimer) closeFocusTimer();
           });
         } catch (_) {}
       }
@@ -2960,6 +3127,7 @@
         if (newlyUnlocked && announce) {
           haptic('success');
           launchConfetti();
+          ui.celebratedJustNow = true;
           showToast(`🏅 Трофей: «${newlyUnlocked.title}» (+${newlyUnlocked.xp} XP)`);
         }
         return stats;
@@ -2981,6 +3149,7 @@
       }
 
       function updateLog(habitId, dateKey, mutator) {
+        ui.celebratedJustNow = false;
         resetFrameCache();
         if (tourSandbox && habitId === tourSandbox.habit.id) {
           if (!tourSandbox.logs[dateKey]) tourSandbox.logs[dateKey] = {};
@@ -3026,6 +3195,7 @@
             habit.achievedDate = getTodayKey();
             haptic('success');
             launchConfetti();
+            ui.celebratedJustNow = true;
             showToast(`🏆 Кубок получен: «${habit.name}»!`);
           } else if (newDone < habit.goalDays && habit.achievedDate) {
             habit.achievedDate = null;
@@ -3105,6 +3275,12 @@
             updateLog(hid, active.dateKey, e => { e.seconds = targetSec; e.done = true; });
             haptic('success');
             playTimerDoneSound();
+            if (ui.focusTimer && ui.focusTimer.habitId === hid) {
+              const fr = document.getElementById('focus-root');
+              if (fr) { fr.classList.add('hidden'); fr.innerHTML = ''; }
+              ui.focusTimer = null;
+              updateTelegramBackButton();
+            }
             showToast(`⏱ Таймер завершён: ${habit.name}`);
             needRender = true;
             return;
@@ -3112,6 +3288,16 @@
           document.querySelectorAll(`[data-timer-clock="${hid}|${active.dateKey}"]`).forEach(el => {
             el.textContent = formatMMSS(remaining);
           });
+          if (ui.focusTimer && ui.focusTimer.habitId === hid && ui.focusTimer.dateKey === active.dateKey) {
+            const fClock = document.getElementById('focus-clock-digits');
+            if (fClock) fClock.textContent = formatMMSS(remaining);
+            const fRing = document.getElementById('focus-ring-circle');
+            if (fRing) {
+              const circ = 2 * Math.PI * 108;
+              const pct = Math.min(1, elapsed / targetSec);
+              fRing.setAttribute('stroke-dashoffset', (circ * (1 - pct)).toFixed(1));
+            }
+          }
         });
         if (needRender) render();
       }, 1000);
@@ -3162,12 +3348,140 @@
         } catch (_) {}
       }
 
-      function showToast(msg) {
+      function showToast(msg, undoCallback = null) {
         const host = document.getElementById('toast-root');
         if (!host) return;
         clearTimeout(ui.toastTimer);
-        host.innerHTML = `<div class="toast-pill">${escapeHTML(msg)}</div>`;
-        ui.toastTimer = setTimeout(() => { host.innerHTML = ''; }, 2400);
+        if (typeof undoCallback === 'function') {
+          host.innerHTML = `
+            <div class="toast-pill with-undo">
+              <span class="truncate">${escapeHTML(msg)}</span>
+              <button type="button" id="toast-undo-trigger" class="toast-undo-btn">Отменить</button>
+            </div>
+          `;
+          document.getElementById('toast-undo-trigger')?.addEventListener('click', () => {
+            clearTimeout(ui.toastTimer);
+            host.innerHTML = '';
+            haptic('light');
+            undoCallback();
+          });
+          ui.toastTimer = setTimeout(() => { host.innerHTML = ''; }, 3600);
+        } else {
+          host.innerHTML = `<div class="toast-pill">${escapeHTML(msg)}</div>`;
+          ui.toastTimer = setTimeout(() => { host.innerHTML = ''; }, 2400);
+        }
+      }
+
+      function snapshotDayEntry(habitId, dateKey) {
+        if (tourSandbox && habitId === tourSandbox.habit.id) return null;
+        const habit = state.habits.find(h => h.id === habitId);
+        const prevEntry = (state.logs[dateKey] && state.logs[dateKey][habitId])
+          ? Object.assign({}, state.logs[dateKey][habitId])
+          : null;
+        const prevAchieved = habit ? habit.achievedDate : null;
+        return { habitId, dateKey, prevEntry, prevAchieved };
+      }
+
+      function restoreDaySnapshot(snap) {
+        if (!snap) return;
+        resetFrameCache();
+        if (!snap.prevEntry) {
+          if (state.logs[snap.dateKey]) {
+            delete state.logs[snap.dateKey][snap.habitId];
+            if (Object.keys(state.logs[snap.dateKey]).length === 0) delete state.logs[snap.dateKey];
+          }
+        } else {
+          if (!state.logs[snap.dateKey]) state.logs[snap.dateKey] = {};
+          state.logs[snap.dateKey][snap.habitId] = Object.assign({}, snap.prevEntry);
+        }
+        const habit = state.habits.find(h => h.id === snap.habitId);
+        if (habit) habit.achievedDate = snap.prevAchieved;
+        saveState();
+        render();
+      }
+
+      function openFocusTimer(habitId, dateKey) {
+        const habit = state.habits.find(h => h.id === habitId);
+        if (!habit || habit.type !== 'timer') return;
+        const fr = document.getElementById('focus-root');
+        if (!fr) return;
+        ui.focusTimer = { habitId, dateKey };
+        updateTelegramBackButton();
+
+        const drawFocus = () => {
+          const accent = habit.color || '#34D399';
+          const targetSec = Math.max(1, Number(habit.targetValue) || 1) * 60;
+          const elapsed = getLiveSeconds(habitId, dateKey);
+          const remaining = Math.max(0, targetSec - elapsed);
+          const running = isTimerRunning(habitId, dateKey);
+          const circ = 2 * Math.PI * 108;
+          const pct = Math.min(1, elapsed / targetSec);
+
+          fr.classList.remove('hidden');
+          fr.innerHTML = `
+            <div class="focus-overlay">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <button type="button" id="fc-minimize" class="pill-btn">↓ Свернуть</button>
+                <span style="font-size:12px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.06em;">Режим фокуса</span>
+                <button type="button" id="fc-manual" class="mini-btn" title="Ввести минуты вручную">✎</button>
+              </div>
+
+              <div style="text-align:center;margin:auto 0;">
+                <div style="display:inline-flex;align-items:center;justify-content:center;width:54px;height:54px;border-radius:18px;background:${hexToRgba(accent, 0.16)};font-size:26px;margin-bottom:12px;">
+                  ${escapeHTML(habit.icon)}
+                </div>
+                <h2 style="margin:0 0 26px;font-size:21px;font-weight:800;letter-spacing:-0.02em;">${escapeHTML(habit.name)}</h2>
+
+                <div class="focus-ring-box">
+                  <svg class="focus-ring-svg" viewBox="0 0 244 244">
+                    <circle cx="122" cy="122" r="108" fill="none" stroke="var(--surface-2)" stroke-width="10" />
+                    <circle id="focus-ring-circle" cx="122" cy="122" r="108" fill="none" stroke="${accent}" stroke-width="10" stroke-linecap="round"
+                      stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${(circ * (1 - pct)).toFixed(1)}" />
+                  </svg>
+                  <div id="focus-clock-digits" class="focus-time-digits tabular">${formatMMSS(remaining)}</div>
+                  <div style="margin-top:8px;font-size:12.5px;font-weight:600;color:var(--ink-2);">
+                    ${running ? 'Идёт отсчёт…' : 'На паузе'} · цель ${habit.targetValue} мин
+                  </div>
+                </div>
+              </div>
+
+              <div style="max-width:360px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px;">
+                <button type="button" id="fc-toggle" class="primary-btn" style="background:${accent};color:#0B0D12;">
+                  ${running ? '❚❚ Пауза' : '▶ Продолжить'}
+                </button>
+                <button type="button" id="fc-finish" class="secondary-btn">✓ Завершить и засчитать день</button>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('fc-minimize')?.addEventListener('click', () => {
+            haptic('light');
+            closeFocusTimer();
+          });
+          document.getElementById('fc-manual')?.addEventListener('click', () => {
+            closeFocusTimer();
+            openTimerManualSheet(habitId, dateKey);
+          });
+          document.getElementById('fc-toggle')?.addEventListener('click', () => {
+            if (isTimerRunning(habitId, dateKey)) pauseTimer(habitId);
+            else startTimer(habitId, dateKey);
+            drawFocus();
+          });
+          document.getElementById('fc-finish')?.addEventListener('click', () => {
+            const snap = snapshotDayEntry(habitId, dateKey);
+            if (isTimerRunning(habitId, dateKey)) delete state.activeTimers[habitId];
+            updateLog(habitId, dateKey, ent => {
+              delete ent.skipped;
+              ent.seconds = Math.max(targetSec, elapsed);
+              ent.done = true;
+            });
+            haptic('success');
+            closeFocusTimer();
+            showToast(`✓ Завершено: ${habit.name}`, snap ? () => restoreDaySnapshot(snap) : null);
+          });
+        };
+
+        drawFocus();
       }
 
       function shareToTelegram(text) {
@@ -3191,11 +3505,9 @@
       // 6. НАВИГАЦИЯ (5 ВКЛАДОК) И ГЛАВНЫЙ РЕНДЕР
       // =======================================================================
       const NAV_ITEMS = [
-        { id: 'today',     label: 'Сегодня',   icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12.5l2 2 4.5-4.5"/></svg>` },
-        { id: 'path',      label: 'Путь',      icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>` },
-        { id: 'trophies',  label: 'Трофеи',    icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>` },
-        { id: 'analytics', label: 'Аналитика', icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><polyline points="15 7 21 7 21 13"/></svg>` },
-        { id: 'settings',  label: 'Настройки', icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>` }
+        { id: 'today',    label: 'Сегодня',  icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12.5l2 2 4.5-4.5"/></svg>` },
+        { id: 'progress', label: 'Прогресс', icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><polyline points="15 7 21 7 21 13"/></svg>` },
+        { id: 'settings', label: 'Профиль',  icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>` }
       ];
 
       function renderNavigation() {
@@ -3264,10 +3576,39 @@
 
       function switchTab(nextTab, extra = {}) {
         if (extra.pathHabitId) ui.pathHabitId = extra.pathHabitId;
-        ui.tab = nextTab;
+        if (nextTab === 'analytics') { ui.tab = 'progress'; ui.progressSub = 'overview'; }
+        else if (nextTab === 'path') { ui.tab = 'progress'; ui.progressSub = 'path'; }
+        else if (nextTab === 'trophies') { ui.tab = 'progress'; ui.progressSub = 'trophies'; }
+        else {
+          ui.tab = nextTab;
+          if (extra.progressSub) ui.progressSub = extra.progressSub;
+        }
+        ui.swipedCardId = null;
         ui.animateTab = true;
         window.scrollTo({ top: 0, behavior: 'instant' });
         render();
+      }
+
+      function renderProgressTab() {
+        const sub = ui.progressSub || 'overview';
+        const helpKey = sub === 'path' ? 'path' : sub === 'trophies' ? 'trophies' : 'analytics';
+        const subSwitchHTML = `
+          <header class="page-header">
+            <div class="title-with-q"><h1 class="page-title">Прогресс</h1>${qBtn(helpKey)}</div>
+          </header>
+          <div class="px-page">
+            <div class="progress-seg-wrap" id="tour-target-progress-seg">
+              <button type="button" class="progress-seg-btn ${sub === 'overview' ? 'active' : ''}" data-prog-sub="overview">📊 Обзор</button>
+              <button type="button" class="progress-seg-btn ${sub === 'path' ? 'active' : ''}" data-prog-sub="path">🏆 Маршрут</button>
+              <button type="button" class="progress-seg-btn ${sub === 'trophies' ? 'active' : ''}" data-prog-sub="trophies">🏅 Трофеи</button>
+            </div>
+          </div>
+        `;
+        let body = '';
+        if (sub === 'path') body = renderPathTab(true);
+        else if (sub === 'trophies') body = renderTrophiesTab(true);
+        else body = renderAnalyticsTab(true);
+        return subSwitchHTML + body;
       }
 
       function render() {
@@ -3282,9 +3623,7 @@
 
         let content = '';
         if (ui.tab === 'today') content = renderTodayTab();
-        else if (ui.tab === 'path') content = renderPathTab();
-        else if (ui.tab === 'trophies') content = renderTrophiesTab();
-        else if (ui.tab === 'analytics') content = renderAnalyticsTab();
+        else if (ui.tab === 'progress') content = renderProgressTab();
         else content = renderSettingsTab();
 
         viewport.innerHTML = `<div class="content-container">${content}</div>`;
@@ -3578,27 +3917,42 @@
         const cardBorder = done ? `border-color:${hexToRgba(accent, 0.28)};` : '';
         const animStyle = ui.animateTab ? `animation-delay:${Math.min(idx * 20, 120)}ms;` : '';
 
+        const isSwiped = ui.swipedCardId === habit.id;
+        const isSkipped = info.state === 'skipped';
+
         return `
-          <article class="card goal-card ${done ? 'is-done-card' : ''} ${ui.animateTab ? 'anim-up' : ''} ${info.state === 'skipped' ? 'is-skipped' : ''}" data-habit-id="${habit.id}" data-open-detail="${habit.id}|${dateKey}" ${idx === 0 ? 'data-tour-card="first"' : ''} style="${cardBorder}${animStyle}">
-            <div class="goal-row">
-              <div class="goal-left">
-                <div class="goal-icon" style="background:${iconBg};border:1px solid ${iconBorder};transition:background 0.2s ease, border-color 0.2s ease;">${escapeHTML(habit.icon)}</div>
-                <div class="goal-meta">
-                  <div style="display:flex;align-items:center;gap:6px;">
-                    <h3 class="goal-name truncate" style="${done ? 'color:var(--ink);' : ''}">${escapeHTML(habit.name)}</h3>
-                    ${reached ? `<span style="font-size:12px;" title="Кубок получен">🏆</span>` : ''}
-                    ${habit.isSandbox ? `<span class="sandbox-badge">Пример</span>` : ''}
-                    ${info.hasNote ? `<span style="color:var(--gold);font-size:11px;">✎</span>` : ''}
-                  </div>
-                  <div class="goal-sub">
-                    <span class="truncate tabular" style="${done ? `color:${accent};font-weight:600;` : ''}">${escapeHTML(sub)}</span>
+          <div class="goal-swipe-wrap ${isSwiped ? 'swiped' : ''} ${ui.animateTab ? 'anim-up' : ''}" data-swipe-wrap="${habit.id}" ${idx === 0 ? 'data-tour-card="first"' : ''} style="${animStyle}">
+            <div class="goal-swipe-actions">
+              <button type="button" class="swipe-act-btn frost" data-swipe-skip="${habit.id}|${dateKey}">
+                <span style="font-size:15px;">❄️</span>
+                <span>${isSkipped ? 'Снять' : 'Пропуск'}</span>
+              </button>
+              <button type="button" class="swipe-act-btn edit" data-swipe-edit="${habit.id}|${dateKey}">
+                <span style="font-size:14px;">✎</span>
+                <span>${habit.isSandbox ? 'Детали' : 'Изменить'}</span>
+              </button>
+            </div>
+            <article class="card goal-card ${done ? 'is-done-card' : ''} ${isSkipped ? 'is-skipped' : ''}" data-habit-id="${habit.id}" data-open-detail="${habit.id}|${dateKey}" style="${cardBorder}">
+              <div class="goal-row">
+                <div class="goal-left">
+                  <div class="goal-icon" style="background:${iconBg};border:1px solid ${iconBorder};transition:background 0.2s ease, border-color 0.2s ease;">${escapeHTML(habit.icon)}</div>
+                  <div class="goal-meta">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <h3 class="goal-name truncate" style="${done ? 'color:var(--ink);' : ''}">${escapeHTML(habit.name)}</h3>
+                      ${reached ? `<span style="font-size:12px;" title="Кубок получен">🏆</span>` : ''}
+                      ${habit.isSandbox ? `<span class="sandbox-badge">Пример</span>` : ''}
+                      ${info.hasNote ? `<span style="color:var(--gold);font-size:11px;">✎</span>` : ''}
+                    </div>
+                    <div class="goal-sub">
+                      <span class="truncate tabular" style="${done ? `color:${accent};font-weight:600;` : ''}">${escapeHTML(sub)}</span>
+                    </div>
                   </div>
                 </div>
+                <div style="flex-shrink:0;">${actionHTML}</div>
               </div>
-              <div style="flex-shrink:0;">${actionHTML}</div>
-            </div>
-            ${miniHeatHTML}
-          </article>
+              ${miniHeatHTML}
+            </article>
+          </div>
         `;
       }
 
@@ -3681,7 +4035,7 @@
         renderPicker();
       }
 
-      // Свайпы календаря + Long-Press сортировка карточек без лишних иконок ⋮⋮
+      // Свайпы календаря + Свайп карточек влево (как в Telegram) + Long-Press сортировка
       function bindTodaySwipeAndSort() {
         const swipeArea = document.getElementById('cal-swipe-area');
         if (swipeArea) {
@@ -3694,9 +4048,13 @@
         }
 
         const listEl = document.getElementById('goals-sortable-list');
-        if (!listEl || listEl.dataset.canSort !== '1') return;
+        if (!listEl) return;
+        const canSort = listEl.dataset.canSort === '1';
 
-        listEl.querySelectorAll('.goal-card').forEach(sourceCard => {
+        listEl.querySelectorAll('.goal-swipe-wrap').forEach(wrap => {
+          const sourceCard = wrap.querySelector('.goal-card');
+          if (!sourceCard) return;
+
           sourceCard.addEventListener('pointerdown', e => {
             if (e.button !== undefined && e.button !== 0) return;
             if (e.target.closest('button, input, textarea')) return;
@@ -3704,13 +4062,25 @@
             const sourceId = sourceCard.dataset.habitId;
             if (!sourceId) return;
 
+            // Закрываем другую открытую карточку, если начали жест на новой
+            if (ui.swipedCardId && ui.swipedCardId !== sourceId) {
+              listEl.querySelectorAll('.goal-swipe-wrap.swiped').forEach(w => {
+                w.classList.remove('swiped');
+                const c = w.querySelector('.goal-card');
+                if (c) c.style.transform = '';
+              });
+              ui.swipedCardId = null;
+            }
+
             const startX = e.clientX;
             const startY = e.clientY;
-            let dragging = false;
+            const baseOffset = (ui.swipedCardId === sourceId) ? -136 : 0;
+            let mode = 'idle'; // 'idle' | 'swipe' | 'drag' | 'scroll'
+            let currentOffset = baseOffset;
             let targetId = null;
 
             const lockTouchScroll = (te) => {
-              if (dragging && te.cancelable) te.preventDefault();
+              if ((mode === 'drag' || mode === 'swipe') && te.cancelable) te.preventDefault();
             };
 
             const cleanup = () => {
@@ -3721,53 +4091,91 @@
               window.removeEventListener('touchmove', lockTouchScroll);
             };
 
-            const holdTimer = setTimeout(() => {
-              dragging = true;
+            const holdTimer = canSort ? setTimeout(() => {
+              if (mode !== 'idle' || baseOffset !== 0) return;
+              mode = 'drag';
               sourceCard.classList.add('is-dragging');
               haptic('medium');
               window.addEventListener('touchmove', lockTouchScroll, { passive: false });
-            }, 380);
+            }, 400) : null;
 
             const onMove = (ev) => {
-              if (!dragging) {
-                if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 9) {
+              const dx = ev.clientX - startX;
+              const dy = ev.clientY - startY;
+
+              if (mode === 'idle') {
+                if (Math.abs(dy) > 9 && Math.abs(dy) > Math.abs(dx)) {
+                  mode = 'scroll';
                   cleanup();
+                  return;
                 }
+                if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+                  mode = 'swipe';
+                  clearTimeout(holdTimer);
+                  wrap.classList.add('swiping');
+                  window.addEventListener('touchmove', lockTouchScroll, { passive: false });
+                } else {
+                  return;
+                }
+              }
+
+              if (mode === 'swipe') {
+                currentOffset = Math.max(-144, Math.min(0, baseOffset + dx));
+                sourceCard.style.transform = `translateX(${currentOffset}px)`;
                 return;
               }
-              const cards = Array.from(listEl.querySelectorAll('.goal-card'));
-              cards.forEach(c => c.classList.remove('drag-over'));
-              targetId = null;
-              for (const card of cards) {
-                if (card === sourceCard) continue;
-                const r = card.getBoundingClientRect();
-                if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
-                  card.classList.add('drag-over');
-                  targetId = card.dataset.habitId;
-                  break;
+
+              if (mode === 'drag') {
+                const cards = Array.from(listEl.querySelectorAll('.goal-card'));
+                cards.forEach(c => c.classList.remove('drag-over'));
+                targetId = null;
+                for (const card of cards) {
+                  if (card === sourceCard) continue;
+                  const r = card.getBoundingClientRect();
+                  if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+                    card.classList.add('drag-over');
+                    targetId = card.dataset.habitId;
+                    break;
+                  }
                 }
               }
             };
 
             const onUp = () => {
-              const wasDragging = dragging;
+              const finishedMode = mode;
               cleanup();
-              if (!wasDragging) return;
 
-              ui.justDraggedUntil = Date.now() + 280;
-              sourceCard.classList.remove('is-dragging');
-              listEl.querySelectorAll('.goal-card').forEach(c => c.classList.remove('drag-over'));
+              if (finishedMode === 'swipe') {
+                ui.justDraggedUntil = Date.now() + 260;
+                wrap.classList.remove('swiping');
+                sourceCard.style.transform = '';
+                if (currentOffset < -52) {
+                  wrap.classList.add('swiped');
+                  if (ui.swipedCardId !== sourceId) haptic('light');
+                  ui.swipedCardId = sourceId;
+                } else {
+                  wrap.classList.remove('swiped');
+                  ui.swipedCardId = null;
+                }
+                return;
+              }
 
-              if (targetId && targetId !== sourceId) {
-                const fromIdx = state.habits.findIndex(h => h.id === sourceId);
-                const toIdx = state.habits.findIndex(h => h.id === targetId);
-                if (fromIdx >= 0 && toIdx >= 0) {
-                  const [moved] = state.habits.splice(fromIdx, 1);
-                  state.habits.splice(toIdx, 0, moved);
-                  saveState();
-                  haptic('success');
-                  showToast('Порядок целей обновлён');
-                  render();
+              if (finishedMode === 'drag') {
+                ui.justDraggedUntil = Date.now() + 280;
+                sourceCard.classList.remove('is-dragging');
+                listEl.querySelectorAll('.goal-card').forEach(c => c.classList.remove('drag-over'));
+
+                if (targetId && targetId !== sourceId) {
+                  const fromIdx = state.habits.findIndex(h => h.id === sourceId);
+                  const toIdx = state.habits.findIndex(h => h.id === targetId);
+                  if (fromIdx >= 0 && toIdx >= 0) {
+                    const [moved] = state.habits.splice(fromIdx, 1);
+                    state.habits.splice(toIdx, 0, moved);
+                    saveState();
+                    haptic('success');
+                    showToast('Порядок целей обновлён');
+                    render();
+                  }
                 }
               }
             };
@@ -3790,9 +4198,9 @@
         return f;
       }
 
-      function renderPathTab() {
+      function renderPathTab(embedded = false) {
         const active = getActiveHabits();
-        const header = `<header class="page-header"><div class="title-with-q"><h1 class="page-title">Путь к кубку</h1>${qBtn('path')}</div></header>`;
+        const header = embedded ? '' : `<header class="page-header"><div class="title-with-q"><h1 class="page-title">Путь к кубку</h1>${qBtn('path')}</div></header>`;
 
         if (!active.length) {
           return header + `
@@ -4031,7 +4439,7 @@
       // =======================================================================
       // 9. ВКЛАДКА 3: «ТРОФЕИ» (ЗАЛ СЛАВЫ, РАНГИ, КУБКИ СЕЗОНОВ, 16 ДОСТИЖЕНИЙ)
       // =======================================================================
-      function renderTrophiesTab() {
+      function renderTrophiesTab(embedded = false) {
         const stats = evaluateTrophies(false);
         const rank = getRankInfo(stats);
         const unlockedCount = TROPHIES_DEF.filter(t => t.metric(stats) >= t.target || state.unlockedTrophies[t.id]).length;
@@ -4068,9 +4476,7 @@
         });
 
         return `
-          <header class="page-header">
-            <div class="title-with-q"><h1 class="page-title">Трофеи</h1>${qBtn('trophies')}</div>
-          </header>
+          ${embedded ? '' : `<header class="page-header"><div class="title-with-q"><h1 class="page-title">Трофеи</h1>${qBtn('trophies')}</div></header>`}
 
           <section class="px-page ${ui.animateTab ? 'anim-up' : ''}">
             <div class="card rank-card" id="tour-target-trophies">
@@ -4249,10 +4655,10 @@
         `;
       }
 
-      function renderAnalyticsTab() {
+      function renderAnalyticsTab(embedded = false) {
         const active = getActiveHabits();
         const todayKey = getTodayKey();
-        const header = `<header class="page-header"><div class="title-with-q"><h1 class="page-title">Аналитика</h1>${qBtn('analytics')}</div></header>`;
+        const header = embedded ? '' : `<header class="page-header"><div class="title-with-q"><h1 class="page-title">Аналитика</h1>${qBtn('analytics')}</div></header>`;
 
         if (!active.length) {
           return header + `<section class="px-page"><div class="card" style="padding:26px;text-align:center;color:var(--ink-2);">Статистика появится после создания первых целей.</div></section>`;
@@ -4342,7 +4748,7 @@
               </div>
             </div>
 
-            ${renderLifeBalanceRadar(active)}
+            ${active.length >= 2 ? renderLifeBalanceRadar(active) : ''}
 
             <div class="section-label">Сила по целям</div>
             <div class="goals-stack desktop-2col">
@@ -4378,7 +4784,7 @@
         const remindersList = active.filter(h => h.reminderTime);
 
         return `
-          <header class="page-header"><div><h1 class="page-title">Настройки</h1></div></header>
+          <header class="page-header"><div><h1 class="page-title">Профиль</h1></div></header>
 
           <section class="px-page ${ui.animateTab ? 'anim-up' : ''}">
             <div class="card" style="padding:15px 16px;">
@@ -4419,6 +4825,12 @@
                 <div style="font-size:14px;font-weight:700;">Мини-график 14 дней</div>
                 <button type="button" id="set-miniheat" class="switch-btn ${state.settings.showMiniHeat ? 'on' : ''}"></button>
               </div>
+              ${(tg && isTgVersion('8.0') && typeof tg.addToHomeScreen === 'function') ? `
+                <div class="settings-row">
+                  <div style="font-size:14px;font-weight:700;">Ярлык на экран Домой</div>
+                  <button type="button" id="btn-add-home" class="pill-btn" style="color:var(--primary);border-color:var(--primary);">+ Добавить</button>
+                </div>
+              ` : ''}
               <div class="settings-row">
                 <div style="font-size:14px;font-weight:700;">Интерактивный тур</div>
                 <button type="button" id="btn-restart-tour" class="pill-btn">Запустить</button>
@@ -4519,57 +4931,41 @@
           icon: '📅',
           targetSelector: '#tour-target-cal',
           title: 'Живой календарь',
-          text: 'Свайпайте недели и месяцы или нажмите на название месяца для выбора года.',
-          tip: '💡 Кольца вокруг дат показывают прогресс дня.'
+          text: 'Свайпайте недели и месяцы влево-вправо или нажмите на название месяца для выбора любой даты.',
+          tip: '💡 Кольца на датах показывают прогресс дня.'
         },
         {
           tab: 'today',
           icon: '➕',
           targetSelector: '#fab-btn',
           fallbackSelector: '#tour-target-create',
-          title: 'Создайте цель',
-          text: 'Галочка, Счётчик, Таймер или Отказ — с выбором сферы жизни и дистанции в днях.',
-          tip: '🎯 Срок в днях задаёт длину пути до Кубка.'
+          title: 'Цель за пару секунд',
+          text: 'Напишите название и выберите формат (Галочка, Счётчик, Таймер или Отказ) — остальное уже настроено.',
+          tip: '🎯 Гибкое расписание скрыто в «Дополнительных параметрах».'
         },
         {
           tab: 'today',
           icon: '✓',
           interactive: true,
           targetSelector: '[data-tour-card="first"]',
-          title: 'Отметка в 1 касание',
-          text: 'Нажмите на кружок справа, чтобы закрыть день. Нажатие на карточку открывает заметку и «Пропуск ❄️».',
+          title: 'Отметка и свайп влево',
+          text: 'Кружок справа закрывает день в 1 тап. Свайп карточки влево открывает «Пропуск ❄️», а удержание меняет порядок.',
           tip: '👆 Нажмите на кружок в подсвеченной карточке!'
         },
         {
-          tab: 'path',
-          icon: '🏆',
-          targetSelector: '#tour-target-path',
-          title: 'Путь к кубку',
-          text: 'Прогресс в днях, этапы с личными наградами и переход в новые сезоны после финиша.',
-          tip: '🎁 Нажмите на любой этап, чтобы задать свою награду.'
-        },
-        {
-          tab: 'trophies',
-          icon: '🏅',
-          targetSelector: '#tour-target-trophies',
-          title: 'Ранги и трофеи',
-          text: 'Копите XP, открывайте 16 трофеев и делитесь кубками в Telegram.',
-          tip: '✨ Заработанный опыт сохраняется навсегда.'
-        },
-        {
-          tab: 'analytics',
-          icon: '📈',
-          targetSelector: '#tour-target-analytics',
-          title: 'Аналитика и баланс',
-          text: 'Тепловая карта, ритм недели, Колесо баланса по сферам и индекс «Сила привычки».',
-          tip: '📊 Нажмите на любую кнопку «?» рядом с заголовком для деталей.'
+          tab: 'progress',
+          icon: '📊',
+          targetSelector: '#tour-target-progress-seg',
+          title: 'Весь прогресс в одном месте',
+          text: 'Во вкладке «Прогресс» собраны статистика, маршрут дней до Кубка 🏆 и коллекция ваших трофеев.',
+          tip: '✨ Заработанный опыт и ранги сохраняются навсегда.'
         },
         {
           tab: 'today',
           icon: '💡',
           targetSelector: '#tour-target-header-help',
-          title: 'Подсказки всегда под рукой',
-          text: 'Синхронизация в Telegram работает незаметно в фоне. Нажимайте «?» в любом разделе, если нужна справка.',
+          title: 'Ничего лишнего',
+          text: 'Облако Telegram синхронизирует телефон и ПК незаметно в фоне, а значки «?» объяснят любую деталь.',
           tip: '🚀 Готовы начать!'
         }
       ];
@@ -4680,8 +5076,8 @@
           <button type="button" id="help-start-tour" class="primary-btn" style="margin-bottom:14px;">Пройти интерактивный тур</button>
           <div class="cheat-grid">
             <div class="cheat-item"><strong>✓ 4 типа целей</strong><span>Галочка, Счётчик, Таймер и Отказ.</span></div>
-            <div class="cheat-item"><strong>❄️ Пропуск дня</strong><span>Откройте карточку → Пропуск. Серия не сгорит.</span></div>
-            <div class="cheat-item"><strong>👆 Сортировка</strong><span>Удерживайте карточку пальцем, чтобы поменять порядок.</span></div>
+            <div class="cheat-item"><strong>👈 Свайп влево</strong><span>Смахните карточку влево для быстрого «Пропуска ❄️».</span></div>
+            <div class="cheat-item"><strong>👆 Удержание</strong><span>Зажмите карточку пальцем, чтобы поменять порядок.</span></div>
             <div class="cheat-item"><strong>? Подсказки</strong><span>Нажимайте «?» рядом с разделами для объяснений.</span></div>
           </div>
         `);
@@ -5535,6 +5931,55 @@
           return;
         }
 
+        // Переключатель внутри вкладки «Прогресс»
+        const progSubBtn = t.closest('[data-prog-sub]');
+        if (progSubBtn) {
+          haptic('light');
+          ui.progressSub = progSubBtn.dataset.progSub;
+          render();
+          return;
+        }
+
+        // Быстрые кнопки свайпа карточки влево
+        const swipeSkipBtn = t.closest('[data-swipe-skip]');
+        if (swipeSkipBtn) {
+          e.stopPropagation();
+          const [id, dk] = swipeSkipBtn.dataset.swipeSkip.split('|');
+          const h = getActiveHabits().find(x => x.id === id);
+          if (!h) return;
+          const snap = snapshotDayEntry(id, dk);
+          const wasSkipped = getDayState(h, dk).state === 'skipped';
+          if (isTimerRunning(id, dk)) pauseTimer(id);
+          updateLog(id, dk, ent => {
+            if (wasSkipped) delete ent.skipped;
+            else { ent.skipped = true; delete ent.done; delete ent.failed; }
+          });
+          ui.swipedCardId = null;
+          haptic('light');
+          render();
+          showToast(wasSkipped ? 'Пропуск снят' : `❄️ Пропуск: ${h.name}`, snap ? () => restoreDaySnapshot(snap) : null);
+          return;
+        }
+
+        const swipeEditBtn = t.closest('[data-swipe-edit]');
+        if (swipeEditBtn) {
+          e.stopPropagation();
+          const [id, dk] = swipeEditBtn.dataset.swipeEdit.split('|');
+          ui.swipedCardId = null;
+          const h = getActiveHabits().find(x => x.id === id);
+          if (h && h.isSandbox) openDayDetailSheet(id, dk);
+          else openGoalForm(id);
+          render();
+          return;
+        }
+
+        // Если карточка открыта свайпом и нажали мимо кнопок свайпа — просто плавно закрываем её
+        if (ui.swipedCardId) {
+          ui.swipedCardId = null;
+          render();
+          return;
+        }
+
         // Вкладка «Сегодня»
         if (t.closest('#quick-help-btn')) { haptic('light'); openHelpSheet(); return; }
         if (t.closest('#quick-theme-btn')) {
@@ -5595,7 +6040,12 @@
         if (gridDot) {
           const [hid, dk] = gridDot.dataset.gridDot.split('|');
           const h = state.habits.find(x => x.id === hid);
-          if (h) { quickToggleOneTap(h, dk); render(); }
+          if (h) {
+            const snap = snapshotDayEntry(hid, dk);
+            quickToggleOneTap(h, dk);
+            render();
+            if (snap) showToast(`${h.icon} ${h.name} обновлено`, () => restoreDaySnapshot(snap));
+          }
           return;
         }
 
@@ -5605,10 +6055,15 @@
           const [id, dk] = actCheck.dataset.actCheck.split('|');
           const h = getActiveHabits().find(x => x.id === id);
           if (!h) return;
-          updateLog(id, dk, ent => { delete ent.skipped; ent.done = getDayState(h, dk).state !== 'done'; });
-          haptic(ui.tourStep === 2 ? 'success' : 'light');
+          const snap = snapshotDayEntry(id, dk);
+          const nextDone = getDayState(h, dk).state !== 'done';
+          updateLog(id, dk, ent => { delete ent.skipped; ent.done = nextDone; });
+          haptic(ui.tourStep === 2 || nextDone ? 'success' : 'light');
           render();
-          if (ui.tourStep === 2) showTourStep();
+          if (ui.tourStep === 2) { showTourStep(); return; }
+          if (snap && !ui.celebratedJustNow) {
+            showToast(nextDone ? `✓ Выполнено: ${h.name}` : `Отметка снята: ${h.name}`, () => restoreDaySnapshot(snap));
+          }
           return;
         }
 
@@ -5618,12 +6073,21 @@
           const [id, dk] = actStep.dataset.actStep.split('|');
           const h = state.habits.find(x => x.id === id);
           if (!h) return;
+          const snap = snapshotDayEntry(id, dk);
+          let reachedJustNow = false;
           updateLog(id, dk, ent => {
             delete ent.skipped;
+            const prevDone = Boolean(ent.done);
             const nv = Math.max(0, (Number(ent.value) || 0) + Number(actStep.dataset.delta));
             ent.value = nv; ent.done = nv >= h.targetValue;
+            if (!prevDone && ent.done) reachedJustNow = true;
           });
-          haptic('light'); render(); return;
+          haptic(reachedJustNow ? 'success' : 'light');
+          render();
+          if (reachedJustNow && snap && !ui.celebratedJustNow) {
+            showToast(`✓ Дневная цель закрыта: ${h.name}`, () => restoreDaySnapshot(snap));
+          }
+          return;
         }
 
         const actExact = t.closest('[data-act-exact]');
@@ -5640,17 +6104,27 @@
           const h = state.habits.find(x => x.id === id);
           if (!h) return;
           if (getDayState(h, dk).state === 'done') { openDayDetailSheet(id, dk); return; }
-          if (isTimerRunning(id, dk)) pauseTimer(id); else startTimer(id, dk);
-          render(); return;
+          if (!isTimerRunning(id, dk)) startTimer(id, dk);
+          render();
+          openFocusTimer(id, dk);
+          return;
         }
 
         const actAbstain = t.closest('[data-act-abstain]');
         if (actAbstain) {
           e.stopPropagation();
           const [id, dk] = actAbstain.dataset.actAbstain.split('|');
+          const h = state.habits.find(x => x.id === id);
+          const snap = snapshotDayEntry(id, dk);
           const cur = getLog(id, dk);
-          updateLog(id, dk, ent => { delete ent.skipped; delete ent.failed; ent.done = !(cur && cur.done); });
-          haptic('light'); render(); return;
+          const nextDone = !(cur && cur.done);
+          updateLog(id, dk, ent => { delete ent.skipped; delete ent.failed; ent.done = nextDone; });
+          haptic(nextDone ? 'success' : 'light');
+          render();
+          if (h && snap && !ui.celebratedJustNow) {
+            showToast(nextDone ? `✓ Держусь: ${h.name}` : `Отметка снята: ${h.name}`, () => restoreDaySnapshot(snap));
+          }
+          return;
         }
 
         const actLimStep = t.closest('[data-act-lim-step]');
@@ -5728,6 +6202,7 @@
           saveState(); render(); return;
         }
         if (t.closest('#set-miniheat')) { state.settings.showMiniHeat = !state.settings.showMiniHeat; saveState(); render(); return; }
+        if (t.closest('#btn-add-home')) { try { tg.addToHomeScreen(); } catch (_) {} return; }
         if (t.closest('#btn-restart-tour')) { startSpotlightTour(); return; }
         if (t.closest('#btn-copy-reminders')) {
           const lines = state.habits.filter(h => !h.archived && h.reminderTime).map(h => `⏰ ${h.reminderTime} — ${h.icon} ${h.name}`);
@@ -5788,6 +6263,7 @@
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && ui.helpOpen) { e.preventDefault(); closeHelpPopover(); return; }
         if (e.key === 'Escape' && ui.modalOpen && ui.tourStep < 0) { e.preventDefault(); closeSheet(); return; }
+        if (e.key === 'Escape' && ui.focusTimer && ui.tourStep < 0) { e.preventDefault(); closeFocusTimer(); return; }
         if (ui.tourStep < 0) return;
         if (e.key === 'Escape') { e.preventDefault(); finishTour(true); }
         else if (e.key === 'ArrowRight' || e.key === 'Enter') {
