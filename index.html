@@ -2,7 +2,7 @@
 <html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" id="meta-theme-color" content="#0B0D12" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -98,8 +98,8 @@
     }
 
     :root {
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: calc(env(safe-area-inset-top, 0px) + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
+      --safe-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px));
       --radius-card: 22px;
       --radius-md: 15px;
       --radius-sm: 11px;
@@ -510,7 +510,7 @@
       background: var(--surface-2);
       border: 1.5px solid transparent;
       color: var(--ink);
-      font-size: 14.5px;
+      font-size: 16px;
       outline: none;
       transition: border-color 0.18s ease, background 0.18s ease;
     }
@@ -1369,6 +1369,81 @@
       to { transform: translateY(0); opacity: 1; }
     }
     .anim-up { animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  
+    /* =========================================================================
+       11. v6.0 УЛУЧШЕНИЯ: СВАЙП ШТОРОК, DRAG-СОРТИРОВКА, СФЕРЫ И СЕЗОНЫ
+       ========================================================================= */
+    .sheet {
+      touch-action: pan-y;
+      will-change: transform;
+    }
+    .sheet.dragging {
+      transition: none !important;
+    }
+
+    .drag-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 32px;
+      margin-left: -4px;
+      color: var(--ink-3);
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+      opacity: 0.6;
+      transition: opacity 0.15s ease, color 0.15s ease;
+    }
+    .drag-handle:hover, .drag-handle:active {
+      opacity: 1;
+      color: var(--ink);
+    }
+    .drag-handle:active { cursor: grabbing; }
+
+    .goal-card.is-dragging {
+      opacity: 0.92;
+      transform: scale(1.02);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-float);
+      z-index: 20;
+    }
+    .goal-card.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .sphere-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--ink-2);
+    }
+
+    .season-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .radar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
@@ -1403,39 +1478,44 @@
   <script>
     /**
      * =========================================================================
-     * Mycess v5.0 — Telegram Mini App (Phone + PC CloudStorage Sync)
-     * - Chunked Telegram CloudStorage (mc_meta + mc_c_0..N) + localStorage mirror
-     * - Миграция со старого ключа pure_habits_v3_data
-     * - Чистый старт (0 демо-данных) + выбор обучения при первом входе
-     * - 5 вкладок: Сегодня, Путь, Трофеи, Аналитика, Настройки
+     * Mycess v6.0 — Telegram Mini App (Phone + PC Atomic CloudStorage Sync)
+     * - Атомарный двуслотовый Telegram CloudStorage (mc_a_* / mc_b_* + mc_meta)
+     * - Защита от гонки данных при старте и полная очистка ключей при сбросе
+     * - Миграция ключей v6 <- v5 / v3 + мобильный экспорт (Web Share / буфер)
+     * - Честные серии weekly_n, учёт createdAt, автозачёт отказа, сдвиг полночи
+     * - Сферы жизни + Колесо баланса, Сезоны целей, Drag-and-drop, звук таймера
      * =========================================================================
      */
     (function () {
       'use strict';
 
       // =======================================================================
-      // 1. TELEGRAM WEBAPP SDK & CLOUDSTORAGE ENGINE
+      // 1. TELEGRAM WEBAPP SDK & ATOMIC CLOUDSTORAGE ENGINE
       // =======================================================================
+      const APP_SHARE_URL = 'https://t.me/mycess_bot/app';
+
       const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
       const isTgEnv = Boolean(tg && tg.initData && tg.initData.length > 0);
       const hasCloudStorage = Boolean(tg && tg.CloudStorage && typeof tg.CloudStorage.getItem === 'function' && isTgEnv);
-
       const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
 
       if (tg) {
         try {
           tg.ready();
           tg.expand();
+          if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
         } catch (_) {}
       }
 
-      const STORAGE_KEY = 'pure_habits_v3_data';
-      const LEGACY_KEY = 'mycess_tma_v5_data';
+      const STORAGE_KEY = 'mycess_tma_v6_data';
+      const LEGACY_KEYS = ['mycess_tma_v5_data', 'pure_habits_v3_data'];
       const CHUNK_SIZE = 3500;
 
       const syncState = {
         status: hasCloudStorage ? 'syncing' : 'local', // 'synced' | 'syncing' | 'local' | 'error'
+        initialSyncDone: !hasCloudStorage,
         lastSyncAt: null,
+        chunksUsed: 0,
         pushTimer: null
       };
 
@@ -1481,12 +1561,31 @@
         });
       }
 
-      async function pushToCloudNow(silent = true) {
+      function cloudGetKeys() {
+        return new Promise((resolve) => {
+          if (!hasCloudStorage || typeof tg.CloudStorage.getKeys !== 'function') return resolve([]);
+          try {
+            tg.CloudStorage.getKeys((err, keys) => resolve(err || !Array.isArray(keys) ? [] : keys));
+          } catch (_) { resolve([]); }
+        });
+      }
+
+      async function clearCloudStorageNow() {
+        if (!hasCloudStorage) return;
+        const keys = await cloudGetKeys();
+        const mine = keys.filter(k => k.startsWith('mc_'));
+        if (mine.length) await cloudRemoveItems(mine);
+        syncState.chunksUsed = 0;
+      }
+
+      async function pushToCloudNow(silent = true, forceEmpty = false) {
         if (!hasCloudStorage) {
           syncState.status = 'local';
           updateSyncBadges();
           return;
         }
+        if (!syncState.initialSyncDone && !forceEmpty) return;
+
         syncState.status = 'syncing';
         updateSyncBadges();
         try {
@@ -1495,32 +1594,47 @@
           for (let i = 0; i < payload.length; i += CHUNK_SIZE) {
             chunks.push(payload.slice(i, i + CHUNK_SIZE));
           }
-          const prevMetaRaw = await cloudGetItem('mc_meta');
-          let prevChunks = 0;
-          if (prevMetaRaw) {
-            try { prevChunks = Number(JSON.parse(prevMetaRaw).chunks) || 0; } catch (_) {}
+
+          if (chunks.length > 500) {
+            throw new Error('CloudStorage quota exceeded');
           }
 
+          const prevMetaRaw = await cloudGetItem('mc_meta');
+          let prevSlot = 'c';
+          let prevChunks = 0;
+          if (prevMetaRaw) {
+            try {
+              const pm = JSON.parse(prevMetaRaw);
+              prevSlot = pm.slot || 'c';
+              prevChunks = Number(pm.chunks) || 0;
+            } catch (_) {}
+          }
+
+          // Двойная буферизация слотов (a <-> b) для атомарности записи
+          const nextSlot = prevSlot === 'a' ? 'b' : 'a';
           for (let i = 0; i < chunks.length; i++) {
-            const ok = await cloudSetItem(`mc_c_${i}`, chunks[i]);
+            const ok = await cloudSetItem(`mc_${nextSlot}_${i}`, chunks[i]);
             if (!ok) throw new Error('Chunk write failed');
           }
 
           const meta = {
-            v: 5,
+            v: 6,
+            slot: nextSlot,
             updatedAt: state.updatedAt || Date.now(),
             chunks: chunks.length,
             uid: tgUser ? tgUser.id : 0
           };
-          await cloudSetItem('mc_meta', JSON.stringify(meta));
+          const metaOk = await cloudSetItem('mc_meta', JSON.stringify(meta));
+          if (!metaOk) throw new Error('Meta write failed');
 
-          // Удаляем устаревшие лишние чанки, если объём данных уменьшился
-          if (prevChunks > chunks.length) {
+          // Удаляем старый слот только ПОСЛЕ успешного переключения mc_meta
+          if (prevChunks > 0) {
             const obsolete = [];
-            for (let i = chunks.length; i < prevChunks; i++) obsolete.push(`mc_c_${i}`);
+            for (let i = 0; i < prevChunks; i++) obsolete.push(`mc_${prevSlot}_${i}`);
             await cloudRemoveItems(obsolete);
           }
 
+          syncState.chunksUsed = chunks.length + 1;
           syncState.status = 'synced';
           syncState.lastSyncAt = Date.now();
           updateSyncBadges();
@@ -1536,6 +1650,7 @@
       async function syncWithCloud(manual = false) {
         if (!hasCloudStorage) {
           syncState.status = 'local';
+          syncState.initialSyncDone = true;
           updateSyncBadges();
           if (manual) showToast('Локальный режим (откройте в Telegram для облака)');
           return;
@@ -1545,7 +1660,7 @@
         try {
           const metaRaw = await cloudGetItem('mc_meta');
           if (!metaRaw) {
-            // В облаке ещё пусто — отправляем текущее состояние, если есть данные
+            syncState.initialSyncDone = true;
             if (state.habits.length > 0 || state.onboardingDone) {
               await pushToCloudNow(true);
             } else {
@@ -1558,11 +1673,14 @@
           }
 
           const meta = JSON.parse(metaRaw);
+          const slot = meta.slot || 'c';
           const cloudUpdated = Number(meta.updatedAt) || 0;
           const localUpdated = Number(state.updatedAt) || 0;
+          const localIsUntouched = state.habits.length === 0 && !state.onboardingDone;
+          syncState.chunksUsed = (Number(meta.chunks) || 0) + 1;
 
-          if (cloudUpdated > localUpdated && Number(meta.chunks) > 0) {
-            const keys = Array.from({ length: meta.chunks }, (_, i) => `mc_c_${i}`);
+          if ((cloudUpdated > localUpdated || localIsUntouched) && Number(meta.chunks) > 0) {
+            const keys = Array.from({ length: meta.chunks }, (_, i) => `mc_${slot}_${i}`);
             const map = await cloudGetItems(keys);
             const joined = keys.map(k => map[k] || '').join('');
             const parsed = JSON.parse(joined);
@@ -1570,23 +1688,27 @@
               state = normalizeFullState(parsed);
               try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
               applyTheme();
+              syncState.initialSyncDone = true;
               syncState.status = 'synced';
               syncState.lastSyncAt = Date.now();
               render();
               if (manual) showToast('☁️ Прогресс загружен из Telegram');
               return;
             }
-          } else if (localUpdated > cloudUpdated) {
+          } else if (localUpdated > cloudUpdated && !localIsUntouched) {
+            syncState.initialSyncDone = true;
             await pushToCloudNow(!manual);
             return;
           }
 
+          syncState.initialSyncDone = true;
           syncState.status = 'synced';
           syncState.lastSyncAt = Date.now();
           updateSyncBadges();
           if (manual) showToast('☁️ Данные актуальны');
         } catch (err) {
           console.error('Cloud sync error:', err);
+          syncState.initialSyncDone = true;
           syncState.status = 'error';
           updateSyncBadges();
           if (manual) showToast('Ошибка синхронизации');
@@ -1616,7 +1738,7 @@
       }
 
       // =======================================================================
-      // 2. КОНСТАНТЫ, ЦВЕТА, ИКОНКИ И 16 ТРОФЕЕВ
+      // 2. КОНСТАНТЫ, СФЕРЫ ЖИЗНИ, ЦВЕТА, ИКОНКИ И 16 ТРОФЕЕВ
       // =======================================================================
       const ACCENT_COLORS = [
         '#34D399', '#38BDF8', '#818CF8', '#FBBF24',
@@ -1628,13 +1750,22 @@
         '💻', '🎨', '🇬🇧', '📵', '☕', '🚶', '✨', '🌿'
       ];
 
+      const LIFE_SPHERES = [
+        { id: 'health', label: 'Здоровье',     icon: '🌿' },
+        { id: 'sport',  label: 'Спорт',        icon: '💪' },
+        { id: 'work',   label: 'Работа',       icon: '💼' },
+        { id: 'mind',   label: 'Осознанность', icon: '🧘' },
+        { id: 'growth', label: 'Развитие',     icon: '📚' },
+        { id: 'life',   label: 'Личное',       icon: '✨' }
+      ];
+
       const GOAL_DAY_PRESETS = [7, 14, 21, 30, 60, 90, 100];
 
       const QUICK_IDEAS = [
-        { label: '💧 Пить воду', preset: { name: 'Пить воду', type: 'counter', targetValue: 8, step: 1, unit: 'стаканов', icon: '💧', color: '#38BDF8', goalDays: 30, timeOfDay: 'any' } },
-        { label: '🏃 Тренировка', preset: { name: 'Тренировка', type: 'check', targetValue: 1, step: 1, unit: '', icon: '🏃', color: '#34D399', goalDays: 30, timeOfDay: 'morning' } },
-        { label: '📖 Чтение 20 мин', preset: { name: 'Чтение', type: 'timer', targetValue: 20, step: 1, unit: 'мин', icon: '📖', color: '#818CF8', goalDays: 21, timeOfDay: 'evening' } },
-        { label: '🍬 Без сладкого', preset: { name: 'Без сладкого', type: 'avoid', targetValue: 0, step: 1, unit: '', icon: '🌿', color: '#FB7185', goalDays: 14, timeOfDay: 'any' } }
+        { label: '💧 Пить воду', preset: { name: 'Пить воду', type: 'counter', targetValue: 8, step: 1, unit: 'стаканов', icon: '💧', color: '#38BDF8', goalDays: 30, timeOfDay: 'any', sphere: 'health' } },
+        { label: '🏃 Тренировка', preset: { name: 'Тренировка', type: 'check', targetValue: 1, step: 1, unit: '', icon: '🏃', color: '#34D399', goalDays: 30, timeOfDay: 'morning', sphere: 'sport' } },
+        { label: '📖 Чтение 20 мин', preset: { name: 'Чтение', type: 'timer', targetValue: 20, step: 1, unit: 'мин', icon: '📖', color: '#818CF8', goalDays: 21, timeOfDay: 'evening', sphere: 'growth' } },
+        { label: '🍬 Без сладкого', preset: { name: 'Без сладкого', type: 'avoid', targetValue: 0, step: 1, unit: '', icon: '🌿', color: '#FB7185', goalDays: 14, timeOfDay: 'any', sphere: 'health', autoPass: true } }
       ];
 
       const GOAL_TYPES = [
@@ -1670,24 +1801,19 @@
         { name: 'Легенда',  minXp: 3000 }
       ];
 
-      // 16 осмысленных трофеев в 4 категориях
       const TROPHIES_DEF = [
-        // Старт
         { id: 'first_goal',   cat: 'Старт',        tier: 'bronze',   xp: 30,  title: 'Первый шаг',      cond: 'Создать первую цель',             target: 1,   metric: s => s.totalGoals },
         { id: 'first_done',   cat: 'Старт',        tier: 'bronze',   xp: 40,  title: 'Первая отметка',  cond: 'Выполнить любую цель 1 раз',      target: 1,   metric: s => s.totalDone },
         { id: 'three_goals',  cat: 'Старт',        tier: 'silver',   xp: 60,  title: 'Система',         cond: 'Иметь 3 активные цели',           target: 3,   metric: s => s.activeGoals },
         { id: 'perfect_1',    cat: 'Старт',        tier: 'silver',   xp: 70,  title: 'Идеальный день',  cond: 'Закрыть 100% целей за день',      target: 1,   metric: s => s.perfectDays },
-        // Серии
         { id: 'streak_3',     cat: 'Серии',        tier: 'bronze',   xp: 50,  title: 'Искра',           cond: 'Серия 3 дня подряд',              target: 3,   metric: s => s.bestStreak },
         { id: 'streak_7',     cat: 'Серии',        tier: 'silver',   xp: 100, title: 'Неделя ритма',    cond: 'Серия 7 дней подряд',             target: 7,   metric: s => s.bestStreak },
         { id: 'streak_21',    cat: 'Серии',        tier: 'gold',     xp: 200, title: 'Нейронная связь', cond: 'Серия 21 день подряд',            target: 21,  metric: s => s.bestStreak },
         { id: 'streak_60',    cat: 'Серии',        tier: 'platinum', xp: 400, title: 'Несгибаемый',     cond: 'Серия 60 дней подряд',            target: 60,  metric: s => s.bestStreak },
-        // Мастерство
         { id: 'done_10',      cat: 'Мастерство',   tier: 'bronze',   xp: 60,  title: 'Десятка',         cond: '10 выполненных отметок',          target: 10,  metric: s => s.totalDone },
         { id: 'done_50',      cat: 'Мастерство',   tier: 'silver',   xp: 140, title: 'Полсотни',        cond: '50 выполненных отметок',          target: 50,  metric: s => s.totalDone },
         { id: 'done_100',     cat: 'Мастерство',   tier: 'gold',     xp: 260, title: 'Центурион',       cond: '100 выполненных отметок',         target: 100, metric: s => s.totalDone },
         { id: 'cup_1',        cat: 'Мастерство',   tier: 'gold',     xp: 300, title: 'Первый кубок',    cond: 'Довести 1 цель до 100% дней',     target: 1,   metric: s => s.cupsCount },
-        // Осознанность
         { id: 'note_3',       cat: 'Осознанность', tier: 'bronze',   xp: 50,  title: 'Рефлексия',       cond: 'Оставить 3 заметки к дням',       target: 3,   metric: s => s.notesCount },
         { id: 'reward_set',   cat: 'Осознанность', tier: 'bronze',   xp: 50,  title: 'Личный стимул',   cond: 'Задать свою награду на пути',     target: 1,   metric: s => s.customRewards },
         { id: 'timer_1',      cat: 'Осознанность', tier: 'silver',   xp: 80,  title: 'Глубокий фокус',  cond: 'Закрыть цель типа «Таймер»',      target: 1,   metric: s => s.timerDone },
@@ -1789,19 +1915,21 @@
       // =======================================================================
       function createCleanState() {
         return {
-          version: 5,
+          version: 6,
           updatedAt: Date.now(),
           onboardingDone: false,
           tutorialChoice: null,
+          historicalXp: 0,
           settings: {
             themeMode: 'auto', // 'auto' | 'dark' | 'light'
             haptics: true,
+            sound: true,
             showMiniHeat: true
           },
           habits: [],
           logs: {},
           activeTimers: {},
-          unlockedTrophies: {} // { trophyId: 'YYYY-MM-DD' }
+          unlockedTrophies: {}
         };
       }
 
@@ -1830,11 +1958,21 @@
           });
         }
 
+        const seasonsCompleted = Array.isArray(raw.seasonsCompleted)
+          ? raw.seasonsCompleted.filter(s => s && typeof s === 'object').map(s => ({
+              season: Math.max(1, Number(s.season) || 1),
+              goalDays: Math.max(1, Number(s.goalDays) || 30),
+              achievedDate: typeof s.achievedDate === 'string' ? s.achievedDate : getTodayKey(),
+              reward: typeof s.reward === 'string' ? s.reward.slice(0, 60) : ''
+            }))
+          : [];
+
         return {
           id: typeof raw.id === 'string' && raw.id ? raw.id : genId(),
           name: String(raw.name || 'Цель').slice(0, 50),
           icon: typeof raw.icon === 'string' && raw.icon ? raw.icon : '🎯',
           color: typeof raw.color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(raw.color) ? raw.color : ACCENT_COLORS[0],
+          sphere: LIFE_SPHERES.some(s => s.id === raw.sphere) ? raw.sphere : 'life',
           type,
           targetValue,
           unit: String(raw.unit || (type === 'timer' ? 'мин' : '')).slice(0, 14),
@@ -1844,7 +1982,11 @@
           weeklyTarget: Math.max(1, Math.min(7, Number(raw.weeklyTarget) || 4)),
           intervalDays: Math.max(2, Math.min(30, Number(raw.intervalDays) || 2)),
           timeOfDay: ['morning', 'day', 'evening', 'any'].includes(raw.timeOfDay) ? raw.timeOfDay : 'any',
+          reminderTime: typeof raw.reminderTime === 'string' && /^\d{2}:\d{2}$/.test(raw.reminderTime) ? raw.reminderTime : '',
+          autoPass: Boolean(raw.autoPass),
           goalDays,
+          season: Math.max(1, Number(raw.season) || (seasonsCompleted.length + 1)),
+          seasonsCompleted,
           finalReward: typeof raw.finalReward === 'string' ? raw.finalReward.trim().slice(0, 60) : '',
           rewards,
           achievedDate: typeof raw.achievedDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.achievedDate) ? raw.achievedDate : null,
@@ -1884,13 +2026,15 @@
           : (s.theme === 'light' ? 'light' : s.theme === 'dark' ? 'dark' : 'auto');
 
         return {
-          version: 5,
+          version: 6,
           updatedAt: Number(parsed.updatedAt) || Date.now(),
           onboardingDone: Boolean(parsed.onboardingDone),
           tutorialChoice: parsed.tutorialChoice || null,
+          historicalXp: Math.max(0, Number(parsed.historicalXp) || 0),
           settings: {
             themeMode,
             haptics: s.haptics !== false,
+            sound: s.sound !== false,
             showMiniHeat: s.showMiniHeat !== false
           },
           habits: Array.isArray(parsed.habits) ? parsed.habits.map(normalizeHabit) : [],
@@ -1904,11 +2048,13 @@
         try {
           let raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) {
-            const legacy = localStorage.getItem(LEGACY_KEY);
-            if (legacy) {
-              const migrated = normalizeFullState(JSON.parse(legacy));
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-              return migrated;
+            for (const legKey of LEGACY_KEYS) {
+              const legacy = localStorage.getItem(legKey);
+              if (legacy) {
+                const migrated = normalizeFullState(JSON.parse(legacy));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+                return migrated;
+              }
             }
             const clean = createCleanState();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
@@ -1922,8 +2068,6 @@
       }
 
       let state = loadLocalState();
-
-      // Временная обучающая песочница (живёт ТОЛЬКО в оперативной памяти во время тура)
       let tourSandbox = null;
 
       function createTourSandbox() {
@@ -1934,6 +2078,7 @@
           name: 'Чтение 15 минут',
           icon: '📖',
           color: '#34D399',
+          sphere: 'growth',
           type: 'check',
           targetValue: 1,
           goalDays: 21,
@@ -1954,8 +2099,10 @@
         tab: 'today',              // 'today' | 'path' | 'trophies' | 'analytics' | 'settings'
         todayListMode: 'cards',    // 'cards' | 'grid'
         timeFilter: 'all',         // 'all' | 'morning' | 'day' | 'evening'
+        sphereFilter: 'all',       // 'all' | sphere id
         calendarExpanded: false,
         selectedDate: getTodayKey(),
+        lastKnownToday: getTodayKey(),
         calYear: nowInit.getFullYear(),
         calMonth: nowInit.getMonth(),
         pathHabitId: null,
@@ -1963,7 +2110,8 @@
         selectedHeatDate: null,
         showArchived: false,
         modalOpen: false,
-        tourStep: -1,              // -1 = выключен, 0..6 = активен
+        animateTab: true,
+        tourStep: -1,
         tourStep3Done: false,
         toastTimer: null
       };
@@ -2000,6 +2148,27 @@
         }
       }
 
+      if (tg && typeof tg.onEvent === 'function') {
+        try {
+          tg.onEvent('themeChanged', () => {
+            if (state.settings.themeMode === 'auto') {
+              applyTheme();
+              render();
+            }
+          });
+        } catch (_) {}
+      }
+      if (window.matchMedia) {
+        try {
+          window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+            if (state.settings.themeMode === 'auto') {
+              applyTheme();
+              render();
+            }
+          });
+        } catch (_) {}
+      }
+
       function haptic(kind = 'light') {
         if (!state.settings.haptics) return;
         try {
@@ -2012,6 +2181,30 @@
           if (navigator.vibrate) {
             navigator.vibrate(kind === 'success' ? [20, 40, 24] : 10);
           }
+        } catch (_) {}
+      }
+
+      function playTimerDoneSound() {
+        if (!state.settings.sound) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            const t = ctx.currentTime + idx * 0.14;
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.exponentialRampToValueAtTime(0.12, t + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.48);
+          });
         } catch (_) {}
       }
 
@@ -2030,6 +2223,32 @@
             else if (ui.modalOpen) closeSheet();
           });
         } catch (_) {}
+      }
+
+      function confirmAction(title, message, onConfirm) {
+        if (tg && typeof tg.showConfirm === 'function' && isTgEnv) {
+          try {
+            tg.showConfirm(`${title}\n\n${message}`, (ok) => { if (ok) onConfirm(); });
+            return;
+          } catch (_) {}
+        }
+        showSheet(`
+          <div class="sheet-head">
+            <h2 class="sheet-title">${escapeHTML(title)}</h2>
+            <button type="button" id="cf-x" class="mini-btn">✕</button>
+          </div>
+          <p style="margin:0 0 18px;font-size:13.5px;color:var(--ink-2);">${escapeHTML(message)}</p>
+          <div class="grid-2">
+            <button type="button" id="cf-no" class="secondary-btn">Отмена</button>
+            <button type="button" id="cf-yes" class="secondary-btn danger">Подтвердить</button>
+          </div>
+        `);
+        document.getElementById('cf-x')?.addEventListener('click', closeSheet);
+        document.getElementById('cf-no')?.addEventListener('click', closeSheet);
+        document.getElementById('cf-yes')?.addEventListener('click', () => {
+          closeSheet();
+          onConfirm();
+        });
       }
 
       // =======================================================================
@@ -2115,6 +2334,9 @@
           if (max === 0) {
             if (entry && entry.done) return { state: 'done', progress: 1, hasNote };
             if (entry && entry.failed) return { state: 'failed', progress: 0, hasNote };
+            if (habit.autoPass && dateKey < getTodayKey() && (!habit.createdAt || dateKey >= habit.createdAt)) {
+              return { state: 'done', progress: 1, hasNote };
+            }
             return { state: 'none', progress: 0, hasNote };
           } else {
             const val = (entry && Number(entry.value)) || 0;
@@ -2127,6 +2349,7 @@
       }
 
       function isScheduledOn(habit, dateKey) {
+        if (habit.createdAt && dateKey < habit.createdAt) return false;
         const sc = habit.schedule || 'daily';
         if (sc === 'daily' || sc === 'weekly_n') return true;
         if (sc === 'weekdays') {
@@ -2175,6 +2398,16 @@
 
       function getHabitTotalDone(habit) {
         let count = 0;
+        const today = getTodayKey();
+        if (habit.type === 'avoid' && habit.targetValue === 0 && habit.autoPass) {
+          const start = habit.createdAt || today;
+          const totalDays = Math.max(0, diffDays(start, today));
+          for (let i = 0; i <= totalDays; i++) {
+            const dk = addDays(start, i);
+            if (getDayState(habit, dk).state === 'done') count++;
+          }
+          return count;
+        }
         const sourceLogs = (tourSandbox && habit.id === tourSandbox.habit.id) ? tourSandbox.logs : state.logs;
         Object.keys(sourceLogs).forEach(dk => {
           if (sourceLogs[dk] && sourceLogs[dk][habit.id] && getDayState(habit, dk).state === 'done') count++;
@@ -2182,7 +2415,61 @@
         return count;
       }
 
+      function getWeeklyStreak(habit, findBest = false) {
+        const today = getTodayKey();
+        const target = Math.max(1, Number(habit.weeklyTarget) || 1);
+        const currentMon = getMondayOfWeek(today);
+
+        if (!findBest) {
+          let streak = 0;
+          let mon = currentMon;
+          for (let w = 0; w < 52; w++) {
+            let done = 0, skipped = 0, remaining = 0;
+            for (let d = 0; d < 7; d++) {
+              const dk = addDays(mon, d);
+              if (dk > today) { remaining++; continue; }
+              if (habit.createdAt && dk < habit.createdAt) continue;
+              const st = getDayState(habit, dk).state;
+              if (st === 'done') done++;
+              else if (st === 'skipped') skipped++;
+            }
+            if (w === 0) {
+              streak += done;
+              if (done + skipped + remaining < target) break;
+            } else {
+              if (done + skipped >= target) streak += done;
+              else break;
+            }
+            mon = addDays(mon, -7);
+            if (habit.createdAt && addDays(mon, 6) < habit.createdAt) break;
+          }
+          return streak;
+        }
+
+        let best = 0, cur = 0;
+        let mon = addDays(currentMon, -51 * 7);
+        for (let w = 0; w < 52; w++) {
+          let done = 0, skipped = 0, remaining = 0;
+          for (let d = 0; d < 7; d++) {
+            const dk = addDays(mon, d);
+            if (dk > today) { remaining++; continue; }
+            const st = getDayState(habit, dk).state;
+            if (st === 'done') done++;
+            else if (st === 'skipped') skipped++;
+          }
+          if (done + skipped >= target || (w === 51 && done + skipped + remaining >= target)) {
+            cur += done;
+            if (cur > best) best = cur;
+          } else {
+            cur = 0;
+          }
+          mon = addDays(mon, 7);
+        }
+        return best;
+      }
+
       function getCurrentStreak(habit) {
+        if (habit.schedule === 'weekly_n') return getWeeklyStreak(habit, false);
         const today = getTodayKey();
         let streak = 0;
         const todaySt = getDayState(habit, today).state;
@@ -2191,9 +2478,10 @@
 
         let cursor = addDays(today, -1);
         for (let i = 0; i < 365; i++) {
+          if (habit.createdAt && cursor < habit.createdAt) break;
           const st = getDayState(habit, cursor).state;
           if (st === 'skipped') { cursor = addDays(cursor, -1); continue; }
-          if (habit.schedule === 'weekly_n' || isScheduledOn(habit, cursor)) {
+          if (isScheduledOn(habit, cursor)) {
             if (st === 'done') streak++;
             else break;
           } else if (st === 'done') streak++;
@@ -2203,14 +2491,16 @@
       }
 
       function getBestStreak(habit) {
+        if (habit.schedule === 'weekly_n') return getWeeklyStreak(habit, true);
         const today = getTodayKey();
         const start = addDays(today, -365);
         let best = 0, cur = 0;
         for (let i = 0; i <= 365; i++) {
           const dk = addDays(start, i);
+          if (habit.createdAt && dk < habit.createdAt) continue;
           const st = getDayState(habit, dk).state;
           if (st === 'skipped') continue;
-          if (habit.schedule === 'weekly_n' || isScheduledOn(habit, dk)) {
+          if (isScheduledOn(habit, dk)) {
             if (st === 'done') { cur++; if (cur > best) best = cur; }
             else cur = 0;
           } else if (st === 'done') { cur++; if (cur > best) best = cur; }
@@ -2225,6 +2515,7 @@
         let score = 0, anyActivity = false;
         for (let i = 0; i <= 60; i++) {
           const dk = addDays(start, i);
+          if (habit.createdAt && dk < habit.createdAt) continue;
           const info = getDayState(habit, dk);
           if (info.state === 'done' || info.state === 'partial') anyActivity = true;
           if (!anyActivity || info.state === 'skipped') continue;
@@ -2279,7 +2570,6 @@
         return addDays(today, doneToday ? remaining : Math.max(0, remaining - 1));
       }
 
-      // Сводная статистика для расчёта Трофеев, XP и Аналитики
       function computeGlobalStats() {
         const active = getActiveHabits();
         const allHabits = getAllHabitsForStats();
@@ -2291,7 +2581,8 @@
           totalDone += d;
           const bs = getBestStreak(h);
           if (bs > bestStreak) bestStreak = bs;
-          if (d >= h.goalDays) cupsCount++;
+          const pastSeasons = Array.isArray(h.seasonsCompleted) ? h.seasonsCompleted.length : 0;
+          cupsCount += pastSeasons + (d >= h.goalDays ? 1 : 0);
           if (h.finalReward) customRewards++;
           if (h.rewards) customRewards += Object.keys(h.rewards).length;
           if (h.type === 'timer' && d > 0) timerDone += d;
@@ -2339,7 +2630,7 @@
       }
 
       function getRankInfo(stats) {
-        let xp = stats.totalDone * 10 + stats.cupsCount * 150;
+        let xp = (state.historicalXp || 0) + stats.totalDone * 10 + stats.cupsCount * 150;
         TROPHIES_DEF.forEach(t => {
           if (state.unlockedTrophies[t.id] || t.metric(stats) >= t.target) xp += t.xp;
         });
@@ -2354,11 +2645,12 @@
       }
 
       function updateLog(habitId, dateKey, mutator) {
-        // Если это временная карточка песочницы — меняем ТОЛЬКО в памяти, никогда не сохраняем!
         if (tourSandbox && habitId === tourSandbox.habit.id) {
           if (!tourSandbox.logs[dateKey]) tourSandbox.logs[dateKey] = {};
           const current = Object.assign({}, tourSandbox.logs[dateKey][habitId] || {});
           const next = mutator(current) || current;
+          if (!next.note || !String(next.note).trim()) delete next.note;
+          else next.note = String(next.note).trim();
           if (!next.done) delete next.done;
           if (!next.skipped) delete next.skipped;
           if (Object.keys(next).length === 0) delete tourSandbox.logs[dateKey][habitId];
@@ -2371,7 +2663,6 @@
         }
 
         const habit = state.habits.find(h => h.id === habitId);
-        const prevDone = habit ? getHabitTotalDone(habit) : 0;
 
         if (!state.logs[dateKey]) state.logs[dateKey] = {};
         const current = Object.assign({}, state.logs[dateKey][habitId] || {});
@@ -2438,8 +2729,28 @@
         haptic('light');
       }
 
-      // Живой таймер
+      function checkMidnightRollover() {
+        const nowToday = getTodayKey();
+        if (nowToday !== ui.lastKnownToday) {
+          if (ui.selectedDate === ui.lastKnownToday) {
+            ui.selectedDate = nowToday;
+            const dt = new Date();
+            ui.calYear = dt.getFullYear();
+            ui.calMonth = dt.getMonth();
+          }
+          Object.keys(state.activeTimers).forEach(hid => {
+            if (state.activeTimers[hid] && state.activeTimers[hid].dateKey === ui.lastKnownToday) {
+              pauseTimer(hid);
+            }
+          });
+          ui.lastKnownToday = nowToday;
+          render();
+        }
+      }
+
+      // Живой таймер + проверка перехода через полночь
       setInterval(() => {
+        checkMidnightRollover();
         const ids = Object.keys(state.activeTimers);
         if (!ids.length) return;
         let needRender = false;
@@ -2454,6 +2765,7 @@
             delete state.activeTimers[hid];
             updateLog(hid, active.dateKey, e => { e.seconds = targetSec; e.done = true; });
             haptic('success');
+            playTimerDoneSound();
             showToast(`⏱ Таймер завершён: ${habit.name}`);
             needRender = true;
             return;
@@ -2521,13 +2833,13 @@
       }
 
       function shareToTelegram(text) {
-        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent('https://t.me')}&text=${encodeURIComponent(text)}`;
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(APP_SHARE_URL)}&text=${encodeURIComponent(text)}`;
         if (tg && typeof tg.openTelegramLink === 'function') {
           try { tg.openTelegramLink(shareUrl); return; } catch (_) {}
         }
         try {
           const ta = document.createElement('textarea');
-          ta.value = text;
+          ta.value = `${text}\n${APP_SHARE_URL}`;
           document.body.appendChild(ta);
           ta.select();
           document.execCommand('copy');
@@ -2605,6 +2917,7 @@
       function switchTab(nextTab, extra = {}) {
         if (extra.pathHabitId) ui.pathHabitId = extra.pathHabitId;
         ui.tab = nextTab;
+        ui.animateTab = true;
         window.scrollTo({ top: 0, behavior: 'instant' });
         render();
       }
@@ -2626,6 +2939,7 @@
         else content = renderSettingsTab();
 
         viewport.innerHTML = `<div class="content-container">${content}</div>`;
+        ui.animateTab = false;
 
         if (ui.tab === 'today') bindTodayTab();
         else if (ui.tab === 'path') bindPathTab();
@@ -2637,7 +2951,7 @@
       }
 
       // =======================================================================
-      // 7. ВКЛАДКА 1: «СЕГОДНЯ» + ПОЛНЫЙ КАЛЕНДАРЬ
+      // 7. ВКЛАДКА 1: «СЕГОДНЯ» + ПОЛНЫЙ КАЛЕНДАРЬ + DRAG-СОРТИРОВКА
       // =======================================================================
       function renderDayProgressRingSVG(sum, size, radius, strokeW, isSelected) {
         if (!sum.hasActivity || isSelected) return '';
@@ -2739,6 +3053,7 @@
         const hasGoals = active.length > 0;
         const isGrid = hasGoals && ui.todayListMode === 'grid';
         const effTheme = resolveEffectiveTheme();
+        const animClass = ui.animateTab ? 'anim-up' : '';
 
         const header = `
           <header class="page-header">
@@ -2760,7 +3075,7 @@
         const calHTML = renderCalendar(todayKey);
         if (!hasGoals) {
           return header + calHTML + `
-            <section class="px-page anim-up">
+            <section class="px-page ${animClass}">
               <div class="card" style="padding:28px 20px;text-align:center;" id="tour-target-create">
                 <div style="display:flex;justify-content:center;margin-bottom:14px;">${mycessLogoSVG(56)}</div>
                 <h2 style="margin:0;font-size:20px;font-weight:800;">Чистый старт</h2>
@@ -2779,10 +3094,16 @@
 
         const dk = ui.selectedDate;
         const sum = getDaySummary(dk);
-        let visible = active.filter(h => isScheduledOn(h, dk) || getLog(h.id, dk));
+        let visible = active.filter(h => isScheduledOn(h, dk) || getLog(h.id, dk) || (dk >= (h.createdAt || dk) && h.schedule === 'weekly_n'));
         if (ui.timeFilter !== 'all') {
           visible = visible.filter(h => (h.timeOfDay || 'any') === ui.timeFilter || h.timeOfDay === 'any');
         }
+        if (ui.sphereFilter !== 'all') {
+          visible = visible.filter(h => (h.sphere || 'life') === ui.sphereFilter);
+        }
+
+        const usedSpheres = Array.from(new Set(active.map(h => h.sphere || 'life')));
+        const canDragSort = !tourSandbox && visible.length > 1 && ui.timeFilter === 'all' && ui.sphereFilter === 'all';
 
         return header + calHTML + `
           <section class="px-page">
@@ -2799,22 +3120,29 @@
                 { id: 'all', label: 'Все' }, { id: 'morning', label: 'Утро' },
                 { id: 'day', label: 'День' }, { id: 'evening', label: 'Вечер' }
               ].map(f => `<button type="button" data-time-filter="${f.id}" class="pill-btn ${ui.timeFilter === f.id ? 'active' : ''}">${f.label}</button>`).join('')}
+              ${usedSpheres.length > 1 ? `<span style="width:1px;height:18px;background:var(--border-strong);flex-shrink:0;"></span>` + usedSpheres.map(sid => {
+                const sp = LIFE_SPHERES.find(x => x.id === sid);
+                if (!sp) return '';
+                const act = ui.sphereFilter === sid;
+                return `<button type="button" data-sphere-filter="${sid}" class="pill-btn ${act ? 'active' : ''}">${sp.icon} ${sp.label}</button>`;
+              }).join('') : ''}
             </div>
 
             ${visible.length === 0
               ? `<div class="card" style="padding:24px;text-align:center;color:var(--ink-2);font-size:13.5px;">Нет целей в этом фильтре на выбранный день</div>`
-              : `<div class="goals-stack desktop-2col">${visible.map((h, i) => renderGoalCard(h, dk, i)).join('')}</div>`
+              : `<div class="goals-stack desktop-2col" id="goals-sortable-list">${visible.map((h, i) => renderGoalCard(h, dk, i, canDragSort)).join('')}</div>`
             }
           </section>
         `;
       }
 
-      function renderGoalCard(habit, dateKey, idx) {
+      function renderGoalCard(habit, dateKey, idx, canDragSort = false) {
         const info = getDayState(habit, dateKey);
         const entry = getLog(habit.id, dateKey);
         const accent = habit.color || '#34D399';
         const totalDone = getHabitTotalDone(habit);
         const reached = totalDone >= habit.goalDays;
+        const sphereObj = LIFE_SPHERES.find(s => s.id === habit.sphere);
 
         let sub = '';
         if (info.state === 'skipped') sub = 'Пропуск ❄️';
@@ -2824,6 +3152,7 @@
         else sub = info.state === 'done' ? 'Выполнено' : 'Запланировано';
 
         if (habit.schedule === 'weekly_n') sub += ` · ${getWeeklyDoneCount(habit, dateKey)}/${habit.weeklyTarget} нед.`;
+        if (habit.reminderTime) sub += ` · ⏰ ${habit.reminderTime}`;
 
         let actionHTML = '';
         if (habit.type === 'check') {
@@ -2879,14 +3208,18 @@
           miniHeatHTML = `<div class="mini-heat-row">${squares}</div>`;
         }
 
+        const animStyle = ui.animateTab ? `animation-delay:${Math.min(idx * 20, 120)}ms;` : '';
+
         return `
-          <article class="card goal-card anim-up ${info.state === 'skipped' ? 'is-skipped' : ''}" data-open-detail="${habit.id}|${dateKey}" ${idx === 0 ? 'data-tour-card="first"' : ''} style="animation-delay:${Math.min(idx * 20, 120)}ms;">
+          <article class="card goal-card ${ui.animateTab ? 'anim-up' : ''} ${info.state === 'skipped' ? 'is-skipped' : ''}" data-habit-id="${habit.id}" data-open-detail="${habit.id}|${dateKey}" ${idx === 0 ? 'data-tour-card="first"' : ''} style="${animStyle}">
             <div class="goal-row">
               <div class="goal-left">
+                ${canDragSort ? `<span class="drag-handle" data-drag-handle="${habit.id}" title="Перетащить для сортировки">⋮⋮</span>` : ''}
                 <div class="goal-icon" style="background:${hexToRgba(accent, 0.16)};">${escapeHTML(habit.icon)}</div>
                 <div class="goal-meta">
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                     <h3 class="goal-name truncate">${escapeHTML(habit.name)}</h3>
+                    ${habit.season > 1 ? `<span class="season-pill">С${habit.season}</span>` : ''}
                     ${habit.isSandbox ? `<span class="sandbox-badge">Обучающий пример</span>` : ''}
                     ${info.hasNote ? `<span style="color:var(--gold);font-size:11px;">✎</span>` : ''}
                   </div>
@@ -2894,6 +3227,7 @@
                     <span class="truncate">${escapeHTML(sub)}</span>
                     <span>·</span>
                     <span class="tabular" style="font-weight:700;color:${reached ? 'var(--gold)' : 'var(--ink-3)'};">${reached ? '🏆 ' : ''}${totalDone}/${habit.goalDays} дн.</span>
+                    ${sphereObj ? `<span class="sphere-badge">${sphereObj.icon}</span>` : ''}
                   </div>
                 </div>
               </div>
@@ -2907,7 +3241,7 @@
       function renderWeekQuickGrid(todayKey, activeHabits) {
         const days = Array.from({ length: 7 }, (_, i) => addDays(todayKey, i - 6));
         return `
-          <section class="px-page anim-up">
+          <section class="px-page ${ui.animateTab ? 'anim-up' : ''}">
             <div class="card" style="overflow:hidden;">
               <div class="week-grid-row" style="background:var(--surface-2);">
                 <span style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--ink-3);">Цель</span>
@@ -2983,6 +3317,63 @@
         renderPicker();
       }
 
+      function bindGoalDragSort() {
+        const listEl = document.getElementById('goals-sortable-list');
+        if (!listEl) return;
+        listEl.querySelectorAll('[data-drag-handle]').forEach(handle => {
+          handle.addEventListener('click', e => e.stopPropagation());
+          handle.addEventListener('pointerdown', e => {
+            e.stopPropagation();
+            e.preventDefault();
+            const sourceId = handle.dataset.dragHandle;
+            const sourceCard = handle.closest('.goal-card');
+            if (!sourceCard) return;
+            sourceCard.classList.add('is-dragging');
+            haptic('light');
+            let targetId = null;
+
+            const onMove = (ev) => {
+              const cards = Array.from(listEl.querySelectorAll('.goal-card'));
+              cards.forEach(c => c.classList.remove('drag-over'));
+              targetId = null;
+              for (const card of cards) {
+                if (card === sourceCard) continue;
+                const r = card.getBoundingClientRect();
+                if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) {
+                  card.classList.add('drag-over');
+                  targetId = card.dataset.habitId;
+                  break;
+                }
+              }
+            };
+
+            const onUp = () => {
+              window.removeEventListener('pointermove', onMove);
+              window.removeEventListener('pointerup', onUp);
+              window.removeEventListener('pointercancel', onUp);
+              sourceCard.classList.remove('is-dragging');
+              listEl.querySelectorAll('.goal-card').forEach(c => c.classList.remove('drag-over'));
+
+              if (targetId && targetId !== sourceId) {
+                const fromIdx = state.habits.findIndex(h => h.id === sourceId);
+                const toIdx = state.habits.findIndex(h => h.id === targetId);
+                if (fromIdx >= 0 && toIdx >= 0) {
+                  const [moved] = state.habits.splice(fromIdx, 1);
+                  state.habits.splice(toIdx, 0, moved);
+                  saveState();
+                  haptic('medium');
+                  render();
+                }
+              }
+            };
+
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
+          });
+        });
+      }
+
       function bindTodayTab() {
         document.getElementById('quick-help-btn')?.addEventListener('click', () => {
           haptic('light');
@@ -3029,8 +3420,12 @@
         document.querySelectorAll('[data-time-filter]').forEach(b => b.addEventListener('click', () => {
           ui.timeFilter = b.dataset.timeFilter; render();
         }));
+        document.querySelectorAll('[data-sphere-filter]').forEach(b => b.addEventListener('click', () => {
+          const sid = b.dataset.sphereFilter;
+          ui.sphereFilter = ui.sphereFilter === sid ? 'all' : sid;
+          render();
+        }));
 
-        // Свайпы календаря
         const swipeArea = document.getElementById('cal-swipe-area');
         if (swipeArea) {
           let sx = 0, sy = 0;
@@ -3113,10 +3508,12 @@
           const [id, dk] = el.dataset.openDetail.split('|');
           openDayDetailSheet(id, dk);
         }));
+
+        bindGoalDragSort();
       }
 
       // =======================================================================
-      // 8. ВКЛАДКА 2: «ПУТЬ» (МАРШРУТ ДО КУБКА В ДНЯХ + ЛИЧНЫЕ НАГРАДЫ)
+      // 8. ВКЛАДКА 2: «ПУТЬ» (МАРШРУТ ДО КУБКА + НОВЫЙ СЕЗОН)
       // =======================================================================
       function getSelectedPathHabit() {
         const active = getActiveHabits();
@@ -3128,11 +3525,11 @@
 
       function renderPathTab() {
         const active = getActiveHabits();
-        const header = `<header class="page-header"><div><h1 class="page-title">Путь к кубку</h1><p class="page-subtitle">Прогресс в днях и промежуточные награды</p></div></header>`;
+        const header = `<header class="page-header"><div><h1 class="page-title">Путь к кубку</h1><p class="page-subtitle">Прогресс в днях, сезоны и промежуточные награды</p></div></header>`;
 
         if (!active.length) {
           return header + `
-            <section class="px-page anim-up">
+            <section class="px-page ${ui.animateTab ? 'anim-up' : ''}">
               <div class="card" style="padding:28px 20px;text-align:center;">
                 <div style="margin-bottom:12px;">${trophyCupSVG(56, true)}</div>
                 <h2 style="margin:0;font-size:19px;font-weight:800;">Ваш путь начинается здесь</h2>
@@ -3143,10 +3540,11 @@
           `;
         }
 
-        // Верхняя сводка «Зал наград»
         let totalCups = 0, totalMedals = 0, inProgressCount = 0;
         active.forEach(h => {
           const d = getHabitTotalDone(h);
+          const pastSeasons = Array.isArray(h.seasonsCompleted) ? h.seasonsCompleted.length : 0;
+          totalCups += pastSeasons;
           if (d >= h.goalDays) totalCups++;
           else inProgressCount++;
           computeMilestones(h).forEach(m => { if (d >= m.day) totalMedals++; });
@@ -3178,7 +3576,7 @@
             return `
               <div class="roadmap-item">
                 <div class="roadmap-rail"><div class="roadmap-node" style="border-color:${accent};color:${accent};">0</div>${seg}</div>
-                <div style="padding:5px 0 10px;"><div style="font-weight:700;font-size:14px;">Старт пути</div><div style="font-size:12px;color:var(--ink-2);">Создана ${escapeHTML(formatShortRussianDate(habit.createdAt))}</div></div>
+                <div style="padding:5px 0 10px;"><div style="font-weight:700;font-size:14px;">Старт · Сезон ${habit.season || 1}</div><div style="font-size:12px;color:var(--ink-2);">Создана ${escapeHTML(formatShortRussianDate(habit.createdAt))}</div></div>
               </div>
             `;
           }
@@ -3209,7 +3607,7 @@
                 <div style="display:flex;align-items:center;gap:12px;">
                   ${trophyCupSVG(44, isAchieved)}
                   <div style="min-width:0;flex:1;">
-                    <div style="font-size:11.5px;font-weight:700;color:var(--gold);">${isAchieved ? 'Цель достигнута!' : `Финиш · День ${goalDays}`}</div>
+                    <div style="font-size:11.5px;font-weight:700;color:var(--gold);">${isAchieved ? `Сезон ${habit.season || 1} пройден!` : `Финиш · День ${goalDays}`}</div>
                     <div class="truncate" style="font-size:16px;font-weight:800;margin-top:2px;">${escapeHTML(habit.finalReward || 'Главный кубок')}</div>
                     <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">${isAchieved ? 'Кубок в зале трофеев 🏆' : `Осталось ${leftDays} ${pluralize(leftDays, ['день', 'дня', 'дней'])}`}</div>
                   </div>
@@ -3220,7 +3618,7 @@
         }).join('');
 
         return header + `
-          <section class="px-page anim-up">
+          <section class="px-page ${ui.animateTab ? 'anim-up' : ''}">
             <div class="card" style="padding:12px 14px;margin-bottom:12px;">
               <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-3);margin-bottom:8px;">Зал наград</div>
               <div class="grid-3" style="text-align:center;">
@@ -3242,8 +3640,11 @@
                 <div style="display:flex;align-items:center;gap:12px;min-width:0;">
                   <div class="goal-icon" style="background:${hexToRgba(accent, 0.16)};">${escapeHTML(habit.icon)}</div>
                   <div style="min-width:0;">
-                    <h2 class="truncate" style="margin:0;font-size:17px;font-weight:800;">${escapeHTML(habit.name)}</h2>
-                    <div style="font-size:12.5px;color:var(--ink-2);">Ориентир финиша: ${escapeHTML(formatShortRussianDate(estDate))}</div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <h2 class="truncate" style="margin:0;font-size:17px;font-weight:800;">${escapeHTML(habit.name)}</h2>
+                      <span class="season-pill">Сезон ${habit.season || 1}</span>
+                    </div>
+                    <div style="font-size:12.5px;color:var(--ink-2);margin-top:2px;">Ориентир финиша: ${escapeHTML(formatShortRussianDate(estDate))}</div>
                   </div>
                 </div>
                 <button type="button" id="path-edit-goal" class="mini-btn">✎</button>
@@ -3253,6 +3654,11 @@
                 <div class="tabular" style="font-size:15px;font-weight:800;color:var(--ink-2);">${pct}%</div>
               </div>
               <div class="bar-track" style="height:9px;margin-top:9px;"><div class="bar-fill" style="width:${pct}%;background:${isAchieved ? 'var(--gold)' : accent};"></div></div>
+              ${isAchieved && !habit.isSandbox ? `
+                <button type="button" id="path-next-season" class="secondary-btn gold" style="margin-top:14px;">
+                  🚀 Поднять планку (Сезон ${(habit.season || 1) + 1})
+                </button>
+              ` : ''}
             </div>
 
             <div class="section-label">Дорожная карта</div>
@@ -3261,8 +3667,73 @@
         `;
       }
 
-      function openRewardEditSheet(habitId, rewardKey) {
+      function openNextSeasonSheet(habitId) {
         const habit = state.habits.find(h => h.id === habitId);
+        if (!habit) return;
+        const curDone = getHabitTotalDone(habit);
+        const nextSeasonNum = (habit.season || 1) + 1;
+        let addDaysChoice = 30;
+        let nextReward = habit.finalReward || '';
+
+        const draw = () => {
+          const nextGoalDays = Math.max(curDone + 1, habit.goalDays + addDaysChoice);
+          showSheet(`
+            <div class="sheet-head">
+              <h2 class="sheet-title">🚀 Сезон ${nextSeasonNum} · Новая планка</h2>
+              <button type="button" id="ns-close" class="mini-btn">✕</button>
+            </div>
+            <p style="margin:0 0 14px;font-size:13px;color:var(--ink-2);">
+              Кубок Сезона ${habit.season || 1} (${habit.goalDays} дн.) сохранится в зале славы, а путь продолжится без сброса прогресса!
+            </p>
+            <div class="form-stack">
+              <div>
+                <label class="field-label">Добавить дней к текущей цели</label>
+                <div class="grid-4">
+                  ${[14, 21, 30, 60].map(d => `<button type="button" data-ns-add="${d}" class="chip-opt tabular ${addDaysChoice === d ? 'active' : ''}" style="text-align:center;">+${d} дн.</button>`).join('')}
+                </div>
+                <div style="margin-top:8px;font-size:13px;font-weight:700;color:var(--gold);text-align:center;">
+                  Новая цель: ${nextGoalDays} дн.
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Награда за Сезон ${nextSeasonNum}</label>
+                <input id="ns-reward" type="text" maxlength="60" class="field-input" value="${escapeHTML(nextReward)}" placeholder="Чем наградите себя?" />
+              </div>
+              <button type="button" id="ns-confirm" class="primary-btn">Начать Сезон ${nextSeasonNum}</button>
+            </div>
+          `);
+          document.getElementById('ns-close')?.addEventListener('click', closeSheet);
+          document.querySelectorAll('[data-ns-add]').forEach(b => b.addEventListener('click', () => {
+            nextReward = document.getElementById('ns-reward')?.value || nextReward;
+            addDaysChoice = Number(b.dataset.nsAdd);
+            draw();
+          }));
+          document.getElementById('ns-confirm')?.addEventListener('click', () => {
+            nextReward = (document.getElementById('ns-reward')?.value || '').trim();
+            if (!Array.isArray(habit.seasonsCompleted)) habit.seasonsCompleted = [];
+            habit.seasonsCompleted.push({
+              season: habit.season || 1,
+              goalDays: habit.goalDays,
+              achievedDate: habit.achievedDate || getTodayKey(),
+              reward: habit.finalReward || ''
+            });
+            habit.season = nextSeasonNum;
+            habit.goalDays = nextGoalDays;
+            habit.finalReward = nextReward;
+            habit.achievedDate = null;
+            evaluateTrophies(true);
+            saveState();
+            haptic('success');
+            closeSheet();
+            showToast(`🚀 Старт Сезона ${nextSeasonNum}: цель ${nextGoalDays} дн.!`);
+            render();
+          });
+        };
+        draw();
+      }
+
+      function openRewardEditSheet(habitId, rewardKey) {
+        const habit = getActiveHabits().find(h => h.id === habitId);
         if (!habit) return;
         const isFinal = rewardKey === 'final';
         const cur = isFinal ? (habit.finalReward || '') : ((habit.rewards && habit.rewards[rewardKey]) || '');
@@ -3288,8 +3759,10 @@
             if (!habit.rewards) habit.rewards = {};
             if (val) habit.rewards[rewardKey] = val; else delete habit.rewards[rewardKey];
           }
-          evaluateTrophies(true);
-          saveState();
+          if (!habit.isSandbox) {
+            evaluateTrophies(true);
+            saveState();
+          }
           closeSheet();
           render();
         });
@@ -3299,7 +3772,11 @@
         document.getElementById('path-create-btn')?.addEventListener('click', () => openGoalForm(null));
         document.getElementById('path-edit-goal')?.addEventListener('click', () => {
           const h = getSelectedPathHabit();
-          if (h) openGoalForm(h.id);
+          if (h && !h.isSandbox) openGoalForm(h.id);
+        });
+        document.getElementById('path-next-season')?.addEventListener('click', () => {
+          const h = getSelectedPathHabit();
+          if (h && !h.isSandbox) openNextSeasonSheet(h.id);
         });
         document.querySelectorAll('[data-path-habit]').forEach(b => b.addEventListener('click', () => {
           ui.pathHabitId = b.dataset.pathHabit; render();
@@ -3311,14 +3788,41 @@
       }
 
       // =======================================================================
-      // 9. ВКЛАДКА 3: «ТРОФЕИ» (ЗАЛ СЛАВЫ, РАНГИ, КУБКИ ЦЕЛЕЙ, 16 ДОСТИЖЕНИЙ)
+      // 9. ВКЛАДКА 3: «ТРОФЕИ» (ЗАЛ СЛАВЫ, РАНГИ, КУБКИ СЕЗОНОВ, 16 ДОСТИЖЕНИЙ)
       // =======================================================================
       function renderTrophiesTab() {
         const stats = evaluateTrophies(false);
         const rank = getRankInfo(stats);
         const unlockedCount = TROPHIES_DEF.filter(t => t.metric(stats) >= t.target || state.unlockedTrophies[t.id]).length;
 
-        const completedGoals = state.habits.filter(h => getHabitTotalDone(h) >= h.goalDays);
+        const cupEntries = [];
+        state.habits.forEach(h => {
+          if (Array.isArray(h.seasonsCompleted)) {
+            h.seasonsCompleted.forEach(sc => {
+              cupEntries.push({
+                id: h.id,
+                icon: h.icon,
+                name: h.name,
+                season: sc.season,
+                goalDays: sc.goalDays,
+                achievedDate: sc.achievedDate,
+                reward: sc.reward
+              });
+            });
+          }
+          if (getHabitTotalDone(h) >= h.goalDays) {
+            cupEntries.push({
+              id: h.id,
+              icon: h.icon,
+              name: h.name,
+              season: h.season || 1,
+              goalDays: h.goalDays,
+              achievedDate: h.achievedDate,
+              reward: h.finalReward
+            });
+          }
+        });
+
         const closestGoal = getActiveHabits()
           .filter(h => getHabitTotalDone(h) < h.goalDays)
           .sort((a, b) => (a.goalDays - getHabitTotalDone(a)) - (b.goalDays - getHabitTotalDone(b)))[0];
@@ -3338,8 +3842,7 @@
             </div>
           </header>
 
-          <section class="px-page anim-up">
-            <!-- Карточка ранга и XP -->
+          <section class="px-page ${ui.animateTab ? 'anim-up' : ''}">
             <div class="card rank-card" id="tour-target-trophies">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
                 <div>
@@ -3359,19 +3862,21 @@
               </div>
             </div>
 
-            <!-- Секция 1: Кубки целей -->
-            <div class="section-label">Кубки целей (${completedGoals.length})</div>
-            ${completedGoals.length > 0 ? `
+            <div class="section-label">Кубки целей (${cupEntries.length})</div>
+            ${cupEntries.length > 0 ? `
               <div class="goals-stack desktop-2col">
-                ${completedGoals.map(h => `
+                ${cupEntries.map(c => `
                   <div class="card cup-card">
                     ${trophyCupSVG(48, true)}
                     <div style="min-width:0;flex:1;">
-                      <div class="truncate" style="font-size:15px;font-weight:800;">${escapeHTML(h.icon)} ${escapeHTML(h.name)}</div>
-                      <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">Пройдено ${h.goalDays} дн. · ${h.achievedDate ? escapeHTML(formatShortRussianDate(h.achievedDate)) : 'Достигнуто'}</div>
-                      ${h.finalReward ? `<div style="font-size:12px;color:var(--gold);font-weight:600;margin-top:3px;">🎁 ${escapeHTML(h.finalReward)}</div>` : ''}
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <div class="truncate" style="font-size:15px;font-weight:800;">${escapeHTML(c.icon)} ${escapeHTML(c.name)}</div>
+                        ${c.season > 1 ? `<span class="season-pill">С${c.season}</span>` : ''}
+                      </div>
+                      <div style="font-size:12px;color:var(--ink-2);margin-top:2px;">Пройдено ${c.goalDays} дн. · ${c.achievedDate ? escapeHTML(formatShortRussianDate(c.achievedDate)) : 'Достигнуто'}</div>
+                      ${c.reward ? `<div style="font-size:12px;color:var(--gold);font-weight:600;margin-top:3px;">🎁 ${escapeHTML(c.reward)}</div>` : ''}
                     </div>
-                    <button type="button" data-share-cup="${h.id}" class="mini-btn" style="background:var(--gold-soft);color:var(--gold);" title="Поделиться в Telegram">↗</button>
+                    <button type="button" data-share-cup="${c.id}|${c.goalDays}" class="mini-btn" style="background:var(--gold-soft);color:var(--gold);" title="Поделиться в Telegram">↗</button>
                   </div>
                 `).join('')}
               </div>
@@ -3389,7 +3894,6 @@
               </div>
             `}
 
-            <!-- Секция 2: Коллекция 16 трофеев -->
             <div style="display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px;">
               <span class="section-label" style="margin:0;">Коллекция трофеев</span>
               <div style="display:flex;gap:5px;">
@@ -3464,14 +3968,72 @@
           openTrophyDetail(b.dataset.openTrophy);
         }));
         document.querySelectorAll('[data-share-cup]').forEach(b => b.addEventListener('click', () => {
-          const h = state.habits.find(x => x.id === b.dataset.shareCup);
-          if (h) shareToTelegram(`🏆 Я получил Кубок за цель «${h.name}» (${h.goalDays} дн.) в Mycess!`);
+          const [hid, gdays] = b.dataset.shareCup.split('|');
+          const h = state.habits.find(x => x.id === hid);
+          if (h) shareToTelegram(`🏆 Я получил Кубок за цель «${h.name}» (${gdays} дн.) в Mycess!`);
         }));
       }
 
       // =======================================================================
-      // 10. ВКЛАДКА 4: «АНАЛИТИКА»
+      // 10. ВКЛАДКА 4: «АНАЛИТИКА» + КОЛЕСО БАЛАНСА (RADAR CHART)
       // =======================================================================
+      function renderLifeBalanceRadar(activeHabits) {
+        const cx = 120, cy = 110, maxR = 68;
+        const n = LIFE_SPHERES.length;
+        const sphereScores = LIFE_SPHERES.map(sp => {
+          const matching = activeHabits.filter(h => (h.sphere || 'life') === sp.id);
+          const avg = matching.length
+            ? Math.round(matching.reduce((acc, h) => acc + getHabitStrength(h), 0) / matching.length)
+            : 0;
+          return { ...sp, score: avg, count: matching.length };
+        });
+
+        const gridRings = [0.33, 0.66, 1].map(frac => {
+          const pts = sphereScores.map((_, i) => {
+            const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+            return `${(cx + maxR * frac * Math.cos(ang)).toFixed(1)},${(cy + maxR * frac * Math.sin(ang)).toFixed(1)}`;
+          }).join(' ');
+          return `<polygon points="${pts}" fill="none" stroke="var(--border-strong)" stroke-width="1" />`;
+        }).join('');
+
+        const axes = sphereScores.map((sp, i) => {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+          const x2 = cx + maxR * Math.cos(ang);
+          const y2 = cy + maxR * Math.sin(ang);
+          const lx = cx + (maxR + 24) * Math.cos(ang);
+          const ly = cy + (maxR + 20) * Math.sin(ang);
+          return `
+            <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--border)" stroke-width="1" />
+            <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="var(--ink-2)">${sp.icon} ${sp.score}%</text>
+          `;
+        }).join('');
+
+        const dataPts = sphereScores.map((sp, i) => {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+          const r = Math.max(6, (sp.score / 100) * maxR);
+          return `${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`;
+        }).join(' ');
+
+        return `
+          <div class="card" style="padding:15px;margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:14.5px;">Колесо баланса (по сферам)</strong>
+              <span style="font-size:11.5px;color:var(--ink-3);">Сила привычек</span>
+            </div>
+            <div class="radar-wrap">
+              <svg width="240" height="220" viewBox="0 0 240 220" style="overflow:visible;">
+                ${gridRings}
+                ${axes}
+                <polygon points="${dataPts}" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2.2" stroke-linejoin="round" />
+              </svg>
+              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:4px;">
+                ${sphereScores.map(sp => `<span class="sphere-badge">${sp.icon} ${sp.label}: <strong>${sp.score}%</strong></span>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       function renderAnalyticsTab() {
         const active = getActiveHabits();
         const todayKey = getTodayKey();
@@ -3484,7 +4046,6 @@
         const stats = computeGlobalStats();
         const avgStrength = Math.round(active.reduce((a, h) => a + getHabitStrength(h), 0) / active.length);
 
-        // Процент выполнения за последние 30 дней
         let done30 = 0, elig30 = 0;
         for (let i = 0; i < 30; i++) {
           const s30 = getDaySummary(addDays(todayKey, -i));
@@ -3493,7 +4054,6 @@
         }
         const rate30 = elig30 > 0 ? Math.round((done30 / elig30) * 100) : 0;
 
-        // Тепловая карта 12 недель
         const start12 = addDays(getMondayOfWeek(todayKey), -11 * 7);
         const inspectedDate = ui.selectedHeatDate || todayKey;
         const inspectedSum = getDaySummary(inspectedDate);
@@ -3517,7 +4077,6 @@
           heatCols.push(`<div class="heatmap-col">${cells.join('')}</div>`);
         }
 
-        // График эффективности по дням недели (последние 28 дней)
         const wdStats = WEEKDAYS_MON.map(w => ({ ...w, done: 0, total: 0 }));
         for (let i = 0; i < 28; i++) {
           const dk = addDays(todayKey, -i);
@@ -3531,7 +4090,7 @@
         }
 
         return header + `
-          <section class="px-page anim-up">
+          <section class="px-page ${ui.animateTab ? 'anim-up' : ''}">
             <div class="kpi-grid-4" id="tour-target-analytics">
               <div class="card kpi-card"><div class="kpi-val tabular">${stats.bestStreak}</div><div class="kpi-lbl">Лучшая серия</div></div>
               <div class="card kpi-card"><div class="kpi-val tabular">${stats.totalDone}</div><div class="kpi-lbl">Всего выполнено</div></div>
@@ -3568,6 +4127,8 @@
               </div>
             </div>
 
+            ${renderLifeBalanceRadar(active)}
+
             <div class="section-label">Сила по целям</div>
             <div class="goals-stack desktop-2col">
               ${active.map(h => {
@@ -3599,7 +4160,7 @@
       }
 
       // =======================================================================
-      // 11. ВКЛАДКА 5: «НАСТРОЙКИ» (ПРОФИЛЬ TG, ОБЛАКО, ОБУЧЕНИЕ, БЭКАП)
+      // 11. ВКЛАДКА 5: «НАСТРОЙКИ» (ПРОФИЛЬ TG, ОБЛАКО, НАПОМИНАНИЯ, БЭКАП)
       // =======================================================================
       function renderSettingsTab() {
         const active = state.habits.filter(h => !h.archived);
@@ -3607,12 +4168,12 @@
         const uName = tgUser ? `${tgUser.first_name || ''} ${tgUser.last_name || ''}`.trim() : 'Пользователь';
         const uSub = tgUser && tgUser.username ? `@${tgUser.username} · ID ${tgUser.id}` : 'Откройте внутри Telegram для облачной синхронизации';
         const lastSyncStr = syncState.lastSyncAt ? new Date(syncState.lastSyncAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : '—';
+        const remindersList = active.filter(h => h.reminderTime);
 
         return `
           <header class="page-header"><div><h1 class="page-title">Настройки</h1><p class="page-subtitle">Профиль Telegram, облако и данные</p></div></header>
 
-          <section class="px-page anim-up">
-            <!-- Профиль Telegram и Облако -->
+          <section class="px-page ${ui.animateTab ? 'anim-up' : ''}">
             <div class="card" style="padding:16px;">
               <div style="display:flex;align-items:center;gap:12px;">
                 <div style="width:46px;height:46px;border-radius:15px;background:var(--primary-soft);color:var(--primary);font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${escapeHTML((uName[0] || 'M').toUpperCase())}</div>
@@ -3622,15 +4183,15 @@
                 </div>
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);gap:10px;flex-wrap:wrap;">
-                <div style="display:flex;align-items:center;gap:8px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <div data-sync-badge-host>${getSyncBadgeHTML()}</div>
-                  <span style="font-size:11.5px;color:var(--ink-3);">Обновлено: ${lastSyncStr}</span>
+                  <span style="font-size:11.5px;color:var(--ink-3);">Обновлено: ${lastSyncStr}${hasCloudStorage && syncState.chunksUsed ? ` · ${syncState.chunksUsed}/1024 ключей` : ''}</span>
                 </div>
                 <button type="button" id="btn-sync-now" class="pill-btn" style="height:32px;background:var(--primary-soft);color:var(--primary);border:none;">Синхронизировать</button>
               </div>
             </div>
 
-            <div class="section-label">Оформление и помощь</div>
+            <div class="section-label">Оформление и отклик</div>
             <div class="card" style="padding:4px 16px;">
               <div class="settings-row">
                 <div><div style="font-size:14px;font-weight:700;">Тема интерфейса</div><div style="font-size:12px;color:var(--ink-2);">Авто подстраивается под Telegram</div></div>
@@ -3645,6 +4206,10 @@
                 <button type="button" id="set-haptics" class="switch-btn ${state.settings.haptics ? 'on' : ''}"></button>
               </div>
               <div class="settings-row">
+                <div><div style="font-size:14px;font-weight:700;">Звук таймера</div><div style="font-size:12px;color:var(--ink-2);">Мягкий сигнал при завершении отсчёта</div></div>
+                <button type="button" id="set-sound" class="switch-btn ${state.settings.sound ? 'on' : ''}"></button>
+              </div>
+              <div class="settings-row">
                 <div><div style="font-size:14px;font-weight:700;">Мини-график на карточках</div><div style="font-size:12px;color:var(--ink-2);">Полоса последних 14 дней</div></div>
                 <button type="button" id="set-miniheat" class="switch-btn ${state.settings.showMiniHeat ? 'on' : ''}"></button>
               </div>
@@ -3653,6 +4218,19 @@
                 <button type="button" id="btn-restart-tour" class="pill-btn">Пройти заново</button>
               </div>
             </div>
+
+            ${remindersList.length > 0 ? `
+              <div class="section-label">Расписание напоминаний (${remindersList.length})</div>
+              <div class="card" style="padding:12px 16px;">
+                ${remindersList.map(h => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px;">
+                    <span>${escapeHTML(h.icon)} <strong>${escapeHTML(h.name)}</strong></span>
+                    <span class="tabular" style="color:var(--primary);font-weight:700;">⏰ ${h.reminderTime}</span>
+                  </div>
+                `).join('')}
+                <button type="button" id="btn-copy-reminders" class="secondary-btn" style="height:38px;margin-top:10px;font-size:13px;">Скопировать расписание для бота</button>
+              </div>
+            ` : ''}
 
             <div class="section-label">Мои цели (${active.length})</div>
             <div class="card" style="padding:4px 16px;">
@@ -3703,10 +4281,22 @@
         document.getElementById('set-haptics')?.addEventListener('click', () => {
           state.settings.haptics = !state.settings.haptics; saveState(); render();
         });
+        document.getElementById('set-sound')?.addEventListener('click', () => {
+          state.settings.sound = !state.settings.sound;
+          if (state.settings.sound) playTimerDoneSound();
+          saveState(); render();
+        });
         document.getElementById('set-miniheat')?.addEventListener('click', () => {
           state.settings.showMiniHeat = !state.settings.showMiniHeat; saveState(); render();
         });
         document.getElementById('btn-restart-tour')?.addEventListener('click', startSpotlightTour);
+        document.getElementById('btn-copy-reminders')?.addEventListener('click', async () => {
+          const lines = state.habits.filter(h => !h.archived && h.reminderTime)
+            .map(h => `⏰ ${h.reminderTime} — ${h.icon} ${h.name}`);
+          const text = `Мои напоминания Mycess:\n${lines.join('\n')}`;
+          try { await navigator.clipboard.writeText(text); showToast('Расписание скопировано в буфер'); }
+          catch (_) { showToast('Готово'); }
+        });
         document.getElementById('toggle-arch')?.addEventListener('click', () => { ui.showArchived = !ui.showArchived; render(); });
         document.querySelectorAll('[data-move]').forEach(b => b.addEventListener('click', () => {
           const [id, dir] = b.dataset.move.split('|');
@@ -3749,7 +4339,7 @@
           targetSelector: '#fab-btn',
           fallbackSelector: '#tour-target-create',
           title: 'Создай свою цель',
-          text: 'Кнопка «+» открывает конструктор: Галочка, Счётчик, живой Таймер или Отказ/Лимит — с гибким расписанием и сроком в днях.',
+          text: 'Кнопка «+» открывает конструктор: Галочка, Счётчик, живой Таймер или Отказ/Лимит — со сферой жизни, расписанием и сроком в днях.',
           tip: '🎯 Срок в днях (7, 21, 30 или свой) задаёт длину пути до Кубка.'
         },
         {
@@ -3766,7 +4356,7 @@
           icon: '🏆',
           targetSelector: '#tour-target-path',
           title: 'Путь к главному кубку',
-          text: 'Здесь виден точный прогресс в днях, ориентир даты финиша, промежуточные медали 🏅 и финальный Кубок 🏆.',
+          text: 'Здесь виден точный прогресс в днях, ориентир даты финиша, промежуточные медали 🏅 и финальный Кубок 🏆 с переходом в новые сезоны.',
           tip: '🎁 Нажмите на любой этап или Кубок, чтобы вписать личную награду.'
         },
         {
@@ -3781,8 +4371,8 @@
           tab: 'analytics',
           icon: '📈',
           targetSelector: '#tour-target-analytics',
-          title: 'Честная статистика',
-          text: 'Тепловая карта за 12 недель, ритм по дням недели (Пн–Вс) и мягкий индекс «Сила привычки», который не обнуляется от одного пропуска.',
+          title: 'Честная статистика и баланс',
+          text: 'Тепловая карта за 12 недель, ритм недели (Пн–Вс), Колесо баланса по сферам жизни и мягкий индекс «Сила привычки».',
           tip: '📊 Нажмите на любой квадрат тепловой карты, чтобы увидеть сводку дня.'
         },
         {
@@ -3790,7 +4380,7 @@
           icon: '☁️',
           targetSelector: '#tour-target-header-help',
           title: 'Облако Telegram и помощь',
-          text: 'Весь прогресс автоматически синхронизируется в облаке Telegram между телефоном и ПК. А кнопка «?» всегда откроет шпаргалку и тур.',
+          text: 'Весь прогресс атомарно синхронизируется в облаке Telegram между телефоном и ПК. А кнопка «?» всегда откроет шпаргалку и тур.',
           tip: '🚀 Готовы начать? Обучающий пример исчезнет автоматически.'
         }
       ];
@@ -3806,7 +4396,7 @@
             </p>
             <div class="welcome-badges">
               <span class="welcome-badge">🎯 4 типа целей</span>
-              <span class="welcome-badge">🏆 Путь к кубку и трофеи</span>
+              <span class="welcome-badge">🏆 Сезоны и трофеи</span>
               <span class="welcome-badge">☁️ Облако в Telegram</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:9px;">
@@ -3844,8 +4434,8 @@
           <div class="cheat-grid">
             <div class="cheat-item"><strong>✓ 4 типа целей</strong><span>Галочка, Счётчик, живой Таймер и Отказ / Лимит.</span></div>
             <div class="cheat-item"><strong>❄️ Пропуск дня</strong><span>Нажмите на карточку цели → Пропуск. Серия не сгорит.</span></div>
-            <div class="cheat-item"><strong>📅 Свайпы календаря</strong><span>Свайп влево/вправо листает недели и месяцы.</span></div>
-            <div class="cheat-item"><strong>☁️ Облако Telegram</strong><span>Прогресс сам синхронизируется между телефоном и ПК.</span></div>
+            <div class="cheat-item"><strong>⋮⋮ Сортировка</strong><span>Потяните за значок ⋮⋮ слева на карточке, чтобы менять порядок.</span></div>
+            <div class="cheat-item"><strong>☁️ Облако Telegram</strong><span>Прогресс атомарно синхронизируется между телефоном и ПК.</span></div>
           </div>
         `);
         document.getElementById('help-close')?.addEventListener('click', closeSheet);
@@ -3885,6 +4475,7 @@
         if (!step) { finishTour(false); return; }
         if (ui.tab !== step.tab) {
           ui.tab = step.tab;
+          ui.animateTab = true;
         }
         render();
 
@@ -4005,7 +4596,6 @@
             ring.style.width = `${w}px`;
             ring.style.height = `${h}px`;
 
-            // 4 блокировщика вокруг выреза (внутри выреза остаётся кликабельно на интерактивном шаге)
             const setBox = (id, l, t, bw, bh) => {
               const el = document.getElementById(id);
               if (!el) return;
@@ -4020,7 +4610,6 @@
             setBox('tb-right', x + w, y, vw - (x + w), h);
             if (!step.interactive) setBox('tb-center', x, y, w, h);
 
-            // Умное позиционирование карточки + стрелки
             const targetCenterX = x + w / 2;
             const cardLeft = Math.max(12, Math.min(vw - cardW - 12, targetCenterX - cardW / 2));
             const spaceBelow = vh - (y + h) - 16;
@@ -4056,7 +4645,6 @@
           }
         }
 
-        // Фолбэк по центру, если элемент не найден
         maskRect.setAttribute('width', 0);
         maskRect.setAttribute('height', 0);
         ring.classList.add('hidden');
@@ -4068,7 +4656,7 @@
       function finishTour(skipped = false, openCreateAfter = false) {
         ui.tourStep = -1;
         ui.tourStep3Done = false;
-        tourSandbox = null; // Мгновенно удаляем песочницу из памяти
+        tourSandbox = null;
         if (ui.pathHabitId === '__sandbox_habit__') ui.pathHabitId = null;
 
         const root = document.getElementById('tour-root');
@@ -4086,7 +4674,7 @@
       }
 
       // =======================================================================
-      // 13. МОДАЛЬНЫЕ ШТОРКИ И ФОРМЫ
+      // 13. МОДАЛЬНЫЕ ШТОРКИ (С СВАЙП-ЗАКРЫТИЕМ) И ФОРМЫ
       // =======================================================================
       function showSheet(innerHTML, dismissible = true) {
         const root = document.getElementById('modal-root');
@@ -4106,6 +4694,30 @@
           document.getElementById('modal-backdrop')?.addEventListener('click', (e) => {
             if (e.target && e.target.id === 'modal-backdrop') closeSheet();
           });
+          const sheetEl = root.querySelector('.sheet');
+          if (sheetEl) {
+            let startY = 0, dy = 0, pulling = false;
+            sheetEl.addEventListener('touchstart', e => {
+              if (sheetEl.scrollTop <= 0) {
+                startY = e.touches[0].clientY;
+                pulling = true;
+                sheetEl.classList.add('dragging');
+              }
+            }, { passive: true });
+            sheetEl.addEventListener('touchmove', e => {
+              if (!pulling) return;
+              dy = Math.max(0, e.touches[0].clientY - startY);
+              if (dy > 0) sheetEl.style.transform = `translateY(${dy}px)`;
+            }, { passive: true });
+            sheetEl.addEventListener('touchend', () => {
+              if (!pulling) return;
+              pulling = false;
+              sheetEl.classList.remove('dragging');
+              if (dy > 95) closeSheet();
+              else sheetEl.style.transform = '';
+              dy = 0;
+            }, { passive: true });
+          }
         }
       }
 
@@ -4124,19 +4736,23 @@
         const draft = existing ? {
           name: existing.name, type: existing.type, targetValue: existing.targetValue, step: existing.step || 1,
           unit: existing.unit || '', limitMode: existing.targetValue > 0 ? 'cap' : 'zero',
+          autoPass: Boolean(existing.autoPass),
           icon: existing.icon || '🎯', color: existing.color || ACCENT_COLORS[0],
+          sphere: existing.sphere || 'life',
           goalDays: existing.goalDays || 30, finalReward: existing.finalReward || '',
           schedule: existing.schedule || 'daily', weekdays: [...(existing.weekdays || [1,2,3,4,5,6,0])],
           weeklyTarget: existing.weeklyTarget || 4, intervalDays: existing.intervalDays || 2,
-          timeOfDay: existing.timeOfDay || 'any'
+          timeOfDay: existing.timeOfDay || 'any', reminderTime: existing.reminderTime || ''
         } : {
           name: preset ? preset.name : '', type: preset ? preset.type : 'check',
           targetValue: preset ? preset.targetValue : 8, step: preset ? preset.step : 1,
           unit: preset ? preset.unit : '', limitMode: preset && preset.type === 'avoid' && preset.targetValue > 0 ? 'cap' : 'zero',
+          autoPass: Boolean(preset && preset.autoPass),
           icon: preset ? preset.icon : '🎯', color: preset ? preset.color : ACCENT_COLORS[0],
+          sphere: preset ? (preset.sphere || 'life') : 'life',
           goalDays: preset ? (preset.goalDays || 30) : 30, finalReward: '',
           schedule: 'daily', weekdays: [1,2,3,4,5,6,0], weeklyTarget: 4, intervalDays: 2,
-          timeOfDay: preset ? (preset.timeOfDay || 'any') : 'any'
+          timeOfDay: preset ? (preset.timeOfDay || 'any') : 'any', reminderTime: ''
         };
 
         const renderForm = () => {
@@ -4159,7 +4775,15 @@
                   <button type="button" data-lm="zero" class="chip-opt ${draft.limitMode === 'zero' ? 'active' : ''}">Полный отказ</button>
                   <button type="button" data-lm="cap" class="chip-opt ${draft.limitMode === 'cap' ? 'active' : ''}">Лимит (≤ N)</button>
                 </div>
-                ${draft.limitMode === 'cap' ? `<div class="grid-2" style="margin-top:8px;"><div><label class="field-label">Не более</label><input id="gf-target" type="number" min="1" value="${Math.max(1, Number(draft.targetValue) || 2)}" class="field-input tabular" /></div><div><label class="field-label">Ед.</label><input id="gf-unit" type="text" maxlength="14" value="${escapeHTML(draft.unit)}" class="field-input" /></div></div>` : ''}
+                ${draft.limitMode === 'zero' ? `
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);">
+                    <div>
+                      <div style="font-size:13px;font-weight:700;">Автозачёт прошедших дней</div>
+                      <div style="font-size:11.5px;color:var(--ink-2);">День засчитается, если не отмечен срыв</div>
+                    </div>
+                    <button type="button" id="gf-autopass" class="switch-btn ${draft.autoPass ? 'on' : ''}"></button>
+                  </div>
+                ` : `<div class="grid-2" style="margin-top:8px;"><div><label class="field-label">Не более</label><input id="gf-target" type="number" min="1" value="${Math.max(1, Number(draft.targetValue) || 2)}" class="field-input tabular" /></div><div><label class="field-label">Ед.</label><input id="gf-unit" type="text" maxlength="14" value="${escapeHTML(draft.unit)}" class="field-input" /></div></div>`}
               </div>
             `;
           }
@@ -4176,6 +4800,12 @@
                 <div class="grid-4">${GOAL_TYPES.map(t => `<button type="button" data-pt="${t.id}" class="seg-btn ${draft.type === t.id ? 'active' : ''}"><span>${t.icon}</span><span>${t.label}</span></button>`).join('')}</div>
               </div>
               ${extra}
+              <div>
+                <label class="field-label">Сфера жизни</label>
+                <div class="grid-3">
+                  ${LIFE_SPHERES.map(sp => `<button type="button" data-sp="${sp.id}" class="chip-opt ${draft.sphere === sp.id ? 'active' : ''}" style="text-align:center;">${sp.icon} ${sp.label}</button>`).join('')}
+                </div>
+              </div>
               <div style="padding:12px;border-radius:15px;background:var(--bg);border:1px solid var(--border);display:flex;flex-direction:column;gap:10px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;"><label class="field-label" style="margin:0;">Цель в днях до Кубка 🏆</label><strong class="tabular" style="color:var(--gold);">${draft.goalDays} дн.</strong></div>
                 <div style="display:flex;gap:6px;overflow-x:auto;" class="no-scrollbar">
@@ -4184,9 +4814,15 @@
                 </div>
                 <div><label class="field-label">Финальная награда (необязательно)</label><input id="gf-fr" type="text" maxlength="60" class="field-input" placeholder="Чем порадуете себя в финале?" value="${escapeHTML(draft.finalReward)}" /></div>
               </div>
-              <div>
-                <label class="field-label">Время суток</label>
-                <div class="grid-4">${TIME_GROUPS.map(g => `<button type="button" data-tod="${g.id}" class="chip-opt ${draft.timeOfDay === g.id ? 'active' : ''}" style="text-align:center;">${g.label}</button>`).join('')}</div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-label">Время суток</label>
+                  <div class="grid-2">${TIME_GROUPS.map(g => `<button type="button" data-tod="${g.id}" class="chip-opt ${draft.timeOfDay === g.id ? 'active' : ''}" style="text-align:center;padding:7px 4px;">${g.label}</button>`).join('')}</div>
+                </div>
+                <div>
+                  <label class="field-label">Напоминание (время)</label>
+                  <input id="gf-rem" type="time" value="${escapeHTML(draft.reminderTime)}" class="field-input tabular" style="height:40px;padding:6px 10px;" />
+                </div>
               </div>
               <div>
                 <label class="field-label">Расписание</label>
@@ -4210,18 +4846,21 @@
           `);
 
           const sync = () => {
-            const n = document.getElementById('gf-name'), t = document.getElementById('gf-target'), s = document.getElementById('gf-step'), u = document.getElementById('gf-unit'), gd = document.getElementById('gf-gd'), fr = document.getElementById('gf-fr');
+            const n = document.getElementById('gf-name'), t = document.getElementById('gf-target'), s = document.getElementById('gf-step'), u = document.getElementById('gf-unit'), gd = document.getElementById('gf-gd'), fr = document.getElementById('gf-fr'), rem = document.getElementById('gf-rem');
             if (n) draft.name = n.value;
             if (t) draft.targetValue = Number(t.value);
             if (s) draft.step = Math.max(1, Number(s.value) || 1);
             if (u) draft.unit = u.value;
             if (gd) draft.goalDays = Math.max(1, Math.min(3650, Math.round(Number(gd.value) || 30)));
             if (fr) draft.finalReward = fr.value;
+            if (rem) draft.reminderTime = rem.value || '';
           };
 
           document.getElementById('gf-close')?.addEventListener('click', closeSheet);
           document.querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', () => { sync(); draft.type = b.dataset.pt; renderForm(); }));
+          document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { sync(); draft.sphere = b.dataset.sp; renderForm(); }));
           document.querySelectorAll('[data-lm]').forEach(b => b.addEventListener('click', () => { sync(); draft.limitMode = b.dataset.lm; draft.targetValue = draft.limitMode === 'zero' ? 0 : 2; renderForm(); }));
+          document.getElementById('gf-autopass')?.addEventListener('click', () => { sync(); draft.autoPass = !draft.autoPass; renderForm(); });
           document.querySelectorAll('[data-gd]').forEach(b => b.addEventListener('click', () => { sync(); draft.goalDays = Number(b.dataset.gd); renderForm(); }));
           document.getElementById('gf-gd')?.addEventListener('change', () => { sync(); renderForm(); });
           document.querySelectorAll('[data-tod]').forEach(b => b.addEventListener('click', () => { sync(); draft.timeOfDay = b.dataset.tod; renderForm(); }));
@@ -4244,11 +4883,12 @@
             if (!cleanName) return;
             const finalVal = draft.type === 'avoid' ? (draft.limitMode === 'zero' ? 0 : Math.max(1, Number(draft.targetValue) || 1)) : (draft.type === 'check' ? 1 : Math.max(1, Number(draft.targetValue) || 1));
             const payload = {
-              name: cleanName, icon: draft.icon, color: draft.color, type: draft.type,
+              name: cleanName, icon: draft.icon, color: draft.color, sphere: draft.sphere, type: draft.type,
               targetValue: finalVal, step: draft.type === 'counter' ? Math.max(1, Number(draft.step) || 1) : 1,
               unit: draft.type === 'timer' ? 'мин' : draft.unit.trim(),
+              autoPass: draft.type === 'avoid' && draft.limitMode === 'zero' ? Boolean(draft.autoPass) : false,
               schedule: draft.schedule, weekdays: [...draft.weekdays], weeklyTarget: draft.weeklyTarget,
-              intervalDays: draft.intervalDays, timeOfDay: draft.timeOfDay,
+              intervalDays: draft.intervalDays, timeOfDay: draft.timeOfDay, reminderTime: draft.reminderTime,
               goalDays: Math.max(1, Math.min(3650, Math.round(Number(draft.goalDays) || 30))),
               finalReward: draft.finalReward.trim()
             };
@@ -4256,7 +4896,7 @@
               Object.assign(existing, payload);
               showToast('Цель обновлена');
             } else {
-              const created = Object.assign({ id: genId(), rewards: {}, achievedDate: null, createdAt: getTodayKey(), archived: false }, payload);
+              const created = Object.assign({ id: genId(), season: 1, seasonsCompleted: [], rewards: {}, achievedDate: null, createdAt: getTodayKey(), archived: false }, payload);
               state.habits.push(created);
               ui.pathHabitId = created.id;
               showToast('Цель создана');
@@ -4271,12 +4911,77 @@
         renderForm();
       }
 
-      function openDayDetailSheet(habitId, dateKey) {
+      function openTimerManualSheet(habitId, dateKey) {
         const habit = state.habits.find(h => h.id === habitId);
+        if (!habit) return;
+        const curMins = Math.floor(getLiveSeconds(habitId, dateKey) / 60);
+        showSheet(`
+          <div class="sheet-head">
+            <h2 class="sheet-title">⏱ Время: ${escapeHTML(habit.name)}</h2>
+            <button type="button" id="tm-close" class="mini-btn">✕</button>
+          </div>
+          <form id="tm-form" class="form-stack">
+            <div class="grid-4">
+              ${[5, 10, 15, 30].map(m => `<button type="button" data-tm-add="${m}" class="chip-opt tabular" style="text-align:center;">+${m}м</button>`).join('')}
+            </div>
+            <div>
+              <label class="field-label">Минут за день (цель: ${habit.targetValue} мин)</label>
+              <input id="tm-in" type="number" min="0" max="1440" value="${curMins}" class="field-input tabular" style="font-size:22px;font-weight:800;text-align:center;" autofocus />
+            </div>
+            <button type="submit" class="primary-btn">Сохранить время</button>
+          </form>
+        `);
+        document.getElementById('tm-close')?.addEventListener('click', closeSheet);
+        document.querySelectorAll('[data-tm-add]').forEach(b => b.addEventListener('click', () => {
+          const inp = document.getElementById('tm-in');
+          if (inp) inp.value = Math.max(0, (Number(inp.value) || 0) + Number(b.dataset.tmAdd));
+        }));
+        document.getElementById('tm-form')?.addEventListener('submit', e => {
+          e.preventDefault();
+          if (isTimerRunning(habitId, dateKey)) delete state.activeTimers[habitId];
+          const mins = Math.max(0, Math.min(1440, Number(document.getElementById('tm-in')?.value) || 0));
+          const secs = mins * 60;
+          const targetSec = Math.max(1, Number(habit.targetValue) || 1) * 60;
+          updateLog(habitId, dateKey, ent => {
+            delete ent.skipped;
+            ent.seconds = secs;
+            ent.done = secs >= targetSec;
+          });
+          closeSheet();
+          render();
+        });
+      }
+
+      function deleteHabitSafely(habitId) {
+        const habit = state.habits.find(h => h.id === habitId);
+        if (!habit) return;
+        confirmAction(
+          'Удалить цель?',
+          `Цель «${habit.name}» и её история будут удалены. Заработанный XP и открытые трофеи сохранятся.`,
+          () => {
+            const done = getHabitTotalDone(habit);
+            const cups = (Array.isArray(habit.seasonsCompleted) ? habit.seasonsCompleted.length : 0) + (done >= habit.goalDays ? 1 : 0);
+            state.historicalXp = (state.historicalXp || 0) + done * 10 + cups * 150;
+            delete state.activeTimers[habitId];
+            state.habits = state.habits.filter(h => h.id !== habitId);
+            Object.keys(state.logs).forEach(dk => {
+              if (state.logs[dk]) delete state.logs[dk][habitId];
+            });
+            saveState();
+            closeSheet();
+            showToast('Цель удалена (XP сохранён)');
+            render();
+          }
+        );
+      }
+
+      function openDayDetailSheet(habitId, dateKey) {
+        const habit = getActiveHabits().find(h => h.id === habitId);
         if (!habit) return;
         const info = getDayState(habit, dateKey);
         const entry = getLog(habitId, dateKey);
         const isSkipped = info.state === 'skipped';
+        const isFailed = info.state === 'failed';
 
         showSheet(`
           <div class="sheet-head">
@@ -4288,16 +4993,20 @@
           </div>
           <div class="form-stack" style="gap:10px;">
             <button type="button" id="dd-skip" class="secondary-btn ${isSkipped ? 'frost' : ''}">${isSkipped ? 'Снять пропуск ❄️' : 'Пропуск ❄️ (сохраняет серию)'}</button>
+            ${habit.type === 'timer' && !habit.isSandbox ? `<button type="button" id="dd-timer-manual" class="secondary-btn">⏱ Ввести минуты вручную</button>` : ''}
+            ${habit.type === 'avoid' && habit.targetValue === 0 ? `<button type="button" id="dd-fail" class="secondary-btn ${isFailed ? '' : 'danger'}">${isFailed ? 'Отменить отметку срыва' : 'Отметить срыв за этот день'}</button>` : ''}
             <button type="button" id="dd-path" class="secondary-btn gold">Открыть «Путь к кубку» 🏆</button>
             <div>
               <label class="field-label">Заметка к дню</label>
               <textarea id="dd-note" rows="3" maxlength="240" class="field-textarea" placeholder="Короткая мысль или результат...">${escapeHTML((entry && entry.note) || '')}</textarea>
             </div>
             <button type="button" id="dd-save-note" class="primary-btn" style="height:46px;">Сохранить заметку</button>
-            <div class="grid-2">
-              <button type="button" id="dd-edit" class="secondary-btn">Редактировать</button>
-              <button type="button" id="dd-del" class="secondary-btn danger">Удалить</button>
-            </div>
+            ${!habit.isSandbox ? `
+              <div class="grid-2">
+                <button type="button" id="dd-edit" class="secondary-btn">Редактировать</button>
+                <button type="button" id="dd-del" class="secondary-btn danger">Удалить</button>
+              </div>
+            ` : ''}
           </div>
         `);
 
@@ -4307,17 +5016,22 @@
           updateLog(habitId, dateKey, e => { if (isSkipped) delete e.skipped; else { e.skipped = true; delete e.done; delete e.failed; } });
           closeSheet(); render();
         });
+        document.getElementById('dd-timer-manual')?.addEventListener('click', () => openTimerManualSheet(habitId, dateKey));
+        document.getElementById('dd-fail')?.addEventListener('click', () => {
+          updateLog(habitId, dateKey, e => {
+            delete e.skipped;
+            if (isFailed) delete e.failed;
+            else { e.failed = true; delete e.done; }
+          });
+          closeSheet(); render();
+        });
         document.getElementById('dd-path')?.addEventListener('click', () => { closeSheet(); switchTab('path', { pathHabitId: habitId }); });
         document.getElementById('dd-save-note')?.addEventListener('click', () => {
           updateLog(habitId, dateKey, e => { e.note = (document.getElementById('dd-note')?.value || '').trim(); });
           closeSheet(); showToast('Заметка сохранена'); render();
         });
         document.getElementById('dd-edit')?.addEventListener('click', () => openGoalForm(habitId));
-        document.getElementById('dd-del')?.addEventListener('click', () => {
-          state.habits = state.habits.filter(h => h.id !== habitId);
-          Object.keys(state.logs).forEach(dk => { if (state.logs[dk]) delete state.logs[dk][habitId]; });
-          saveState(); closeSheet(); showToast('Цель удалена'); render();
-        });
+        document.getElementById('dd-del')?.addEventListener('click', () => deleteHabitSafely(habitId));
       }
 
       function openExactValueSheet(habitId, dateKey) {
@@ -4345,7 +5059,7 @@
         const draw = () => {
           showSheet(`
             <div class="sheet-head"><h2 class="sheet-title">${step === 1 ? 'Сбросить все данные?' : 'Точно очистить всё?'}</h2><button type="button" id="rs-c" class="mini-btn">✕</button></div>
-            <p style="margin:0 0 18px;font-size:13.5px;color:var(--ink-2);">${step === 1 ? 'Все цели, трофеи и история будут удалены.' : 'Последнее подтверждение: действие необратимо.'}</p>
+            <p style="margin:0 0 18px;font-size:13.5px;color:var(--ink-2);">${step === 1 ? 'Все цели, трофеи, локальные и облачные данные будут удалены.' : 'Последнее подтверждение: действие необратимо.'}</p>
             <div class="grid-2">
               <button type="button" id="rs-no" class="secondary-btn">Отмена</button>
               <button type="button" id="rs-yes" class="secondary-btn danger">${step === 1 ? 'Продолжить' : 'Очистить'}</button>
@@ -4353,15 +5067,19 @@
           `);
           document.getElementById('rs-c')?.addEventListener('click', closeSheet);
           document.getElementById('rs-no')?.addEventListener('click', closeSheet);
-          document.getElementById('rs-yes')?.addEventListener('click', () => {
+          document.getElementById('rs-yes')?.addEventListener('click', async () => {
             if (step === 1) { step = 2; draw(); }
             else {
               const keepTheme = state.settings.themeMode;
+              await clearCloudStorageNow();
               state = createCleanState();
               state.onboardingDone = true;
               state.settings.themeMode = keepTheme;
-              saveState();
-              closeSheet(); showToast('Все данные очищены'); switchTab('today');
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+              await pushToCloudNow(true, true);
+              closeSheet();
+              showToast('Все данные и облако очищены');
+              switchTab('today');
             }
           });
         };
@@ -4369,33 +5087,65 @@
       }
 
       // =======================================================================
-      // 14. ЭКСПОРТ / ИМПОРТ JSON И CSV
+      // 14. ЭКСПОРТ / ИМПОРТ JSON И CSV (МОБИЛЬНЫЙ + ДЕСКТОП)
       // =======================================================================
-      function downloadFile(content, filename, mime) {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = filename;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      async function downloadFile(content, filename, mime) {
+        try {
+          const file = new File([content], filename, { type: mime });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: filename });
+            return;
+          }
+        } catch (_) {}
+
+        if (!isTgEnv) {
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = filename;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`Файл ${filename} сохранён`);
+          return;
+        }
+
+        showSheet(`
+          <div class="sheet-head">
+            <h2 class="sheet-title">Экспорт: ${escapeHTML(filename)}</h2>
+            <button type="button" id="exp-x" class="mini-btn">✕</button>
+          </div>
+          <p style="margin:0 0 10px;font-size:12.5px;color:var(--ink-2);">В мобильном Telegram скачивание файлов ограничено — скопируйте резервную копию в «Избранное».</p>
+          <textarea id="exp-ta" rows="6" readonly class="field-textarea" style="font-size:12px;font-family:monospace;">${escapeHTML(content)}</textarea>
+          <button type="button" id="exp-copy" class="primary-btn" style="margin-top:12px;">Скопировать в буфер</button>
+        `);
+        document.getElementById('exp-x')?.addEventListener('click', closeSheet);
+        document.getElementById('exp-copy')?.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(content); } catch (_) {
+            const ta = document.getElementById('exp-ta'); ta?.select(); document.execCommand('copy');
+          }
+          showToast('Скопировано в буфер обмена');
+          closeSheet();
+        });
       }
 
       function exportJSON() {
         downloadFile(JSON.stringify(state, null, 2), `mycess-backup-${getTodayKey()}.json`, 'application/json');
-        showToast('Резервная копия JSON сохранена');
       }
 
       function exportCSV() {
-        const rows = [['Дата', 'Цель', 'Статус', 'Значение', 'Заметка']];
+        const rows = [['Дата', 'Цель', 'Сфера', 'Статус', 'Значение', 'Заметка']];
         Object.keys(state.logs).sort().forEach(dk => {
           Object.entries(state.logs[dk]).forEach(([hid, ent]) => {
             const h = state.habits.find(x => x.id === hid);
             if (!h) return;
-            rows.push([dk, h.name, getDayState(h, dk).state, ent.value || '', ent.note || '']);
+            const sp = LIFE_SPHERES.find(s => s.id === h.sphere);
+            const valCell = h.type === 'timer'
+              ? (ent.seconds ? `${Math.round(ent.seconds / 60)} мин (${ent.seconds}с)` : '')
+              : (ent.value || '');
+            rows.push([dk, h.name, sp ? sp.label : '', getDayState(h, dk).state, valCell, ent.note || '']);
           });
         });
         downloadFile('\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n'), `mycess-export-${getTodayKey()}.csv`, 'text/csv;charset=utf-8');
-        showToast('Таблица CSV выгружена');
       }
 
       document.getElementById('import-json-input')?.addEventListener('change', e => {
@@ -4419,9 +5169,15 @@
         haptic('light'); openGoalForm(null);
       });
 
-      window.addEventListener('focus', () => syncWithCloud(false));
+      window.addEventListener('focus', () => {
+        checkMidnightRollover();
+        syncWithCloud(false);
+      });
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') syncWithCloud(false);
+        if (document.visibilityState === 'visible') {
+          checkMidnightRollover();
+          syncWithCloud(false);
+        }
       });
       window.addEventListener('resize', () => {
         if (ui.tourStep >= 0) positionTourHighlight();
@@ -4430,7 +5186,6 @@
         if (ui.tourStep >= 0) positionTourHighlight();
       }, { passive: true });
 
-      // Управление обучением с клавиатуры на ПК (Стрелки, Enter, Esc)
       window.addEventListener('keydown', (e) => {
         if (ui.tourStep < 0) return;
         if (e.key === 'Escape') { e.preventDefault(); finishTour(true); }
