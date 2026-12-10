@@ -1488,6 +1488,131 @@
       gap: 7px;
       min-width: 0;
     }
+  
+    /* =========================================================================
+       13. v8.0 CALM FOCUS: СВОРАЧИВАЕМЫЕ НАСТРОЙКИ, 60/30/10 И LONG-PRESS
+       ========================================================================= */
+    .goal-card {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .goal-card.is-done-card {
+      background: linear-gradient(180deg, var(--surface), var(--surface));
+    }
+
+    .name-icon-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .quick-icon-trigger {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      flex-shrink: 0;
+      position: relative;
+      transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .quick-icon-trigger:active { transform: scale(0.93); }
+    .quick-icon-trigger.open {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .quick-color-pip {
+      position: absolute;
+      right: 3px;
+      bottom: 3px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.5px solid var(--surface);
+    }
+
+    .style-tray {
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      animation: fadeIn 0.16s ease;
+    }
+
+    .adv-toggle-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .adv-toggle-btn:active { transform: scale(0.99); }
+    .adv-toggle-btn.open {
+      background: var(--bg);
+      border-color: var(--border-strong);
+    }
+    .adv-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 13px;
+      border-radius: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      animation: fadeIn 0.16s ease;
+    }
+
+    .starter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin: 14px 0 12px;
+      text-align: left;
+    }
+    .starter-card-btn {
+      padding: 12px 12px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .starter-card-btn:hover, .starter-card-btn:active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: scale(0.98);
+    }
+
+    .first-action-banner {
+      padding: 11px 13px;
+      margin-bottom: 11px;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      animation: slideUp 0.22s ease;
+    }
   </style>
 </head>
 <body>
@@ -1522,7 +1647,7 @@
   <script>
     /**
      * =========================================================================
-     * Mycess v7.0 — Telegram Mini App
+     * Mycess v8.0 (Calm Focus) — Telegram Mini App
      * - Фоновая тихая синхронизация с Telegram CloudStorage (без лишнего шума в шапке)
      * - Чистый минималистичный интерфейс + контекстные кнопки «?» на функциях
      * - Оригинальный логотип Mycess + мемоизация рендера + делегирование событий
@@ -1797,7 +1922,7 @@
           items: [
             'Отмечайте выполнение в 1 касание справа на карточке.',
             'Нажмите на саму карточку, чтобы оставить заметку или включить «Пропуск ❄️».',
-            'Потяните за значок ⋮⋮ слева, чтобы поменять порядок целей.',
+            'Удерживайте карточку пальцем (долгое нажатие), чтобы поменять порядок целей.',
             'Свайпайте календарь влево/вправо или нажмите на месяц для выбора года.'
           ]
         },
@@ -2018,7 +2143,7 @@
       // =======================================================================
       function createCleanState() {
         return {
-          version: 7,
+          version: 8,
           updatedAt: Date.now(),
           onboardingDone: false,
           tutorialChoice: null,
@@ -2027,7 +2152,7 @@
             themeMode: 'auto',
             haptics: true,
             sound: true,
-            showMiniHeat: true
+            showMiniHeat: false
           },
           habits: [],
           logs: {},
@@ -2138,7 +2263,7 @@
             themeMode,
             haptics: s.haptics !== false,
             sound: s.sound !== false,
-            showMiniHeat: s.showMiniHeat !== false
+            showMiniHeat: Boolean(s.showMiniHeat)
           },
           habits: Array.isArray(parsed.habits) ? parsed.habits.map(normalizeHabit) : [],
           logs: normalizedLogs,
@@ -2226,6 +2351,8 @@
         showArchived: false,
         modalOpen: false,
         animateTab: true,
+        firstActionHintId: null,
+        justDraggedUntil: 0,
         tourStep: -1,
         tourStep3Done: false,
         toastTimer: null
@@ -2813,6 +2940,9 @@
           }
         }
 
+        if (ui.firstActionHintId && (next.done || Number(next.value) > 0 || Number(next.seconds) > 0)) {
+          ui.firstActionHintId = null;
+        }
         evaluateTrophies(true);
         if (ui.tourStep === 2) ui.tourStep3Done = true;
         saveState();
@@ -3173,6 +3303,7 @@
         const active = getActiveHabits();
         const hasGoals = active.length > 0;
         const isGrid = hasGoals && ui.todayListMode === 'grid';
+        const showGridToggle = hasGoals && (active.length >= 3 || isGrid);
         const effTheme = resolveEffectiveTheme();
         const animClass = ui.animateTab ? 'anim-up' : '';
 
@@ -3185,7 +3316,7 @@
             <div class="header-actions" id="tour-target-header-help">
               <button type="button" id="quick-help-btn" class="icon-btn" aria-label="Справка и тур" title="Справка и тур" style="font-weight:800;font-size:15px;">?</button>
               <button type="button" id="quick-theme-btn" class="icon-btn" aria-label="Тема" title="Тема">${effTheme === 'dark' ? '☀️' : '🌙'}</button>
-              ${hasGoals ? `<button type="button" id="toggle-grid-btn" class="pill-btn ${isGrid ? 'active' : ''}">${isGrid ? 'Карточки' : 'Сетка'}</button>` : ''}
+              ${showGridToggle ? `<button type="button" id="toggle-grid-btn" class="pill-btn ${isGrid ? 'active' : ''}">${isGrid ? 'Карточки' : 'Сетка'}</button>` : ''}
             </div>
           </header>
         `;
@@ -3198,12 +3329,12 @@
             <section class="px-page ${animClass}">
               <div class="card" style="padding:26px 20px;text-align:center;" id="tour-target-create">
                 <div style="display:flex;justify-content:center;margin-bottom:14px;">${mycessLogoHTML(60)}</div>
-                <h2 style="margin:0;font-size:19px;font-weight:800;">Чистый старт</h2>
+                <h2 style="margin:0;font-size:19px;font-weight:800;">Чистый лист</h2>
                 <p style="margin:6px auto 18px;max-width:260px;font-size:13.5px;color:var(--ink-2);">
-                  Добавьте первую цель и начните отсчёт дней.
+                  Создайте свою цель или начните с готового шаблона в 1 касание.
                 </p>
                 <button type="button" id="empty-create-btn" class="primary-btn" style="max-width:270px;">+ Создать цель</button>
-                <div style="margin-top:20px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-3);margin-bottom:9px;">Шаблоны</div>
+                <div style="margin-top:20px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-3);margin-bottom:9px;">Быстрый старт</div>
                 <div class="grid-2" style="max-width:360px;margin:0 auto;">
                   ${QUICK_IDEAS.map((it, idx) => `<button type="button" data-idea-idx="${idx}" class="card" style="padding:11px 10px;font-size:13px;font-weight:600;text-align:left;">${escapeHTML(it.label)}</button>`).join('')}
                 </div>
@@ -3223,86 +3354,97 @@
         }
 
         const usedSpheres = Array.from(new Set(active.map(h => h.sphere || 'life')));
+        const showFilters = active.length >= 4 || ui.timeFilter !== 'all' || ui.sphereFilter !== 'all';
         const canDragSort = !tourSandbox && visible.length > 1 && ui.timeFilter === 'all' && ui.sphereFilter === 'all';
+        const showFirstHint = Boolean(ui.firstActionHintId && visible.some(h => h.id === ui.firstActionHintId));
 
         return header + calHTML + `
           <section class="px-page">
-            <div class="card" style="padding:13px 15px;margin-bottom:12px;" id="tour-target-focus">
+            <div class="card" style="padding:12px 15px;margin-bottom:12px;" id="tour-target-focus">
               <div style="display:flex;justify-content:space-between;align-items:baseline;">
-                <span style="font-size:13.5px;font-weight:700;">${sum.done} из ${sum.eligible}${sum.skipped ? ` · ❄️ ${sum.skipped}` : ''}</span>
-                <span class="tabular" style="font-size:13.5px;font-weight:800;color:${sum.percent === 100 && sum.eligible > 0 ? 'var(--primary)' : 'var(--ink-2)'};">${sum.percent}%</span>
+                <span style="font-size:13px;font-weight:700;color:var(--ink-2);">Прогресс дня · <strong style="color:var(--ink);">${sum.done}/${sum.eligible}</strong>${sum.skipped ? ` · ❄️ ${sum.skipped}` : ''}</span>
+                <span class="tabular" style="font-size:13px;font-weight:800;color:${sum.percent === 100 && sum.eligible > 0 ? 'var(--primary)' : 'var(--ink-3)'};">${sum.percent}%</span>
               </div>
-              <div class="bar-track" style="margin-top:8px;"><div class="bar-fill" style="width:${sum.percent}%;"></div></div>
+              <div class="bar-track" style="height:6px;margin-top:8px;"><div class="bar-fill" style="width:${sum.percent}%;"></div></div>
             </div>
 
-            <div class="filter-strip no-scrollbar">
-              ${[
-                { id: 'all', label: 'Все' }, { id: 'morning', label: 'Утро' },
-                { id: 'day', label: 'День' }, { id: 'evening', label: 'Вечер' }
-              ].map(f => `<button type="button" data-time-filter="${f.id}" class="pill-btn ${ui.timeFilter === f.id ? 'active' : ''}">${f.label}</button>`).join('')}
-              ${usedSpheres.length > 1 ? `<span style="width:1px;height:18px;background:var(--border-strong);flex-shrink:0;"></span>` + usedSpheres.map(sid => {
-                const sp = LIFE_SPHERES.find(x => x.id === sid);
-                if (!sp) return '';
-                const act = ui.sphereFilter === sid;
-                return `<button type="button" data-sphere-filter="${sid}" class="pill-btn ${act ? 'active' : ''}">${sp.icon} ${sp.label}</button>`;
-              }).join('') : ''}
-            </div>
+            ${showFilters ? `
+              <div class="filter-strip no-scrollbar">
+                ${[
+                  { id: 'all', label: 'Все' }, { id: 'morning', label: 'Утро' },
+                  { id: 'day', label: 'День' }, { id: 'evening', label: 'Вечер' }
+                ].map(f => `<button type="button" data-time-filter="${f.id}" class="pill-btn ${ui.timeFilter === f.id ? 'active' : ''}">${f.label}</button>`).join('')}
+                ${usedSpheres.length > 1 ? `<span style="width:1px;height:18px;background:var(--border-strong);flex-shrink:0;"></span>` + usedSpheres.map(sid => {
+                  const sp = LIFE_SPHERES.find(x => x.id === sid);
+                  if (!sp) return '';
+                  const act = ui.sphereFilter === sid;
+                  return `<button type="button" data-sphere-filter="${sid}" class="pill-btn ${act ? 'active' : ''}">${sp.icon} ${sp.label}</button>`;
+                }).join('') : ''}
+              </div>
+            ` : ''}
+
+            ${showFirstHint ? `
+              <div class="first-action-banner">
+                <span>👆 Нажмите на кнопку справа в карточке, чтобы отметить первый день и получить <strong>+10 XP</strong></span>
+                <button type="button" id="dismiss-first-hint" class="mini-btn" style="width:26px;height:26px;font-size:12px;background:var(--surface);">✕</button>
+              </div>
+            ` : ''}
 
             ${visible.length === 0
               ? `<div class="card" style="padding:24px;text-align:center;color:var(--ink-2);font-size:13.5px;">Нет целей по выбранному фильтру</div>`
-              : `<div class="goals-stack desktop-2col" id="goals-sortable-list">${visible.map((h, i) => renderGoalCard(h, dk, i, canDragSort)).join('')}</div>`
+              : `<div class="goals-stack desktop-2col" id="goals-sortable-list" data-can-sort="${canDragSort ? '1' : '0'}">${visible.map((h, i) => renderGoalCard(h, dk, i)).join('')}</div>`
             }
           </section>
         `;
       }
 
-      function renderGoalCard(habit, dateKey, idx, canDragSort = false) {
+      function renderGoalCard(habit, dateKey, idx) {
         const info = getDayState(habit, dateKey);
         const entry = getLog(habit.id, dateKey);
         const accent = habit.color || '#34D399';
         const totalDone = getHabitTotalDone(habit);
         const reached = totalDone >= habit.goalDays;
-        const sphereObj = LIFE_SPHERES.find(s => s.id === habit.sphere);
+        const done = info.state === 'done';
+        const running = habit.type === 'timer' && isTimerRunning(habit.id, dateKey);
 
         let sub = '';
         if (info.state === 'skipped') sub = 'Пропуск ❄️';
         else if (habit.type === 'counter') sub = `${(entry && entry.value) || 0} / ${habit.targetValue}${habit.unit ? ' ' + habit.unit : ''}`;
         else if (habit.type === 'timer') sub = `${Math.floor(getLiveSeconds(habit.id, dateKey) / 60)} / ${habit.targetValue} мин`;
-        else if (habit.type === 'avoid') sub = habit.targetValue === 0 ? (info.state === 'done' ? 'Держусь' : info.state === 'failed' ? 'Срыв' : 'Отказ') : `До ${habit.targetValue}${habit.unit ? ' ' + habit.unit : ''}`;
-        else sub = info.state === 'done' ? 'Выполнено' : 'В плане';
+        else if (habit.type === 'avoid') sub = habit.targetValue === 0 ? (done ? 'Держусь' : info.state === 'failed' ? 'Срыв' : 'Отказ') : `До ${habit.targetValue}${habit.unit ? ' ' + habit.unit : ''}`;
+        else sub = done ? 'Выполнено' : `${totalDone} из ${habit.goalDays} дн.`;
 
+        if (habit.type !== 'check') sub += ` · ${totalDone}/${habit.goalDays} дн.`;
         if (habit.schedule === 'weekly_n') sub += ` · ${getWeeklyDoneCount(habit, dateKey)}/${habit.weeklyTarget} нед.`;
-        if (habit.reminderTime) sub += ` · ⏰ ${habit.reminderTime}`;
+        if (habit.reminderTime && !done) sub += ` · ⏰ ${habit.reminderTime}`;
 
+        // Правило 60 / 30 / 10: невыполненные элементы спокойные монохромные, акцентный цвет зажигается при выполнении
         let actionHTML = '';
         if (habit.type === 'check') {
-          const done = info.state === 'done';
-          actionHTML = `<button type="button" class="check-circle" data-act-check="${habit.id}|${dateKey}" style="border:2px solid ${done ? accent : 'var(--border-strong)'};background:${done ? accent : 'transparent'};color:#0B0D12;">${done ? '✓' : ''}</button>`;
+          actionHTML = `<button type="button" class="check-circle" data-act-check="${habit.id}|${dateKey}" style="border:2px solid ${done ? accent : 'var(--border-strong)'};background:${done ? accent : 'var(--surface-2)'};color:#0B0D12;${done ? `box-shadow:0 4px 14px ${hexToRgba(accent, 0.28)};` : ''}">${done ? '✓' : ''}</button>`;
         } else if (habit.type === 'counter') {
           const val = (entry && Number(entry.value)) || 0;
           const step = Math.max(1, Number(habit.step) || 1);
-          const done = info.state === 'done';
+          const hasProgress = val > 0;
           actionHTML = `
-            <div class="stepper" style="background:${done ? hexToRgba(accent, 0.18) : 'var(--surface-2)'};border:1px solid ${done ? hexToRgba(accent, 0.45) : 'var(--border)'};">
+            <div class="stepper" style="background:${done ? hexToRgba(accent, 0.18) : 'var(--surface-2)'};border:1px solid ${done ? hexToRgba(accent, 0.48) : hasProgress ? hexToRgba(accent, 0.32) : 'var(--border)'};">
               <button type="button" class="stepper-btn" data-act-step="${habit.id}|${dateKey}" data-delta="${-step}" ${val <= 0 ? 'disabled' : ''}>−</button>
               <button type="button" class="stepper-val tabular" data-act-exact="${habit.id}|${dateKey}">${val}/${habit.targetValue}</button>
-              <button type="button" class="stepper-btn" data-act-step="${habit.id}|${dateKey}" data-delta="${step}" style="color:${accent};">+</button>
+              <button type="button" class="stepper-btn" data-act-step="${habit.id}|${dateKey}" data-delta="${step}" style="color:${hasProgress ? accent : 'var(--ink)'};">+</button>
             </div>
           `;
         } else if (habit.type === 'timer') {
           const targetSec = Math.max(1, Number(habit.targetValue) || 1) * 60;
           const remaining = Math.max(0, targetSec - getLiveSeconds(habit.id, dateKey));
-          const running = isTimerRunning(habit.id, dateKey);
-          const done = info.state === 'done';
           actionHTML = `
-            <button type="button" class="timer-pill tabular" data-act-timer="${habit.id}|${dateKey}" style="border:1px solid ${done ? accent : running ? hexToRgba(accent, 0.55) : 'var(--border)'};background:${done ? accent : running ? hexToRgba(accent, 0.18) : 'var(--surface-2)'};color:${done ? '#0B0D12' : running ? accent : 'var(--ink)'};">
+            <button type="button" class="timer-pill tabular" data-act-timer="${habit.id}|${dateKey}" style="border:1px solid ${done ? accent : running ? hexToRgba(accent, 0.55) : 'var(--border)'};background:${done ? accent : running ? hexToRgba(accent, 0.16) : 'var(--surface-2)'};color:${done ? '#0B0D12' : running ? accent : 'var(--ink)'};">
               ${done ? `✓ ${habit.targetValue}м` : `${running ? '❚❚' : '▶'} <span data-timer-clock="${habit.id}|${dateKey}">${formatMMSS(remaining)}</span>`}
             </button>
           `;
         } else if (habit.type === 'avoid') {
           if (habit.targetValue === 0) {
-            const clean = info.state === 'done', failed = info.state === 'failed';
-            actionHTML = `<button type="button" class="timer-pill" data-act-abstain="${habit.id}|${dateKey}" style="border:1px solid ${clean ? accent : failed ? 'var(--danger)' : 'var(--border)'};background:${clean ? accent : failed ? 'var(--danger-soft)' : 'var(--surface-2)'};color:${clean ? '#0B0D12' : failed ? 'var(--danger)' : 'var(--ink-2)'};">${clean ? 'Держусь ✓' : failed ? 'Срыв' : 'Держусь'}</button>`;
+            const failed = info.state === 'failed';
+            actionHTML = `<button type="button" class="timer-pill" data-act-abstain="${habit.id}|${dateKey}" style="border:1px solid ${done ? accent : failed ? 'var(--danger)' : 'var(--border)'};background:${done ? accent : failed ? 'var(--danger-soft)' : 'var(--surface-2)'};color:${done ? '#0B0D12' : failed ? 'var(--danger)' : 'var(--ink-2)'};">${done ? 'Держусь ✓' : failed ? 'Срыв' : 'Держусь'}</button>`;
           } else {
             const val = (entry && Number(entry.value)) || 0;
             const exceeded = val > habit.targetValue || info.state === 'failed';
@@ -3328,26 +3470,25 @@
           miniHeatHTML = `<div class="mini-heat-row">${squares}</div>`;
         }
 
+        const iconBg = (done || running) ? hexToRgba(accent, 0.17) : 'var(--surface-2)';
+        const iconBorder = (done || running) ? hexToRgba(accent, 0.34) : (info.state === 'partial' ? hexToRgba(accent, 0.28) : 'transparent');
+        const cardBorder = done ? `border-color:${hexToRgba(accent, 0.28)};` : '';
         const animStyle = ui.animateTab ? `animation-delay:${Math.min(idx * 20, 120)}ms;` : '';
 
         return `
-          <article class="card goal-card ${ui.animateTab ? 'anim-up' : ''} ${info.state === 'skipped' ? 'is-skipped' : ''}" data-habit-id="${habit.id}" data-open-detail="${habit.id}|${dateKey}" ${idx === 0 ? 'data-tour-card="first"' : ''} style="${animStyle}">
+          <article class="card goal-card ${done ? 'is-done-card' : ''} ${ui.animateTab ? 'anim-up' : ''} ${info.state === 'skipped' ? 'is-skipped' : ''}" data-habit-id="${habit.id}" data-open-detail="${habit.id}|${dateKey}" ${idx === 0 ? 'data-tour-card="first"' : ''} style="${cardBorder}${animStyle}">
             <div class="goal-row">
               <div class="goal-left">
-                ${canDragSort ? `<span class="drag-handle" data-drag-handle="${habit.id}">⋮⋮</span>` : ''}
-                <div class="goal-icon" style="background:${hexToRgba(accent, 0.16)};">${escapeHTML(habit.icon)}</div>
+                <div class="goal-icon" style="background:${iconBg};border:1px solid ${iconBorder};transition:background 0.2s ease, border-color 0.2s ease;">${escapeHTML(habit.icon)}</div>
                 <div class="goal-meta">
-                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                    <h3 class="goal-name truncate">${escapeHTML(habit.name)}</h3>
-                    ${habit.season > 1 ? `<span class="season-pill">С${habit.season}</span>` : ''}
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <h3 class="goal-name truncate" style="${done ? 'color:var(--ink);' : ''}">${escapeHTML(habit.name)}</h3>
+                    ${reached ? `<span style="font-size:12px;" title="Кубок получен">🏆</span>` : ''}
                     ${habit.isSandbox ? `<span class="sandbox-badge">Пример</span>` : ''}
                     ${info.hasNote ? `<span style="color:var(--gold);font-size:11px;">✎</span>` : ''}
                   </div>
                   <div class="goal-sub">
-                    <span class="truncate">${escapeHTML(sub)}</span>
-                    <span>·</span>
-                    <span class="tabular" style="font-weight:700;color:${reached ? 'var(--gold)' : 'var(--ink-3)'};">${reached ? '🏆 ' : ''}${totalDone}/${habit.goalDays} дн.</span>
-                    ${sphereObj ? `<span class="sphere-badge">${sphereObj.icon}</span>` : ''}
+                    <span class="truncate tabular" style="${done ? `color:${accent};font-weight:600;` : ''}">${escapeHTML(sub)}</span>
                   </div>
                 </div>
               </div>
@@ -3437,6 +3578,7 @@
         renderPicker();
       }
 
+      // Свайпы календаря + Long-Press сортировка карточек без лишних иконок ⋮⋮
       function bindTodaySwipeAndSort() {
         const swipeArea = document.getElementById('cal-swipe-area');
         if (swipeArea) {
@@ -3449,20 +3591,47 @@
         }
 
         const listEl = document.getElementById('goals-sortable-list');
-        if (!listEl) return;
-        listEl.querySelectorAll('[data-drag-handle]').forEach(handle => {
-          handle.addEventListener('click', e => e.stopPropagation());
-          handle.addEventListener('pointerdown', e => {
-            e.stopPropagation();
-            e.preventDefault();
-            const sourceId = handle.dataset.dragHandle;
-            const sourceCard = handle.closest('.goal-card');
-            if (!sourceCard) return;
-            sourceCard.classList.add('is-dragging');
-            haptic('light');
+        if (!listEl || listEl.dataset.canSort !== '1') return;
+
+        listEl.querySelectorAll('.goal-card').forEach(sourceCard => {
+          sourceCard.addEventListener('pointerdown', e => {
+            if (e.button !== undefined && e.button !== 0) return;
+            if (e.target.closest('button, input, textarea')) return;
+
+            const sourceId = sourceCard.dataset.habitId;
+            if (!sourceId) return;
+
+            const startX = e.clientX;
+            const startY = e.clientY;
+            let dragging = false;
             let targetId = null;
 
+            const lockTouchScroll = (te) => {
+              if (dragging && te.cancelable) te.preventDefault();
+            };
+
+            const cleanup = () => {
+              clearTimeout(holdTimer);
+              window.removeEventListener('pointermove', onMove);
+              window.removeEventListener('pointerup', onUp);
+              window.removeEventListener('pointercancel', onUp);
+              window.removeEventListener('touchmove', lockTouchScroll);
+            };
+
+            const holdTimer = setTimeout(() => {
+              dragging = true;
+              sourceCard.classList.add('is-dragging');
+              haptic('medium');
+              window.addEventListener('touchmove', lockTouchScroll, { passive: false });
+            }, 380);
+
             const onMove = (ev) => {
+              if (!dragging) {
+                if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 9) {
+                  cleanup();
+                }
+                return;
+              }
               const cards = Array.from(listEl.querySelectorAll('.goal-card'));
               cards.forEach(c => c.classList.remove('drag-over'));
               targetId = null;
@@ -3478,9 +3647,11 @@
             };
 
             const onUp = () => {
-              window.removeEventListener('pointermove', onMove);
-              window.removeEventListener('pointerup', onUp);
-              window.removeEventListener('pointercancel', onUp);
+              const wasDragging = dragging;
+              cleanup();
+              if (!wasDragging) return;
+
+              ui.justDraggedUntil = Date.now() + 280;
               sourceCard.classList.remove('is-dragging');
               listEl.querySelectorAll('.goal-card').forEach(c => c.classList.remove('drag-over'));
 
@@ -3491,7 +3662,8 @@
                   const [moved] = state.habits.splice(fromIdx, 1);
                   state.habits.splice(toIdx, 0, moved);
                   saveState();
-                  haptic('medium');
+                  haptic('success');
+                  showToast('Порядок целей обновлён');
                   render();
                 }
               }
@@ -4287,30 +4459,95 @@
         }
       ];
 
+      function createInstantStarterGoal(ideaIdx) {
+        const idea = QUICK_IDEAS[ideaIdx];
+        if (!idea) return;
+        const p = idea.preset;
+        const created = normalizeHabit({
+          id: genId(),
+          name: p.name,
+          icon: p.icon,
+          color: p.color,
+          sphere: p.sphere || 'life',
+          type: p.type,
+          targetValue: p.targetValue,
+          step: p.step || 1,
+          unit: p.unit || '',
+          autoPass: Boolean(p.autoPass),
+          goalDays: p.goalDays || 30,
+          timeOfDay: p.timeOfDay || 'any',
+          schedule: 'daily',
+          createdAt: getTodayKey()
+        });
+        state.habits.push(created);
+        state.onboardingDone = true;
+        state.tutorialChoice = 'instant_start';
+        ui.pathHabitId = created.id;
+        ui.firstActionHintId = created.id;
+        evaluateTrophies(false);
+        saveState();
+        haptic('medium');
+        closeSheet();
+        render();
+      }
+
       function openWelcomeOnboardingModal() {
+        if (state.habits.length > 0) {
+          state.onboardingDone = true;
+          saveState();
+          return;
+        }
         const firstName = tgUser && tgUser.first_name ? `, ${tgUser.first_name}` : '';
+        const starterSubtitles = ['8 стаканов в день', 'Каждый день · 30 дн.', 'Таймер 20 мин', 'Полный отказ · 14 дн.'];
+
         showSheet(`
-          <div style="text-align:center;padding:8px 4px 6px;">
-            <div style="display:flex;justify-content:center;margin-bottom:14px;">${mycessLogoHTML(68)}</div>
-            <h2 style="margin:0;font-size:21px;font-weight:800;letter-spacing:-0.02em;">Добро пожаловать в Mycess${escapeHTML(firstName)}!</h2>
-            <p style="margin:8px auto 18px;max-width:300px;font-size:13.5px;color:var(--ink-2);">
-              Минималистичный трекер целей и привычек с чистым стартом.
+          <div style="text-align:center;padding:6px 2px 4px;">
+            <div style="display:flex;justify-content:center;margin-bottom:12px;">${mycessLogoHTML(62)}</div>
+            <h2 style="margin:0;font-size:20px;font-weight:800;letter-spacing:-0.02em;">С чего начнём${escapeHTML(firstName)}?</h2>
+            <p style="margin:6px auto 0;max-width:300px;font-size:13.5px;color:var(--ink-2);">
+              Выберите первую привычку в 1 касание — или создайте свою.
             </p>
-            <div style="display:flex;flex-direction:column;gap:9px;">
-              <button type="button" id="onb-yes" class="primary-btn">Пройти короткий тур</button>
-              <button type="button" id="onb-no" class="secondary-btn">Начать сразу</button>
+
+            <div class="starter-grid">
+              ${QUICK_IDEAS.map((it, idx) => `
+                <button type="button" class="starter-card-btn" data-instant-starter="${idx}">
+                  <span style="font-size:22px;flex-shrink:0;">${escapeHTML(it.preset.icon)}</span>
+                  <div style="min-width:0;">
+                    <div class="truncate" style="font-size:13.5px;font-weight:700;color:var(--ink);">${escapeHTML(it.preset.name)}</div>
+                    <div class="truncate" style="font-size:11px;color:var(--ink-2);">${escapeHTML(starterSubtitles[idx] || '30 дней')}</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button type="button" id="onb-custom" class="primary-btn" style="height:48px;">+ Своя цель с нуля</button>
+              <div class="grid-2">
+                <button type="button" id="onb-tour" class="secondary-btn" style="height:42px;font-size:13px;">Обзорный тур</button>
+                <button type="button" id="onb-skip" class="secondary-btn" style="height:42px;font-size:13px;color:var(--ink-2);">Осмотреться</button>
+              </div>
             </div>
           </div>
         `, false);
 
-        document.getElementById('onb-yes')?.addEventListener('click', () => {
+        document.querySelectorAll('[data-instant-starter]').forEach(btn => {
+          btn.addEventListener('click', () => createInstantStarterGoal(Number(btn.dataset.instantStarter)));
+        });
+        document.getElementById('onb-custom')?.addEventListener('click', () => {
+          state.onboardingDone = true;
+          state.tutorialChoice = 'custom_first';
+          saveState();
+          closeSheet();
+          openGoalForm(null);
+        });
+        document.getElementById('onb-tour')?.addEventListener('click', () => {
           state.onboardingDone = true;
           state.tutorialChoice = 'accepted';
           saveState();
           closeSheet();
           startSpotlightTour();
         });
-        document.getElementById('onb-no')?.addEventListener('click', () => {
+        document.getElementById('onb-skip')?.addEventListener('click', () => {
           state.onboardingDone = true;
           state.tutorialChoice = 'declined';
           saveState();
@@ -4329,7 +4566,7 @@
           <div class="cheat-grid">
             <div class="cheat-item"><strong>✓ 4 типа целей</strong><span>Галочка, Счётчик, Таймер и Отказ.</span></div>
             <div class="cheat-item"><strong>❄️ Пропуск дня</strong><span>Откройте карточку → Пропуск. Серия не сгорит.</span></div>
-            <div class="cheat-item"><strong>⋮⋮ Порядок целей</strong><span>Потяните карточку за значок ⋮⋮ слева.</span></div>
+            <div class="cheat-item"><strong>👆 Сортировка</strong><span>Удерживайте карточку пальцем, чтобы поменять порядок.</span></div>
             <div class="cheat-item"><strong>? Подсказки</strong><span>Нажимайте «?» рядом с разделами для объяснений.</span></div>
           </div>
         `);
@@ -4621,13 +4858,40 @@
         updateTelegramBackButton();
       }
 
+      const AUTO_EMOJI_RULES = [
+        [/вод|пить|гидрат/i, '💧'],
+        [/бег|пробеж|трен|спорт|зал|отжим|зарядк|фитнес/i, '🏃'],
+        [/сил|гантел|мышц|планк/i, '💪'],
+        [/чтен|книг|читат/i, '📖'],
+        [/медит|дыхан|йог|спокой/i, '🧘'],
+        [/сон|спат|подъем|подъём|ложит/i, '😴'],
+        [/овощ|салат|питан|еда|калор|завтрак/i, '🥗'],
+        [/сахар|сладк|фаст|отказ|курить|алко/i, '🌿'],
+        [/телефон|экран|соцсет|скролл|детокс/i, '📵'],
+        [/англ|язык|слов|урок/i, '🇬🇧'],
+        [/код|работ|проект|учеб|учёб|курс|фокус/i, '💻'],
+        [/шаг|прогулк|ходьб|гулят/i, '🚶'],
+        [/кофе|чай/i, '☕'],
+        [/рисов|творч|музык|дизайн|писат/i, '🎨']
+      ];
+
       function openGoalForm(habitId, preset = null) {
         const existing = habitId ? state.habits.find(h => h.id === habitId) : null;
+        const hasNonDefaultAdv = existing ? (
+          existing.schedule !== 'daily' ||
+          existing.timeOfDay !== 'any' ||
+          Boolean(existing.reminderTime) ||
+          Boolean(existing.finalReward)
+        ) : false;
+
         const draft = existing ? {
           name: existing.name, type: existing.type, targetValue: existing.targetValue, step: existing.step || 1,
           unit: existing.unit || '', limitMode: existing.targetValue > 0 ? 'cap' : 'zero',
           autoPass: Boolean(existing.autoPass),
           icon: existing.icon || '🎯', color: existing.color || ACCENT_COLORS[0],
+          iconManual: true,
+          showStyleTray: false,
+          showAdvanced: hasNonDefaultAdv,
           sphere: existing.sphere || 'life',
           goalDays: existing.goalDays || 30, finalReward: existing.finalReward || '',
           schedule: existing.schedule || 'daily', weekdays: [...(existing.weekdays || [1,2,3,4,5,6,0])],
@@ -4637,12 +4901,28 @@
           name: preset ? preset.name : '', type: preset ? preset.type : 'check',
           targetValue: preset ? preset.targetValue : 8, step: preset ? preset.step : 1,
           unit: preset ? preset.unit : '', limitMode: preset && preset.type === 'avoid' && preset.targetValue > 0 ? 'cap' : 'zero',
-          autoPass: Boolean(preset && preset.autoPass),
+          autoPass: preset ? Boolean(preset.autoPass) : true,
           icon: preset ? preset.icon : '🎯', color: preset ? preset.color : ACCENT_COLORS[0],
+          iconManual: Boolean(preset),
+          showStyleTray: false,
+          showAdvanced: false,
           sphere: preset ? (preset.sphere || 'life') : 'life',
           goalDays: preset ? (preset.goalDays || 30) : 30, finalReward: '',
           schedule: 'daily', weekdays: [1,2,3,4,5,6,0], weeklyTarget: 4, intervalDays: 2,
           timeOfDay: preset ? (preset.timeOfDay || 'any') : 'any', reminderTime: ''
+        };
+
+        const getAdvSummary = () => {
+          const scMap = {
+            daily: 'Каждый день',
+            weekdays: `${draft.weekdays.length} дн./нед.`,
+            weekly_n: `${draft.weeklyTarget} раз/нед.`,
+            every_n: `Каждые ${draft.intervalDays} дн.`
+          };
+          const sp = LIFE_SPHERES.find(s => s.id === draft.sphere) || LIFE_SPHERES[5];
+          const parts = [scMap[draft.schedule] || 'Каждый день', `${draft.goalDays} дн. до 🏆`, `${sp.icon} ${sp.label}`];
+          if (draft.reminderTime) parts.push(`⏰ ${draft.reminderTime}`);
+          return parts.join(' · ');
         };
 
         const renderForm = () => {
@@ -4650,9 +4930,9 @@
           if (draft.type === 'counter') {
             extra = `
               <div class="grid-3">
-                <div><label class="field-label">Цель</label><input id="gf-target" type="number" min="1" value="${Math.max(1, Number(draft.targetValue) || 8)}" class="field-input tabular" /></div>
-                <div><label class="field-label">Ед.</label><input id="gf-unit" type="text" maxlength="14" placeholder="стаканов" value="${escapeHTML(draft.unit)}" class="field-input" /></div>
-                <div><label class="field-label">Шаг</label><input id="gf-step" type="number" min="1" value="${Math.max(1, Number(draft.step) || 1)}" class="field-input tabular" /></div>
+                <div><label class="field-label">Цель за день</label><input id="gf-target" type="number" min="1" value="${Math.max(1, Number(draft.targetValue) || 8)}" class="field-input tabular" /></div>
+                <div><label class="field-label">Единица</label><input id="gf-unit" type="text" maxlength="14" placeholder="стаканов" value="${escapeHTML(draft.unit)}" class="field-input" /></div>
+                <div><label class="field-label">Шаг (+)</label><input id="gf-step" type="number" min="1" value="${Math.max(1, Number(draft.step) || 1)}" class="field-input tabular" /></div>
               </div>
             `;
           } else if (draft.type === 'timer') {
@@ -4660,15 +4940,14 @@
           } else if (draft.type === 'avoid') {
             extra = `
               <div>
-                <label class="field-label">Формат</label>
                 <div style="display:flex;gap:8px;">
-                  <button type="button" data-lm="zero" class="chip-opt ${draft.limitMode === 'zero' ? 'active' : ''}">Полный отказ</button>
-                  <button type="button" data-lm="cap" class="chip-opt ${draft.limitMode === 'cap' ? 'active' : ''}">Лимит (≤ N)</button>
+                  <button type="button" data-lm="zero" class="chip-opt ${draft.limitMode === 'zero' ? 'active' : ''}" style="flex:1;text-align:center;">Полный отказ</button>
+                  <button type="button" data-lm="cap" class="chip-opt ${draft.limitMode === 'cap' ? 'active' : ''}" style="flex:1;text-align:center;">Лимит (≤ N)</button>
                 </div>
                 ${draft.limitMode === 'zero' ? `
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);">
                     <div class="title-with-q">
-                      <span style="font-size:13px;font-weight:700;">Автозачёт дней</span>
+                      <span style="font-size:13px;font-weight:700;">Автозачёт прошедших дней</span>
                       ${qBtn('autopass')}
                     </div>
                     <button type="button" id="gf-autopass" class="switch-btn ${draft.autoPass ? 'on' : ''}"></button>
@@ -4680,61 +4959,92 @@
 
           showSheet(`
             <div class="sheet-head">
-              <h2 class="sheet-title">${existing ? 'Редактировать' : 'Новая цель'}</h2>
+              <h2 class="sheet-title">${existing ? 'Редактировать цель' : 'Новая цель'}</h2>
               <button type="button" id="gf-close" class="mini-btn">✕</button>
             </div>
             <form id="goal-form" class="form-stack">
-              <div><label class="field-label">Название</label><input id="gf-name" type="text" maxlength="50" class="field-input" placeholder="Например: Пробежка" value="${escapeHTML(draft.name)}" required /></div>
               <div>
-                <div class="title-with-q" style="margin-bottom:6px;"><label class="field-label" style="margin:0;">Тип</label>${qBtn('goal_types')}</div>
+                <label class="field-label">Иконка и название</label>
+                <div class="name-icon-row">
+                  <button type="button" id="gf-style-btn" class="quick-icon-trigger ${draft.showStyleTray ? 'open' : ''}" title="Выбрать иконку и цвет">
+                    <span id="gf-icon-preview">${escapeHTML(draft.icon)}</span>
+                    <span class="quick-color-pip" style="background:${draft.color};"></span>
+                  </button>
+                  <input id="gf-name" type="text" maxlength="50" class="field-input" placeholder="Например: Пить воду, Чтение" value="${escapeHTML(draft.name)}" required />
+                </div>
+              </div>
+
+              ${draft.showStyleTray ? `
+                <div class="style-tray">
+                  <div class="grid-8">${EMOJI_PALETTE.map(em => `<button type="button" data-ic="${em}" class="emoji-btn ${draft.icon === em ? 'active' : ''}">${em}</button>`).join('')}</div>
+                  <div style="display:flex;justify-content:space-between;padding:2px 2px;">${ACCENT_COLORS.map(hex => `<button type="button" data-cl="${hex}" class="color-dot" style="background:${hex};${draft.color === hex ? 'box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px var(--ink);' : ''}">${draft.color === hex ? '✓' : ''}</button>`).join('')}</div>
+                </div>
+              ` : ''}
+
+              <div>
+                <div class="title-with-q" style="margin-bottom:6px;"><label class="field-label" style="margin:0;">Формат цели</label>${qBtn('goal_types')}</div>
                 <div class="grid-4">${GOAL_TYPES.map(t => `<button type="button" data-pt="${t.id}" class="seg-btn ${draft.type === t.id ? 'active' : ''}"><span>${t.icon}</span><span>${t.label}</span></button>`).join('')}</div>
               </div>
+
               ${extra}
+
               <div>
-                <div class="title-with-q" style="margin-bottom:6px;"><label class="field-label" style="margin:0;">Сфера жизни</label>${qBtn('spheres')}</div>
-                <div class="grid-3">
-                  ${LIFE_SPHERES.map(sp => `<button type="button" data-sp="${sp.id}" class="chip-opt ${draft.sphere === sp.id ? 'active' : ''}" style="text-align:center;">${sp.icon} ${sp.label}</button>`).join('')}
-                </div>
+                <button type="button" id="gf-adv-toggle" class="adv-toggle-btn ${draft.showAdvanced ? 'open' : ''}">
+                  <div style="min-width:0;">
+                    <div style="font-size:13px;font-weight:700;color:var(--ink);">Дополнительные параметры</div>
+                    <div class="truncate" style="font-size:11.5px;color:var(--ink-2);margin-top:1px;">${escapeHTML(getAdvSummary())}</div>
+                  </div>
+                  <span style="font-size:13px;color:var(--ink-3);transform:${draft.showAdvanced ? 'rotate(180deg)' : 'none'};transition:transform 0.16s ease;">▾</span>
+                </button>
               </div>
-              <div style="padding:12px;border-radius:15px;background:var(--bg);border:1px solid var(--border);display:flex;flex-direction:column;gap:10px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <div class="title-with-q"><label class="field-label" style="margin:0;">Дней до Кубка 🏆</label>${qBtn('goal_days')}</div>
-                  <strong class="tabular" style="color:var(--gold);">${draft.goalDays} дн.</strong>
+
+              ${draft.showAdvanced ? `
+                <div class="adv-panel">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                      <div class="title-with-q"><label class="field-label" style="margin:0;">Дней до Кубка 🏆</label>${qBtn('goal_days')}</div>
+                      <strong class="tabular" style="font-size:13px;color:var(--gold);">${draft.goalDays} дн.</strong>
+                    </div>
+                    <div style="display:flex;gap:6px;overflow-x:auto;" class="no-scrollbar">
+                      ${GOAL_DAY_PRESETS.map(d => `<button type="button" data-gd="${d}" class="preset-day-btn tabular ${Number(draft.goalDays) === d ? 'active' : ''}">${d}</button>`).join('')}
+                      <input id="gf-gd" type="number" min="1" max="3650" value="${draft.goalDays}" class="field-input tabular" style="width:72px;height:35px;padding:4px 8px;text-align:center;flex-shrink:0;" />
+                    </div>
+                    <div style="margin-top:8px;">
+                      <input id="gf-fr" type="text" maxlength="60" class="field-input" placeholder="Личная награда за Кубок (необязательно)" value="${escapeHTML(draft.finalReward)}" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="field-label">Расписание</label>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      ${[{ id: 'daily', l: 'Каждый день' }, { id: 'weekdays', l: 'Дни недели' }, { id: 'weekly_n', l: 'N раз/нед.' }, { id: 'every_n', l: 'Каждые N дн.' }].map(s => `<button type="button" data-sc="${s.id}" class="chip-opt ${draft.schedule === s.id ? 'active' : ''}">${s.l}</button>`).join('')}
+                    </div>
+                    ${draft.schedule === 'weekdays' ? `<div class="grid-7" style="margin-top:8px;">${WEEKDAYS_MON.map(w => `<button type="button" data-wd="${w.day}" style="height:34px;border-radius:10px;font-size:12px;font-weight:700;background:${draft.weekdays.includes(w.day) ? 'var(--primary)' : 'var(--surface-2)'};color:${draft.weekdays.includes(w.day) ? 'var(--primary-ink)' : 'var(--ink-2)'};">${w.short}</button>`).join('')}</div>` : ''}
+                    ${draft.schedule === 'weekly_n' ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--surface-2);"><span style="font-size:12.5px;">Раз в неделю</span><div style="display:flex;gap:10px;align-items:center;"><button type="button" data-wk="-1" class="mini-btn" style="background:var(--surface);">−</button><strong class="tabular">${draft.weeklyTarget}</strong><button type="button" data-wk="1" class="mini-btn" style="background:var(--surface);">+</button></div></div>` : ''}
+                    ${draft.schedule === 'every_n' ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--surface-2);"><span style="font-size:12.5px;">Каждые N дней</span><div style="display:flex;gap:10px;align-items:center;"><button type="button" data-ev="-1" class="mini-btn" style="background:var(--surface);">−</button><strong class="tabular">${draft.intervalDays}</strong><button type="button" data-ev="1" class="mini-btn" style="background:var(--surface);">+</button></div></div>` : ''}
+                  </div>
+
+                  <div>
+                    <div class="title-with-q" style="margin-bottom:6px;"><label class="field-label" style="margin:0;">Сфера жизни</label>${qBtn('spheres')}</div>
+                    <div class="grid-3">
+                      ${LIFE_SPHERES.map(sp => `<button type="button" data-sp="${sp.id}" class="chip-opt ${draft.sphere === sp.id ? 'active' : ''}" style="text-align:center;">${sp.icon} ${sp.label}</button>`).join('')}
+                    </div>
+                  </div>
+
+                  <div class="grid-2">
+                    <div>
+                      <label class="field-label">Время суток</label>
+                      <div class="grid-2">${TIME_GROUPS.map(g => `<button type="button" data-tod="${g.id}" class="chip-opt ${draft.timeOfDay === g.id ? 'active' : ''}" style="text-align:center;padding:7px 4px;">${g.label}</button>`).join('')}</div>
+                    </div>
+                    <div>
+                      <div class="title-with-q" style="margin-bottom:6px;"><label class="field-label" style="margin:0;">Напоминание</label>${qBtn('reminder')}</div>
+                      <input id="gf-rem" type="time" value="${escapeHTML(draft.reminderTime)}" class="field-input tabular" style="height:40px;padding:6px 10px;" />
+                    </div>
+                  </div>
                 </div>
-                <div style="display:flex;gap:6px;overflow-x:auto;" class="no-scrollbar">
-                  ${GOAL_DAY_PRESETS.map(d => `<button type="button" data-gd="${d}" class="preset-day-btn tabular ${Number(draft.goalDays) === d ? 'active' : ''}">${d}</button>`).join('')}
-                  <input id="gf-gd" type="number" min="1" max="3650" value="${draft.goalDays}" class="field-input tabular" style="width:72px;height:35px;padding:4px 8px;text-align:center;flex-shrink:0;" />
-                </div>
-                <div><label class="field-label">Финальная награда</label><input id="gf-fr" type="text" maxlength="60" class="field-input" placeholder="Необязательно" value="${escapeHTML(draft.finalReward)}" /></div>
-              </div>
-              <div class="grid-2">
-                <div>
-                  <label class="field-label">Время суток</label>
-                  <div class="grid-2">${TIME_GROUPS.map(g => `<button type="button" data-tod="${g.id}" class="chip-opt ${draft.timeOfDay === g.id ? 'active' : ''}" style="text-align:center;padding:7px 4px;">${g.label}</button>`).join('')}</div>
-                </div>
-                <div>
-                  <div class="title-with-q" style="margin-bottom:6px;"><label class="field-label" style="margin:0;">Напоминание</label>${qBtn('reminder')}</div>
-                  <input id="gf-rem" type="time" value="${escapeHTML(draft.reminderTime)}" class="field-input tabular" style="height:40px;padding:6px 10px;" />
-                </div>
-              </div>
-              <div>
-                <label class="field-label">Расписание</label>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  ${[{ id: 'daily', l: 'Каждый день' }, { id: 'weekdays', l: 'Дни недели' }, { id: 'weekly_n', l: 'N раз/нед.' }, { id: 'every_n', l: 'Каждые N дн.' }].map(s => `<button type="button" data-sc="${s.id}" class="chip-opt ${draft.schedule === s.id ? 'active' : ''}">${s.l}</button>`).join('')}
-                </div>
-                ${draft.schedule === 'weekdays' ? `<div class="grid-7" style="margin-top:8px;">${WEEKDAYS_MON.map(w => `<button type="button" data-wd="${w.day}" style="height:34px;border-radius:10px;font-size:12px;font-weight:700;background:${draft.weekdays.includes(w.day) ? 'var(--primary)' : 'var(--surface-2)'};color:${draft.weekdays.includes(w.day) ? 'var(--primary-ink)' : 'var(--ink-2)'};">${w.short}</button>`).join('')}</div>` : ''}
-                ${draft.schedule === 'weekly_n' ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--surface-2);"><span style="font-size:12.5px;">Раз в неделю</span><div style="display:flex;gap:10px;align-items:center;"><button type="button" data-wk="-1" class="mini-btn" style="background:var(--surface);">−</button><strong class="tabular">${draft.weeklyTarget}</strong><button type="button" data-wk="1" class="mini-btn" style="background:var(--surface);">+</button></div></div>` : ''}
-                ${draft.schedule === 'every_n' ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--surface-2);"><span style="font-size:12.5px;">Каждые N дней</span><div style="display:flex;gap:10px;align-items:center;"><button type="button" data-ev="-1" class="mini-btn" style="background:var(--surface);">−</button><strong class="tabular">${draft.intervalDays}</strong><button type="button" data-ev="1" class="mini-btn" style="background:var(--surface);">+</button></div></div>` : ''}
-              </div>
-              <div>
-                <label class="field-label">Иконка</label>
-                <div class="grid-8">${EMOJI_PALETTE.map(em => `<button type="button" data-ic="${em}" class="emoji-btn ${draft.icon === em ? 'active' : ''}">${em}</button>`).join('')}</div>
-              </div>
-              <div>
-                <label class="field-label">Цвет</label>
-                <div style="display:flex;justify-content:space-between;padding:2px 2px;">${ACCENT_COLORS.map(hex => `<button type="button" data-cl="${hex}" class="color-dot" style="background:${hex};${draft.color === hex ? 'box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px var(--ink);' : ''}">${draft.color === hex ? '✓' : ''}</button>`).join('')}</div>
-              </div>
-              <button type="submit" class="primary-btn">${existing ? 'Сохранить' : 'Создать цель'}</button>
+              ` : ''}
+
+              <button type="submit" class="primary-btn">${existing ? 'Сохранить изменения' : 'Создать цель'}</button>
             </form>
           `);
 
@@ -4749,7 +5059,32 @@
             if (rem) draft.reminderTime = rem.value || '';
           };
 
+          // Умный автоподбор иконки по названию (без потери фокуса ввода)
+          document.getElementById('gf-name')?.addEventListener('input', (ev) => {
+            draft.name = ev.target.value;
+            if (!draft.iconManual) {
+              for (const [rx, em] of AUTO_EMOJI_RULES) {
+                if (rx.test(draft.name)) {
+                  draft.icon = em;
+                  const prev = document.getElementById('gf-icon-preview');
+                  if (prev) prev.textContent = em;
+                  break;
+                }
+              }
+            }
+          });
+
           document.getElementById('gf-close')?.addEventListener('click', closeSheet);
+          document.getElementById('gf-style-btn')?.addEventListener('click', () => {
+            sync();
+            draft.showStyleTray = !draft.showStyleTray;
+            renderForm();
+          });
+          document.getElementById('gf-adv-toggle')?.addEventListener('click', () => {
+            sync();
+            draft.showAdvanced = !draft.showAdvanced;
+            renderForm();
+          });
           document.querySelectorAll('[data-pt]').forEach(b => b.addEventListener('click', () => { sync(); draft.type = b.dataset.pt; renderForm(); }));
           document.querySelectorAll('[data-sp]').forEach(b => b.addEventListener('click', () => { sync(); draft.sphere = b.dataset.sp; renderForm(); }));
           document.querySelectorAll('[data-lm]').forEach(b => b.addEventListener('click', () => { sync(); draft.limitMode = b.dataset.lm; draft.targetValue = draft.limitMode === 'zero' ? 0 : 2; renderForm(); }));
@@ -4766,8 +5101,12 @@
           }));
           document.querySelectorAll('[data-wk]').forEach(b => b.addEventListener('click', () => { sync(); draft.weeklyTarget = Math.max(1, Math.min(7, draft.weeklyTarget + Number(b.dataset.wk))); renderForm(); }));
           document.querySelectorAll('[data-ev]').forEach(b => b.addEventListener('click', () => { sync(); draft.intervalDays = Math.max(2, Math.min(30, draft.intervalDays + Number(b.dataset.ev))); renderForm(); }));
-          document.querySelectorAll('[data-ic]').forEach(b => b.addEventListener('click', () => { sync(); draft.icon = b.dataset.ic; renderForm(); }));
-          document.querySelectorAll('[data-cl]').forEach(b => b.addEventListener('click', () => { sync(); draft.color = b.dataset.cl; renderForm(); }));
+          document.querySelectorAll('[data-ic]').forEach(b => b.addEventListener('click', () => {
+            sync(); draft.icon = b.dataset.ic; draft.iconManual = true; renderForm();
+          }));
+          document.querySelectorAll('[data-cl]').forEach(b => b.addEventListener('click', () => {
+            sync(); draft.color = b.dataset.cl; renderForm();
+          }));
 
           document.getElementById('goal-form')?.addEventListener('submit', e => {
             e.preventDefault();
@@ -4789,9 +5128,13 @@
               Object.assign(existing, payload);
               showToast('Обновлено');
             } else {
+              const wasFirstGoal = state.habits.length === 0;
               const created = Object.assign({ id: genId(), season: 1, seasonsCompleted: [], rewards: {}, achievedDate: null, createdAt: getTodayKey(), archived: false }, payload);
               state.habits.push(created);
               ui.pathHabitId = created.id;
+              if (wasFirstGoal && computeGlobalStats().totalDone === 0) {
+                ui.firstActionHintId = created.id;
+              }
               showToast('Цель создана');
             }
             evaluateTrophies(true);
@@ -5061,7 +5404,17 @@
       // 15. ЕДИНОЕ ДЕЛЕГИРОВАНИЕ СОБЫТИЙ VIEWPORT + ЗАПУСК ПРИЛОЖЕНИЯ
       // =======================================================================
       document.getElementById('main-viewport')?.addEventListener('click', (e) => {
+        if (Date.now() < ui.justDraggedUntil) {
+          e.stopPropagation();
+          e.preventDefault();
+          return;
+        }
         const t = e.target;
+        if (t.closest('#dismiss-first-hint')) {
+          ui.firstActionHintId = null;
+          render();
+          return;
+        }
 
         // Вкладка «Сегодня»
         if (t.closest('#quick-help-btn')) { haptic('light'); openHelpSheet(); return; }
